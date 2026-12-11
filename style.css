@@ -5,7 +5,7 @@
 }
 body {
   margin: 0;
-  padding: 10px 14px 16px;
+  padding: 10px 14px 12px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
   background-size: cover;
@@ -61,18 +61,18 @@ body.turbo-mode {
   align-items: center;
   width: 100%;
   max-width: 360px;
-  margin: 0 auto 8px;
+  margin: 0 auto 6px;
 }
 .badge {
   background: rgba(255, 255, 255, 0.12);
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: 20px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 .score {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 800;
   color: #fbbf24;
   margin: 2px 0;
@@ -81,7 +81,7 @@ body.turbo-mode {
 .reactor-box {
   width: 100%;
   max-width: 330px;
-  margin: 8px auto;
+  margin: 6px auto;
 }
 .reactor-info {
   display: flex;
@@ -91,11 +91,11 @@ body.turbo-mode {
 }
 .reactor-bar {
   width: 100%;
-  height: 22px;
+  height: 20px;
   background: #0f172a;
   border-radius: 12px;
   overflow: hidden;
-  margin-top: 5px;
+  margin-top: 4px;
   border: 2px solid #38bdf8;
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
 }
@@ -117,26 +117,33 @@ body.turbo-mode {
   0% { background-position: 0% 50%; }
   100% { background-position: 200% 50%; }
 }
-/* Кот, броня и питомец */
+/* Расширенная центральная зона клика */
 .cat-area {
   position: relative;
-  margin: 10px 0;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   z-index: 2;
+  touch-action: manipulation;
 }
 .cat-wrapper {
   position: relative;
   display: inline-block;
-  cursor: pointer;
   transition: transform 0.06s ease;
+  pointer-events: none;
 }
-.cat-wrapper:active {
-  transform: scale(0.88);
+.cat-area:active .cat-wrapper {
+  transform: scale(0.9);
 }
 .cat-visual {
-  font-size: 130px;
+  font-size: 125px;
   line-height: 1;
-  width: 190px;
-  height: 190px;
+  width: 175px;
+  height: 175px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -148,13 +155,16 @@ body.turbo-mode {
   height: 100%;
   object-fit: contain;
 }
+/* Аксессуар (каска/корона) прямо над головой кота */
 .cat-gear {
   position: absolute;
-  top: -20px;
+  top: -22px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 46px;
+  font-size: 52px;
+  z-index: 5;
   pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
 }
 .pet-slot {
   position: absolute;
@@ -195,8 +205,9 @@ body.turbo-mode {
 .status-text {
   font-size: 13px;
   color: #94a3b8;
-  margin-top: 8px;
+  margin-top: 6px;
   min-height: 18px;
+  pointer-events: none;
 }
 /* Всплывающие цифры и случайные бусты */
 .floating-text {
@@ -232,20 +243,20 @@ body.turbo-mode {
   from { transform: scale(0.92); }
   to { transform: scale(1.08); }
 }
-/* Нижние кнопки */
+/* Нижние кнопки и плашка чит-кода */
 .upgrades {
   width: 100%;
   max-width: 350px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   z-index: 2;
 }
 button.upgrade-btn {
   background: #2563eb;
   color: white;
   border: none;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -268,6 +279,39 @@ button.upgrade-btn:disabled {
   opacity: 0.85;
   display: block;
   text-align: left;
+}
+/* Плашка ввода тестового кода */
+.cheat-bar {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+.cheat-bar input {
+  flex: 1;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 7px 10px;
+  color: #e2e8f0;
+  font-size: 12px;
+  outline: none;
+  user-select: text;
+}
+.cheat-bar input::placeholder {
+  color: #64748b;
+}
+.cheat-bar button {
+  background: #334155;
+  color: #38bdf8;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cheat-bar button:active {
+  background: #475569;
 }
 /* Окно Магазина */
 .modal-overlay {
@@ -384,29 +428,29 @@ button.upgrade-btn:disabled {
 .gear-showcase {
   display: flex;
   justify-content: center;
-  gap: 6px;
-  margin-top: 6px;
-  min-height: 30px;
+  gap: 5px;
+  margin-top: 4px;
+  min-height: 26px;
   flex-wrap: wrap;
+  pointer-events: none;
 }
 .gear-badge {
   background: rgba(56, 189, 248, 0.15);
   border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: 8px;
-  padding: 3px 6px;
-  font-size: 18px;
+  padding: 2px 5px;
+  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
 }
-/* Блок Перерождения в магазине */
+/* Блок Перерождения внизу магазина */
 .rebirth-card {
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 70, 239, 0.2));
   border: 2px solid #f59e0b;
   border-radius: 14px;
   padding: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 18px;
   text-align: left;
 }
 .rebirth-btn {
