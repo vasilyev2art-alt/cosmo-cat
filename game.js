@@ -4,8 +4,15 @@ if (tg) {
   tg.expand();
 }
 
-// Свой рисунок кота (например: 'img/cat.png', если загрузите файл в папку img)
-const CAT_CONFIG = { icon: '🐱', img: '' };
+// Эволюция кота по уровням (картинки можно загрузить в папку img/cats/)
+const CAT_EVOLUTION = [
+  { minLevel: 1,  title: 'Кот-Кадет',            icon: '🐱', img: 'img/cats/cat1.png' },
+  { minLevel: 5,  title: 'Космо-Рейнджер',       icon: '😼', img: 'img/cats/cat2.png' },
+  { minLevel: 10, title: 'Кибер-Капитан',        icon: '🤖', img: 'img/cats/cat3.png' },
+  { minLevel: 18, title: 'Звездный Адмирал',     icon: '🦁', img: 'img/cats/cat4.png' },
+  { minLevel: 28, title: 'Повелитель Галактики', icon: '🐯', img: 'img/cats/cat5.png' }
+];
+
 
 // Расширенное снаряжение с плавной градацией цен и уровней
 const GEARS = [
@@ -85,7 +92,7 @@ function playSound(freqStart, freqEnd, duration = 0.07) {
 function renderVisual(item, sizePx = 44) {
   if (!item) return '';
   if (item.img) {
-    return `<img src="${item.img}" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;">`;
+    return `<img src="${item.img}" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;" onerror="this.outerHTML='${item.icon}'">`;
   }
   return item.icon;
 }
@@ -515,7 +522,3 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 });
 
 updateUI();
-
-
-
-
