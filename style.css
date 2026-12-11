@@ -8,6 +8,8 @@ body {
   padding: 10px 14px 16px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+  background-size: cover;
+  background-position: center;
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -45,7 +47,6 @@ body::before {
   from { transform: translateY(0); }
   to { transform: translateY(250px); }
 }
-
 
 body.turbo-mode {
   background: radial-gradient(circle at top, #701a75 0%, #1e1b4b 100%);
@@ -194,7 +195,7 @@ body.turbo-mode {
 .status-text {
   font-size: 13px;
   color: #94a3b8;
-  margin-top: 10px;
+  margin-top: 8px;
   min-height: 18px;
 }
 /* Всплывающие цифры и случайные бусты */
@@ -253,7 +254,6 @@ button.upgrade-btn {
   justify-content: space-between;
   align-items: center;
 }
-
 button.upgrade-btn:disabled {
   background: #1e293b;
   color: #64748b;
@@ -380,4 +380,49 @@ button.upgrade-btn:disabled {
   font-weight: 800;
   color: #38bdf8;
 }
-
+/* Витрина купленных аксессуаров под котом */
+.gear-showcase {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  min-height: 30px;
+  flex-wrap: wrap;
+}
+.gear-badge {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 8px;
+  padding: 3px 6px;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+}
+/* Блок Перерождения в магазине */
+.rebirth-card {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 70, 239, 0.2));
+  border: 2px solid #f59e0b;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.rebirth-btn {
+  width: 100%;
+  margin-top: 8px;
+  background: linear-gradient(90deg, #f59e0b, #ec4899);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+.rebirth-btn:disabled {
+  background: #334155;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
