@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Космо-Кот</title>
-  <!-- Подключаем официальный скрипт Telegram Mini Apps -->
+  <title>Космо-Кот: Турбо Кликер</title>
   <script src="https://telegram.org"></script>
   <style>
     * {
@@ -14,9 +13,9 @@
     }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 15px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b2735 0%, #090a0f 100%);
+      background: radial-gradient(circle at top, #1e1b4b 0%, #090a0f 100%);
       color: #ffffff;
       display: flex;
       flex-direction: column;
@@ -24,70 +23,147 @@
       justify-content: space-between;
       min-height: 100vh;
       text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+    body.turbo-mode {
+      background: radial-gradient(circle at top, #701a75 0%, #1e1b4b 100%);
     }
     .header {
       width: 100%;
+      z-index: 2;
     }
-    .planet-badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 6px 14px;
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto 8px;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
       border-radius: 20px;
-      font-size: 14px;
-      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
     }
     .score {
-      font-size: 36px;
-      font-weight: bold;
-      color: #ffd700;
-      margin: 5px 0;
+      font-size: 34px;
+      font-weight: 800;
+      color: #fbbf24;
+      margin: 2px 0;
     }
     .stomach-box {
       width: 100%;
-      max-width: 300px;
-      margin: 10px auto;
+      max-width: 320px;
+      margin: 8px auto;
+    }
+    .stomach-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #cbd5e1;
     }
     .stomach-bar {
       width: 100%;
-      height: 16px;
-      background: #2c3e50;
+      height: 18px;
+      background: #1e293b;
       border-radius: 10px;
       overflow: hidden;
       margin-top: 5px;
+      border: 1px solid rgba(255,255,255,0.15);
     }
     .stomach-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ff7eb3, #ff758c);
-      transition: width 0.2s;
+      background: linear-gradient(90deg, #f43f5e, #fb923c);
+      transition: width 0.08s linear;
+    }
+    .stomach-fill.recovering {
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+      box-shadow: 0 0 12px #ef4444;
     }
     .cat-area {
       position: relative;
-      margin: 20px 0;
+      margin: 10px 0;
+      z-index: 2;
     }
-    .cat-btn {
-      font-size: 130px;
-      cursor: pointer;
-      transition: transform 0.08s ease;
+    .cat-wrapper {
+      position: relative;
       display: inline-block;
+      cursor: pointer;
+      transition: transform 0.06s ease;
     }
-    .cat-btn:active {
-      transform: scale(0.9);
+    .cat-wrapper:active {
+      transform: scale(0.88);
+    }
+    .cat-emoji {
+      font-size: 120px;
+      line-height: 1;
+    }
+    .cat-gear {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 46px;
+      pointer-events: none;
+    }
+    .status-text {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .floating-text {
+      position: absolute;
+      font-weight: bold;
+      font-size: 20px;
+      color: #fde047;
+      pointer-events: none;
+      animation: floatUp 0.7s ease-out forwards;
+      z-index: 10;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
+    }
+    .random-boost {
+      position: absolute;
+      font-size: 44px;
+      background: rgba(250, 204, 21, 0.25);
+      border: 2px solid #facc15;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+      animation: pulse 0.6s infinite alternate;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.6);
+    }
+    @keyframes pulse {
+      from { transform: scale(0.92); }
+      to { transform: scale(1.08); }
     }
     .upgrades {
       width: 100%;
-      max-width: 340px;
+      max-width: 350px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      z-index: 2;
     }
     button.upgrade-btn {
       background: #2563eb;
       color: white;
       border: none;
-      padding: 14px;
+      padding: 12px 14px;
       border-radius: 12px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -95,21 +171,35 @@
       align-items: center;
     }
     button.upgrade-btn:disabled {
-      background: #374151;
-      color: #9ca3af;
+      background: #1e293b;
+      color: #64748b;
       cursor: not-allowed;
+    }
+    .btn-sub {
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.85;
+      display: block;
+      text-align: left;
     }
   </style>
 </head>
 <body>
 
   <div class="header">
-    <div class="planet-badge">🌍 Планета: <span id="planetName">Земля</span></div>
+    <div class="top-bar">
+      <div class="badge">⭐ Уровень <span id="levelNum">1</span></div>
+      <div class="badge">⚡ Сила: <span id="powerNum">1</span></div>
+      <div class="badge">🍀 Крит: <span id="critNum">5</span>%</div>
+    </div>
+
     <div class="score"><span id="coins">0</span> 🪙</div>
-    <div style="font-size: 13px; color: #aaa;">Мур-коины</div>
 
     <div class="stomach-box">
-      <div style="font-size: 14px;">Желудок: <span id="stomachText">10 / 10</span></div>
+      <div class="stomach-info">
+        <span>Сытость: <b id="stomachText">30 / 30</b></span>
+        <span id="regenText">Реген: +2/сек</span>
+      </div>
       <div class="stomach-bar">
         <div class="stomach-fill" id="stomachFill"></div>
       </div>
@@ -117,139 +207,294 @@
   </div>
 
   <div class="cat-area">
-    <div class="cat-btn" id="catBtn">🐱</div>
-    <div style="font-size: 14px; color: #94a3b8; margin-top: 8px;" id="hintText">Чеши пузо, чтобы переварить еду!</div>
+    <div class="cat-wrapper" id="catBtn">
+      <div class="cat-gear" id="catGear"></div>
+      <div class="cat-emoji" id="catEmoji">🐱</div>
+    </div>
+    <div class="status-text" id="statusText">Тапай быстро, пока полоска не восстановилась!</div>
   </div>
 
   <div class="upgrades">
-    <button class="upgrade-btn" id="btnRefill">
-      <span>🍕 Перекусить (пополнить желудок)</span>
-      <span>Бесплатно</span>
-    </button>
     <button class="upgrade-btn" id="btnUpgradePower">
-      <span>⚡ Сила мурчания (+1)</span>
+      <div>
+        <span>🐾 Когти (+1 к силе клика)</span>
+        <span class="btn-sub">Быстрее сбивает полоску</span>
+      </div>
       <span id="powerCost">15 🪙</span>
     </button>
-    <button class="upgrade-btn" id="btnUpgradeStomach">
-      <span>🫃 Желудок (+5 мест)</span>
-      <span id="stomachCost">25 🪙</span>
+
+    <button class="upgrade-btn" id="btnUpgradeCrit">
+      <div>
+        <span>🍀 Удача (+5% шанс x4 крита)</span>
+        <span class="btn-sub">Мощный удар и больше монет</span>
+      </div>
+      <span id="critCost">30 🪙</span>
+    </button>
+
+    <button class="upgrade-btn" id="btnBuyGear">
+      <div>
+        <span id="gearTitle">🪖 Купить: Космо-Дуршлаг</span>
+        <span class="btn-sub" id="gearDesc">Дает +3 к силе клика навсегда</span>
+      </div>
+      <span id="gearCost">50 🪙</span>
     </button>
   </div>
 
   <script>
-    // 1. Инициализация Telegram WebApp
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
-      tg.expand(); // Разворачиваем на весь экран
+      tg.expand();
     }
 
-    // 2. Игровые переменные (состояние)
+    // Список одежды/снаряжения для кота
+    const GEARS = [
+      { name: 'Космо-Дуршлаг', icon: '🪖', bonus: 3, cost: 50 },
+      { name: 'Лазер-Очки', icon: '🕶️', bonus: 7, cost: 180 },
+      { name: 'Корона Мур-Кинга', icon: '👑', bonus: 15, cost: 500 },
+      { name: 'Квантовый Нимб', icon: '💫', bonus: 35, cost: 1500 },
+      { name: 'Максимальный сет!', icon: '🚀', bonus: 0, cost: 0 }
+    ];
+
     let state = {
       coins: 0,
-      stomach: 10,
-      maxStomach: 10,
-      digestPower: 1,
+      level: 1,
+      stomach: 30,
+      maxStomach: 30,
+      basePower: 1,
+      gearIndex: 0,
+      critChance: 5,
       powerCost: 15,
-      stomachCost: 25
+      critCost: 30
     };
 
-    // Загрузка сохранения из браузера
-    const saved = localStorage.getItem('cosmoCatSave');
+    const saved = localStorage.getItem('cosmoCatArcadeSave');
     if (saved) {
       state = { ...state, ...JSON.parse(saved) };
     }
 
-    // 3. Генератор простого звука "мур-писк" без аудиофайлов
+    let lastClickTime = Date.now();
+    let turboMultiplier = 1;
+    let turboTimeout = null;
+
+    // Звук через AudioContext
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playPurrSound() {
+    function playSound(freqStart, freqEnd, duration = 0.07) {
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(380, audioCtx.currentTime + 0.08);
-      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.08);
+      osc.stop(audioCtx.currentTime + duration);
     }
 
-    // 4. Обновление экрана
+    function getTotalPower() {
+      let gearBonus = 0;
+      for (let i = 0; i < state.gearIndex; i++) {
+        gearBonus += GEARS[i].bonus;
+      }
+      return (state.basePower + gearBonus) * turboMultiplier;
+    }
+
+    function getRegenPerSec() {
+      // Чем выше уровень, тем быстрее восстанавливается полоска
+      return Math.round(2 + (state.level - 1) * 1.8);
+    }
+
+    function showFloatingText(text, x, y, isCrit = false) {
+      const el = document.createElement('div');
+      el.className = 'floating-text';
+      el.innerText = text;
+      el.style.left = (x - 20) + 'px';
+      el.style.top = (y - 30) + 'px';
+      if (isCrit) {
+        el.style.color = '#f43f5e';
+        el.style.fontSize = '26px';
+      }
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
+
     function updateUI() {
-      document.getElementById('coins').innerText = state.coins;
-      document.getElementById('stomachText').innerText = `${state.stomach} / ${state.maxStomach}`;
-      const percent = (state.stomach / state.maxStomach) * 100;
+      document.getElementById('coins').innerText = Math.floor(state.coins);
+      document.getElementById('levelNum').innerText = state.level;
+      document.getElementById('powerNum').innerText = getTotalPower();
+      document.getElementById('critNum').innerText = state.critChance;
+
+      document.getElementById('stomachText').innerText = `${Math.ceil(state.stomach)} / ${state.maxStomach}`;
+      document.getElementById('regenText').innerText = `Реген: +${getRegenPerSec()}/сек`;
+
+      const percent = Math.max(0, (state.stomach / state.maxStomach) * 100);
       document.getElementById('stomachFill').style.width = percent + '%';
 
       document.getElementById('powerCost').innerText = state.powerCost + ' 🪙';
-      document.getElementById('stomachCost').innerText = state.stomachCost + ' 🪙';
+      document.getElementById('critCost').innerText = state.critCost + ' 🪙';
 
       document.getElementById('btnUpgradePower').disabled = state.coins < state.powerCost;
-      document.getElementById('btnUpgradeStomach').disabled = state.coins < state.stomachCost;
+      document.getElementById('btnUpgradeCrit').disabled = state.coins < state.critCost || state.critChance >= 60;
 
-      const catBtn = document.getElementById('catBtn');
-      const hint = document.getElementById('hintText');
-      if (state.stomach === 0) {
-        catBtn.innerText = '😿';
-        hint.innerText = 'Желудок пуст! Нажми «Перекусить»';
-      } else {
-        catBtn.innerText = '🐱';
-        hint.innerText = 'Чеши пузо, чтобы переварить еду!';
+      if (state.critChance >= 60) {
+        document.getElementById('critCost').innerText = 'MAX';
       }
 
-      localStorage.setItem('cosmoCatSave', JSON.stringify(state));
+        // Отображение надетой экипировки
+      const currentGear = state.gearIndex > 0 ? GEARS[state.gearIndex - 1].icon : '';
+      document.getElementById('catGear').innerText = currentGear;
+
+      // Кнопка покупки следующей одежды
+      const nextGear = GEARS[state.gearIndex];
+      const btnGear = document.getElementById('btnBuyGear');
+      if (nextGear.cost === 0) {
+        document.getElementById('gearTitle').innerText = '🚀 Вся броня собрана!';
+        document.getElementById('gearDesc').innerText = 'Кот в максимальной экипировке';
+        document.getElementById('gearCost').innerText = 'MAX';
+        btnGear.disabled = true;
+      } else {
+        document.getElementById('gearTitle').innerText = `${nextGear.icon} Купить: ${nextGear.name}`;
+        document.getElementById('gearDesc').innerText = `Дает +${nextGear.bonus} к силе клика навсегда`;
+        document.getElementById('gearCost').innerText = nextGear.cost + ' 🪙';
+        btnGear.disabled = state.coins < nextGear.cost;
+      }
+
+      localStorage.setItem('cosmoCatArcadeSave', JSON.stringify(state));
     }
 
-    // 5. Клик по коту
-    document.getElementById('catBtn').addEventListener('click', () => {
-      if (state.stomach <= 0) {
-        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-        return;
+    // Клик по коту
+    document.getElementById('catBtn').addEventListener('pointerdown', (e) => {
+      lastClickTime = Date.now();
+      document.getElementById('stomachFill').classList.remove('recovering');
+
+      let damage = getTotalPower();
+      const isCrit = Math.random() * 100 < state.critChance;
+      if (isCrit) {
+        damage *= 4;
+        playSound(300, 650, 0.12);
+        if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
+      } else {
+        playSound(200, 350, 0.06);
+        if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       }
 
-      const digested = Math.min(state.stomach, state.digestPower);
-      state.stomach -= digested;
-      state.coins += digested * 2; // За каждую единицу еды даем 2 Мур-коина
+      state.stomach -= damage;
+      const earnedCoins = Math.max(1, Math.ceil(damage / 2));
+      state.coins += earnedCoins;
 
-      playPurrSound();
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      showFloatingText(isCrit ? `КРИТ -${damage}!` : `-${damage}`, e.clientX, e.clientY, isCrit);
+
+      // Проверка победы над уровнем
+      if (state.stomach <= 0) {
+        const levelBonus = state.level * 15;
+        state.coins += levelBonus;
+        state.level += 1;
+        state.maxStomach = Math.round(30 * Math.pow(1.35, state.level - 1));
+        state.stomach = state.maxStomach;
+
+        playSound(400, 800, 0.25);
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        document.getElementById('statusText').innerText = `🎉 Уровень пройден! Бонус +${levelBonus} 🪙`;
+      }
 
       updateUI();
     });
 
-    // Временная кнопка пополнения (потом заменим на мини-игру Ловец!)
-    document.getElementById('btnRefill').addEventListener('click', () => {
-      state.stomach = state.maxStomach;
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-      updateUI();
-    });
+    // Таймер восстановления полоски (если не кликать > 1 секунды)
+    setInterval(() => {
+      const timeSinceLastClick = Date.now() - lastClickTime;
+      const fillEl = document.getElementById('stomachFill');
 
-    // Улучшение силы переваривания
+      if (timeSinceLastClick > 1000 && state.stomach < state.maxStomach) {
+        fillEl.classList.add('recovering');
+        const regenAmount = getRegenPerSec() / 10;
+        state.stomach = Math.min(state.maxStomach, state.stomach + regenAmount);
+        document.getElementById('statusText').innerText = '⚠️ Полоска восстанавливается! Тапай!';
+        updateUI();
+      } else if (timeSinceLastClick <= 1000 && turboMultiplier === 1) {
+        fillEl.classList.remove('recovering');
+        document.getElementById('statusText').innerText = '🔥 Отличный темп! Добивай полоску!';
+      }
+    }, 100);
+    // Внезапная кнопка буста в случайном месте экрана
+    function spawnRandomBoost() {
+      const boostBtn = document.createElement('div');
+      boostBtn.className = 'random-boost';
+      const isCoinBag = Math.random() < 0.4;
+      boostBtn.innerText = isCoinBag ? '💰' : '⚡';
+
+      const maxX = window.innerWidth - 90;
+      const maxY = window.innerHeight - 160;
+      boostBtn.style.left = Math.max(20, Math.random() * maxX) + 'px';
+      boostBtn.style.top = Math.max(100, Math.random() * maxY) + 'px';
+
+      boostBtn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        playSound(500, 900, 0.2);
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+
+        if (isCoinBag) {
+          const prize = state.level * 25;
+          state.coins += prize;
+          showFloatingText(`+${prize} 🪙!`, e.clientX, e.clientY, true);
+        } else {
+          turboMultiplier = 3;
+          document.body.classList.add('turbo-mode');
+          document.getElementById('statusText').innerText = '🚀 ТУРБО-РЕЖИМ x3 НА 5 СЕКУНД!';
+          clearTimeout(turboTimeout);
+          turboTimeout = setTimeout(() => {
+            turboMultiplier = 1;
+            document.body.classList.remove('turbo-mode');
+            updateUI();
+          }, 5000);
+        }
+        boostBtn.remove();
+        updateUI();
+      });
+
+      document.body.appendChild(boostBtn);
+      setTimeout(() => {
+        if (boostBtn.parentNode) boostBtn.remove();
+      }, 3000);
+    }
+
+    // Запускаем появление случайных бустов каждые 12 секунд
+    setInterval(spawnRandomBoost, 12000);
+
+    // Кнопки прокачки
     document.getElementById('btnUpgradePower').addEventListener('click', () => {
       if (state.coins >= state.powerCost) {
         state.coins -= state.powerCost;
-        state.digestPower += 1;
-        state.powerCost = Math.round(state.powerCost * 1.6);
+        state.basePower += 1;
+        state.powerCost = Math.round(state.powerCost * 1.55);
         updateUI();
       }
     });
 
-    // Улучшение объема желудка
-    document.getElementById('btnUpgradeStomach').addEventListener('click', () => {
-      if (state.coins >= state.stomachCost) {
-        state.coins -= state.stomachCost;
-        state.maxStomach += 5;
-        state.stomach = state.maxStomach;
-        state.stomachCost = Math.round(state.stomachCost * 1.6);
+    document.getElementById('btnUpgradeCrit').addEventListener('click', () => {
+      if (state.coins >= state.critCost && state.critChance < 60) {
+        state.coins -= state.critCost;
+        state.critChance += 5;
+        state.critCost = Math.round(state.critCost * 1.7);
         updateUI();
       }
     });
 
-    // Первый запуск
+    document.getElementById('btnBuyGear').addEventListener('click', () => {
+      const nextGear = GEARS[state.gearIndex];
+      if (nextGear && nextGear.cost > 0 && state.coins >= nextGear.cost) {
+        state.coins -= nextGear.cost;
+        state.gearIndex += 1;
+        playSound(350, 750, 0.2);
+        updateUI();
+      }
+    });
+
     updateUI();
   </script>
 </body>
 </html>
+
