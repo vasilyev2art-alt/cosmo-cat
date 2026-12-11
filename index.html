@@ -4,24 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Космо-Кот: Энерго-Кликер</title>
-  <script src="https://telegram.org"></script>
-  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
   <div class="header">
     <div class="top-bar">
-      <div class="badge" id="resetBtn" title="Нажми для сброса">⭐ Уровень <span id="levelNum">1</span></div>
-      <div class="badge">⚡ Сила: <span id="powerNum">2</span></div>
-      <div class="badge">🍀 Крит: <span id="critNum">5</span>%</div>
+      <div class="badge" id="resetBtn" title="Нажми для сброса">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
+      <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
+      <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
     </div>
 
     <div class="score"><span id="coins">0</span> 🪙</div>
 
     <div class="reactor-box">
       <div class="reactor-info">
-        <span>Энергия ядра: <b id="stomachText">35 / 35</b></span>
-        <span id="regenText">Реген: +4/с</span>
+        <span>Энергия ядра: <b id="stomachText">18 / 18</b></span>
+        <span id="regenText">Реген: +2/с</span>
       </div>
       <div class="reactor-bar">
         <div class="reactor-fill" id="stomachFill"></div>
@@ -38,9 +38,9 @@
       <div class="pet-slot slot-2" id="petSlot2"></div>
       <div class="pet-slot slot-3" id="petSlot3"></div>
     </div>
+    <div class="gear-showcase" id="gearShowcase"></div>
     <div class="status-text" id="statusText">Тапай быстро, чтобы разрядить ядро!</div>
   </div>
-
 
   <div class="upgrades">
     <button class="upgrade-btn" id="btnUpgradePower">
@@ -48,17 +48,16 @@
         <span>🐾 Когти <b id="powerLvlBadge">Ур. 1</b> (+0.2)</span>
         <span class="btn-sub">Бесконечная заточка удара</span>
       </div>
-      <span id="powerCost">15 🪙</span>
+      <span id="powerCost">12 🪙</span>
     </button>
 
     <button class="upgrade-btn" id="btnUpgradeCrit">
       <div>
         <span>🍀 Удача <b id="critLvlBadge">Ур. 1</b> (+0.5% крит)</span>
-        <span class="btn-sub">Шанс x3 крит-удара (макс. 60%)</span>
+        <span class="btn-sub">Шанс x3 крит-удара (макс. 55%)</span>
       </div>
-      <span id="critCost">25 🪙</span>
+      <span id="critCost">20 🪙</span>
     </button>
-
 
     <button class="upgrade-btn shop-open-btn" id="btnOpenShop">
       <div>
@@ -75,7 +74,8 @@
       <div class="modal-title">🛒 Магазин (<span id="shopCoins">0</span> 🪙)</div>
       <button class="shop-buy-btn close-btn" id="btnCloseShop">✕ Закрыть</button>
     </div>
-    <div class="shop-section-title">🪖 Снаряжение Кота (Сила клика)</div>
+    <div id="rebirthBox"></div>
+    <div class="shop-section-title">🪖 Аксессуары и Артефакты (Сила клика)</div>
     <div id="gearList"></div>
     <div class="shop-section-title">🛸 Боевые Петы (Авто-урон в сек)</div>
     <div id="petList"></div>
@@ -88,7 +88,7 @@
     <div class="chest-box" id="chestBtn">🎁</div>
     <div class="chest-progress" id="chestProgress">0 / 1</div>
   </div>
-  
-  <script src="game.js?v=9"></script>
+
+  <script src="game.js?v=10"></script>
 </body>
 </html>
