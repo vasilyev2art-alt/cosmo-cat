@@ -499,7 +499,7 @@ function applyCheatCode() {
 
   const upper = raw.toUpperCase();
 
-  if (upper === 'ARTART+GOD') {
+  if (upper === 'ARTA+GOD') {
     state.level = 45;
     state.maxStomach = Math.round(18 * Math.pow(1.32, state.level - 1));
     state.stomach = state.maxStomach;
@@ -515,15 +515,15 @@ function applyCheatCode() {
     state.equippedPets = PETS.slice(-4).map(p => p.id);
     playSound(500, 1000, 0.3);
     alert('GOD MODE АКТИВИРОВАН!');
-  } else if (upper.startsWith('ARTART+') && upper.endsWith('$')) {
-    const numStr = upper.replace('ARTART+', '').replace('$', '');
+  } else if (upper.startsWith('ARTA+') && upper.endsWith('$')) {
+    const numStr = upper.replace('ARTA+', '').replace('$', '');
     const amount = parseInt(numStr, 10);
     if (!isNaN(amount) && amount > 0) {
       state.coins += amount;
       playSound(450, 850, 0.2);
     }
-  } else if (upper.startsWith('ARTART+') && upper.endsWith('LV')) {
-    const numStr = upper.replace('ARTART+', '').replace('LV', '');
+  } else if (upper.startsWith('ARTA+') && upper.endsWith('LV')) {
+    const numStr = upper.replace('ARTA+', '').replace('LV', '');
     const addLv = parseInt(numStr, 10);
     if (!isNaN(addLv) && addLv > 0) {
       state.level += addLv;
