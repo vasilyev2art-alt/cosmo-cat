@@ -7,7 +7,7 @@ body {
   margin: 0;
   padding: 15px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: radial-gradient(circle at top, #1e1b4b 0%, #090a0f 100%);
+  background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -18,6 +18,28 @@ body {
   overflow: hidden;
   position: relative;
 }
+/* Движущиеся звезды космоса */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: 
+    radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+    radial-gradient(2px 2px at 90px 140px, #38bdf8, transparent),
+    radial-gradient(1.5px 1.5px at 180px 70px, #fde047, transparent),
+    radial-gradient(2px 2px at 260px 210px, #ffffff, transparent),
+    radial-gradient(1px 1px at 310px 40px, #c084fc, transparent);
+  background-size: 350px 250px;
+  animation: starsMove 18s linear infinite;
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes starsMove {
+  from { background-position: 0 0; }
+  to { background-position: 0 250px; }
+}
+
 body.turbo-mode {
   background: radial-gradient(circle at top, #701a75 0%, #1e1b4b 100%);
 }
@@ -114,14 +136,38 @@ body.turbo-mode {
   font-size: 46px;
   pointer-events: none;
 }
-.pet-companion {
+.pet-slot {
   position: absolute;
-  bottom: 0;
-  right: -58px;
-  font-size: 48px;
-  animation: petFloat 1.5s ease-in-out infinite alternate;
+  font-size: 38px;
+  animation: petFloat 1.6s ease-in-out infinite alternate;
   pointer-events: none;
 }
+.slot-0 { bottom: 5px; right: -55px; }
+.slot-1 { bottom: 5px; left: -55px; animation-delay: 0.4s; }
+.slot-2 { top: 0px; right: -55px; animation-delay: 0.8s; }
+.slot-3 { top: 0px; left: -55px; animation-delay: 1.2s; }
+
+.slots-bar {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.slot-pill {
+  flex: 1;
+  min-width: 70px;
+  background: #0f172a;
+  border: 1px solid #38bdf8;
+  border-radius: 10px;
+  padding: 6px;
+  font-size: 11px;
+  text-align: center;
+}
+.slot-pill.locked-slot {
+  border-color: #475569;
+  cursor: pointer;
+}
+
 @keyframes petFloat {
   from { transform: translateY(0px) rotate(-5deg); }
   to { transform: translateY(-10px) rotate(5deg); }
