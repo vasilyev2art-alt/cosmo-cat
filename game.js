@@ -37,23 +37,28 @@ const SLOT_COSTS = new Array(0, 1500, 15000, 120000);
 let state = {
   coins: 0,
   level: 1,
-  stomach: 40,
-  maxStomach: 40,
-  basePower: 2,
+  stomach: 30,
+  maxStomach: 30,
+  basePower: 1.0,
+  powerLevel: 1,
+  critLevel: 1,
   ownedGears: [],
   equippedGear: '',
   ownedPets: [],
   equippedPets: [],
   unlockedSlots: 1,
-  critChance: 5,
-  powerCost: 30,
-  critCost: 60
+  critChance: 5.0,
+  powerCost: 15,
+  critCost: 25
 };
 
-const saved = localStorage.getItem('cosmoCatV4Save');
+const saved = localStorage.getItem('cosmoCatV5Save');
 if (saved) {
   state = { ...state, ...JSON.parse(saved) };
 }
+
+// Состояние активного сундука
+let chestState = { active: false, tapsLeft: 0, maxTaps: 0, reward: 0 };
 
 
 let turboMultiplier = 1;
@@ -133,20 +138,32 @@ function showFloatingText(text, x, y, isCrit = false) {
   setTimeout(() => el.remove(), 700);
 }
 
+function openLevelChest(completedLevel) {
+  const reward = Math.round(35 * Math.pow(1.32, completedLevel - 1) * getGoldMultiplier());
+  chestState = {
+    active: true,
+    tapsLeft: completedLevel,
+    maxTaps: completedLevel,
+    reward: reward
+  };
+  document.getElementById('chestHint').innerText = `Тапни ${completedLevel} раз(а), чтобы открыть награду!`;
+  document.getElementById('chestProgress').innerText = `0 / ${completedLevel}`;
+  document.getElementById('chestModal').classList.add('open');
+}
+
 function checkLevelUp() {
   if (state.stomach <= 0) {
-    // Плавная награда за уровень, чтобы на дорогие вещи нужно было копить
-    const levelBonus = Math.round(25 * Math.pow(1.26, state.level - 1));
-    state.coins += levelBonus;
+    const completedLevel = state.level;
     state.level += 1;
-    state.maxStomach = Math.round(40 * Math.pow(1.36, state.level - 1));
+    state.maxStomach = Math.round(30 * Math.pow(1.35, state.level - 1));
     state.stomach = state.maxStomach;
 
     playSound(400, 850, 0.25);
     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-    document.getElementById('statusText').innerText = `🎉 Уровень ${state.level}! Бонус +${levelBonus} 🪙`;
+    openLevelChest(completedLevel);
   }
 }
+
 
 function renderShop() {
   document.getElementById('shopCoins').innerText = Math.floor(state.coins).toLocaleString();
@@ -293,8 +310,12 @@ window.togglePet = function(id) {
 function updateUI() {
   document.getElementById('coins').innerText = Math.floor(state.coins).toLocaleString();
   document.getElementById('levelNum').innerText = state.level;
-  document.getElementById('powerNum').innerText = getTotalPower();
-  document.getElementById('critNum').innerText = getTotalCrit();
+  document.getElementById('powerNum').innerText = getTotalPower().toFixed(1);
+  document.getElementById('critNum').innerText = getTotalCrit().toFixed(1);
+
+  document.getElementById('powerLvlBadge').innerText = `Ур. ${state.powerLevel}`;
+  document.getElementById('critLvlBadge').innerText = `Ур. ${state.critLevel}`;
+
 
   document.getElementById('stomachText').innerText = `${Math.ceil(state.stomach)} / ${state.maxStomach}`;
   const dps = getPetDps();
@@ -304,14 +325,14 @@ function updateUI() {
   document.getElementById('stomachFill').style.width = percent + '%';
 
   document.getElementById('powerCost').innerText = state.powerCost.toLocaleString() + ' 🪙';
-  document.getElementById('critCost').innerText = state.critChance >= 50 ? 'MAX' : state.critCost.toLocaleString() + ' 🪙';
+  document.getElementById('critCost').innerText = state.critChance >= 55 ? 'MAX' : state.critCost.toLocaleString() + ' 🪙';
 
   document.getElementById('btnUpgradePower').disabled = state.coins < state.powerCost;
-  document.getElementById('btnUpgradeCrit').disabled = state.coins < state.critCost || state.critChance >= 50;
+  document.getElementById('btnUpgradeCrit').disabled = state.coins < state.critCost || state.critChance >= 55;
 
-  document.getElementById('catVisual').innerHTML = renderVisual(CAT_CONFIG, 120);
-  const gearObj = GEARS.find(g => g.id === state.equippedGear);
-  document.getElementById('catGear').innerHTML = renderVisual(gearObj, 46);
+  // Выбираем облик кота под текущий уровень
+  const currentCat = [...CAT_EVOLUTION].reverse().find(c => state.level >= c.minLevel) || CAT_EVOLUTION[0];
+  document.getElementById('catVisual').innerHTML = renderVisual(currentCat, 185);
 
   // Отрисовка до 4 экипированных петов вокруг кота
   for (let i = 0; i < 4; i++) {
@@ -320,8 +341,9 @@ function updateUI() {
     slotEl.innerHTML = petObj ? renderVisual(petObj, 38) : '';
   }
 
-  localStorage.setItem('cosmoCatV4Save', JSON.stringify(state));
+  localStorage.setItem('cosmoCatV5Save', JSON.stringify(state));
 }
+
 
 // Клик по коту
 document.getElementById('catBtn').addEventListener('pointerdown', (e) => {
@@ -341,7 +363,9 @@ document.getElementById('catBtn').addEventListener('pointerdown', (e) => {
   const baseCoins = Math.max(1, Math.round(Math.sqrt(damage) * 1.4));
   state.coins += Math.round(baseCoins * getGoldMultiplier());
 
-  showFloatingText(isCrit ? `КРИТ -${damage}!` : `-${damage}`, e.clientX, e.clientY, isCrit);
+  const dmgText = damage.toFixed(1);
+  showFloatingText(isCrit ? `КРИТ -${dmgText}!` : `-${dmgText}`, e.clientX, e.clientY, isCrit);
+
   checkLevelUp();
   updateUI();
 });
@@ -426,32 +450,57 @@ document.getElementById('btnCloseShop').addEventListener('click', () => {
   document.getElementById('shopModal').classList.remove('open');
 });
 
-document.getElementById('btnUpgradePower').addEventListener('click', () => {
-  if (state.coins >= state.powerCost) {
-    state.coins -= state.powerCost;
-    state.basePower += 2;
-    state.powerCost = Math.round(state.powerCost * 1.75);
+// Тапы по призовому сундуку
+document.getElementById('chestBtn').addEventListener('pointerdown', (e) => {
+  if (!chestState.active) return;
+  chestState.tapsLeft -= 1;
+  const done = chestState.maxTaps - chestState.tapsLeft;
+  document.getElementById('chestProgress').innerText = `${done} / ${chestState.maxTaps}`;
+
+  playSound(280 + done * 35, 520 + done * 35, 0.08);
+  if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+
+  if (chestState.tapsLeft <= 0) {
+    chestState.active = false;
+    state.coins += chestState.reward;
+    document.getElementById('chestModal').classList.remove('open');
+    showFloatingText(`+${chestState.reward.toLocaleString()} 🪙!`, e.clientX, e.clientY, true);
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     updateUI();
   }
 });
 
+// Бесконечная покупка Когтей (+0.2 за уровень)
+document.getElementById('btnUpgradePower').addEventListener('click', () => {
+  if (state.coins >= state.powerCost) {
+    state.coins -= state.powerCost;
+    state.basePower = Math.round((state.basePower + 0.2) * 10) / 10;
+    state.powerLevel += 1;
+    state.powerCost = Math.round(state.powerCost * 1.32);
+    updateUI();
+  }
+});
+
+// Покупка Удачи (+0.5% к криту за уровень)
 document.getElementById('btnUpgradeCrit').addEventListener('click', () => {
-  if (state.coins >= state.critCost && state.critChance < 50) {
+  if (state.coins >= state.critCost && state.critChance < 55) {
     state.coins -= state.critCost;
-    state.critChance += 5;
-    state.critCost = Math.round(state.critCost * 1.85);
+    state.critChance = Math.round((state.critChance + 0.5) * 10) / 10;
+    state.critLevel += 1;
+    state.critCost = Math.round(state.critCost * 1.38);
     updateUI();
   }
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {
   if (confirm('Сбросить прогресс и начать с 1 уровня?')) {
-    localStorage.removeItem('cosmoCatV4Save');
+    localStorage.removeItem('cosmoCatV5Save');
     location.reload();
   }
 });
 
 updateUI();
+
 
 
 
