@@ -352,16 +352,25 @@ function updateUI() {
   document.getElementById('btnUpgradePower').disabled = state.coins < state.powerCost;
   document.getElementById('btnUpgradeCrit').disabled = state.coins < state.critCost || state.critChance >= 55;
 
-  // Выбираем облик кота под текущий уровень
+  // Обновляем облик кота только при смене уровня эволюции (без мерцания)
   const currentCat = [...CAT_EVOLUTION].reverse().find(c => state.level >= c.minLevel) || CAT_EVOLUTION[0];
-  document.getElementById('catVisual').innerHTML = renderVisual(currentCat, 185);
+  const catEl = document.getElementById('catVisual');
+  if (catEl.dataset.catId !== currentCat.img) {
+    catEl.dataset.catId = currentCat.img;
+    catEl.innerHTML = renderVisual(currentCat, 185);
+  }
 
-  // Отрисовка до 4 экипированных петов вокруг кота
+  // Отрисовка до 4 экипированных петов вокруг кота (обновляем только при смене пета)
   for (let i = 0; i < 4; i++) {
     const slotEl = document.getElementById(`petSlot${i}`);
     const petObj = PETS.find(p => p.id === state.equippedPets[i]);
-    slotEl.innerHTML = petObj ? renderVisual(petObj, 38) : '';
+    const petKey = petObj ? petObj.id : 'empty';
+    if (slotEl.dataset.petId !== petKey) {
+      slotEl.dataset.petId = petKey;
+      slotEl.innerHTML = petObj ? renderVisual(petObj, 38) : '';
+    }
   }
+
 
   localStorage.setItem('cosmoCatV5Save', JSON.stringify(state));
 }
