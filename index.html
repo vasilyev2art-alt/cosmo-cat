@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Космо-Кот: Энерго-Кликер</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -67,12 +67,6 @@
       </div>
       <span>Открыть ➡️</span>
     </button>
-
-    <!-- Плашка ввода тестовых чит-кодов -->
-    <div class="cheat-bar">
-      <input type="text" id="cheatInput" placeholder="Код теста (напр. ARTART+10000$)" autocomplete="off">
-      <button id="btnApplyCheat">OK</button>
-    </div>
   </div>
 
   <!-- Окно Магазина -->
@@ -85,9 +79,14 @@
     <div id="gearList"></div>
     <div class="shop-section-title">🛸 Боевые Петы (Авто-урон в сек)</div>
     <div id="petList"></div>
-    <!-- Плашка перерождения перенесена вниз магазина -->
     <div class="shop-section-title">🌟 Перерождение</div>
     <div id="rebirthBox"></div>
+
+    <!-- Скрытое поле для промо/тест-кодов в самом низу магазина без подсказки -->
+    <div class="cheat-bar">
+      <input type="text" id="cheatInput" placeholder="Ввести промокод..." autocomplete="off">
+      <button id="btnApplyCheat">OK</button>
+    </div>
   </div>
 
   <!-- Сундук за прохождение уровня -->
@@ -98,6 +97,6 @@
     <div class="chest-progress" id="chestProgress">0 / 1</div>
   </div>
 
-  <script src="game.js?v=11"></script>
+  <script src="game.js?v=12"></script>
 </body>
 </html>
