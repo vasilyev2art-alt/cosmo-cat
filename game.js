@@ -6,11 +6,11 @@ if (tg) {
 
 // Эволюция кота по уровням (картинки можно загрузить в папку img/cats/)
 const CAT_EVOLUTION = [
-  { minLevel: 1,  title: 'Кот-Кадет',            icon: '🐱', img: 'img/cats/cat1.png' },
-  { minLevel: 5,  title: 'Космо-Рейнджер',       icon: '😼', img: 'img/cats/cat2.png' },
-  { minLevel: 10, title: 'Кибер-Капитан',        icon: '🤖', img: 'img/cats/cat3.png' },
-  { minLevel: 18, title: 'Звездный Адмирал',     icon: '🦁', img: 'img/cats/cat4.png' },
-  { minLevel: 28, title: 'Повелитель Галактики', icon: '🐯', img: 'img/cats/cat5.png' }
+  { minLevel: 1,  title: 'Кот-Кадет',            icon: '🐱', img: '' },
+  { minLevel: 5,  title: 'Космо-Рейнджер',       icon: '😼', img: '' },
+  { minLevel: 10, title: 'Кибер-Капитан',        icon: '🤖', img: '' },
+  { minLevel: 18, title: 'Звездный Адмирал',     icon: '🦁', img: '' },
+  { minLevel: 28, title: 'Повелитель Галактики', icon: '🐯', img: '' }
 ];
 
 
@@ -355,8 +355,8 @@ function updateUI() {
   // Обновляем облик кота только при смене уровня эволюции (без мерцания)
   const currentCat = [...CAT_EVOLUTION].reverse().find(c => state.level >= c.minLevel) || CAT_EVOLUTION[0];
   const catEl = document.getElementById('catVisual');
-  if (catEl.dataset.catId !== currentCat.img) {
-    catEl.dataset.catId = currentCat.img;
+  if (Number(catEl.dataset.catLvl) !== currentCat.minLevel) {
+    catEl.dataset.catLvl = currentCat.minLevel;
     catEl.innerHTML = renderVisual(currentCat, 185);
   }
 
