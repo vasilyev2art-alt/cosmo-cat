@@ -177,13 +177,19 @@ function renderShop() {
     const div = document.createElement('div');
     div.className = `shop-item ${isLocked ? 'locked' : ''} ${isOwned ? 'owned' : ''}`;
 
-    let btnHtml = '';
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
     if (isOwned) {
-      btnHtml = `<button class="shop-buy-btn" style="background:#16a34a" disabled>Куплено ✓</button>`;
+      btn.style.background = '#16a34a';
+      btn.disabled = true;
+      btn.innerText = 'Куплено ✓';
     } else if (isLocked) {
-      btnHtml = `<button class="shop-buy-btn" disabled>🔒 Ур. ${g.reqLevel}</button>`;
+      btn.disabled = true;
+      btn.innerText = `🔒 Ур. ${g.reqLevel}`;
     } else {
-      btnHtml = `<button class="shop-buy-btn" ${state.coins < g.cost ? 'disabled' : ''} onclick="buyGear('${g.id}')">${g.cost.toLocaleString()} 🪙</button>`;
+      btn.disabled = state.coins < g.cost;
+      btn.innerText = `${g.cost.toLocaleString()} 🪙`;
+      btn.addEventListener('click', () => buyGear(g.id));
     }
 
     div.innerHTML = `
@@ -194,8 +200,8 @@ function renderShop() {
           <div style="font-size:11px;color:#94a3b8;">+${g.bonus} к силе • Ур. ${g.reqLevel}</div>
         </div>
       </div>
-      ${btnHtml}
     `;
+    div.appendChild(btn);
     gearList.appendChild(div);
   });
 
@@ -215,7 +221,7 @@ function renderShop() {
       const cost = SLOT_COSTS[i];
       pill.className = 'slot-pill locked-slot';
       pill.innerHTML = `🔒 Слот ${i + 1}<br><b style="color:#fbbf24">${cost.toLocaleString()} 🪙</b>`;
-      pill.onclick = () => unlockPetSlot(i);
+      pill.addEventListener('click', () => unlockPetSlot(i));
     }
     slotsBar.appendChild(pill);
   }
@@ -228,15 +234,23 @@ function renderShop() {
     const div = document.createElement('div');
     div.className = `shop-item ${isLocked ? 'locked' : ''} ${isEquipped ? 'owned' : ''}`;
 
-    let btnHtml = '';
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
     if (isEquipped) {
-      btnHtml = `<button class="shop-buy-btn" style="background:#16a34a" onclick="togglePet('${p.id}')">Снять</button>`;
+      btn.style.background = '#16a34a';
+      btn.innerText = 'Снять';
+      btn.addEventListener('click', () => togglePet(p.id));
     } else if (isOwned) {
-      btnHtml = `<button class="shop-buy-btn" style="background:#0284c7" onclick="togglePet('${p.id}')">Надеть</button>`;
+      btn.style.background = '#0284c7';
+      btn.innerText = 'Надеть';
+      btn.addEventListener('click', () => togglePet(p.id));
     } else if (isLocked) {
-      btnHtml = `<button class="shop-buy-btn" disabled>🔒 Ур. ${p.reqLevel}</button>`;
+      btn.disabled = true;
+      btn.innerText = `🔒 Ур. ${p.reqLevel}`;
     } else {
-      btnHtml = `<button class="shop-buy-btn" ${state.coins < p.cost ? 'disabled' : ''} onclick="buyPet('${p.id}')">${p.cost.toLocaleString()} 🪙</button>`;
+      btn.disabled = state.coins < p.cost;
+      btn.innerText = `${p.cost.toLocaleString()} 🪙`;
+      btn.addEventListener('click', () => buyPet(p.id));
     }
 
     div.innerHTML = `
@@ -247,11 +261,12 @@ function renderShop() {
           <div style="font-size:11px;color:#94a3b8;">${p.desc} • Ур. ${p.reqLevel}</div>
         </div>
       </div>
-      ${btnHtml}
     `;
+    div.appendChild(btn);
     petList.appendChild(div);
   });
 }
+
 
 window.unlockPetSlot = function(slotIndex) {
   const cost = SLOT_COSTS[slotIndex];
