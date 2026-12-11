@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Космо-Кот</title>
+  <!-- Подключаем официальный скрипт Telegram Mini Apps -->
+  <script src="https://telegram.org"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b2735 0%, #090a0f 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100vh;
+      text-align: center;
+    }
+    .header {
+      width: 100%;
+    }
+    .planet-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .score {
+      font-size: 36px;
+      font-weight: bold;
+      color: #ffd700;
+      margin: 5px 0;
+    }
+    .stomach-box {
+      width: 100%;
+      max-width: 300px;
+      margin: 10px auto;
+    }
+    .stomach-bar {
+      width: 100%;
+      height: 16px;
+      background: #2c3e50;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .stomach-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff7eb3, #ff758c);
+      transition: width 0.2s;
+    }
+    .cat-area {
+      position: relative;
+      margin: 20px 0;
+    }
+    .cat-btn {
+      font-size: 130px;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      display: inline-block;
+    }
+    .cat-btn:active {
+      transform: scale(0.9);
+    }
+    .upgrades {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button.upgrade-btn {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    button.upgrade-btn:disabled {
+      background: #374151;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="planet-badge">🌍 Планета: <span id="planetName">Земля</span></div>
+    <div class="score"><span id="coins">0</span> 🪙</div>
+    <div style="font-size: 13px; color: #aaa;">Мур-коины</div>
+
+    <div class="stomach-box">
+      <div style="font-size: 14px;">Желудок: <span id="stomachText">10 / 10</span></div>
+      <div class="stomach-bar">
+        <div class="stomach-fill" id="stomachFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cat-area">
+    <div class="cat-btn" id="catBtn">🐱</div>
+    <div style="font-size: 14px; color: #94a3b8; margin-top: 8px;" id="hintText">Чеши пузо, чтобы переварить еду!</div>
+  </div>
+
+  <div class="upgrades">
+    <button class="upgrade-btn" id="btnRefill">
+      <span>🍕 Перекусить (пополнить желудок)</span>
+      <span>Бесплатно</span>
+    </button>
+    <button class="upgrade-btn" id="btnUpgradePower">
+      <span>⚡ Сила мурчания (+1)</span>
+      <span id="powerCost">15 🪙</span>
+    </button>
+    <button class="upgrade-btn" id="btnUpgradeStomach">
+      <span>🫃 Желудок (+5 мест)</span>
+      <span id="stomachCost">25 🪙</span>
+    </button>
+  </div>
+
+  <script>
+    // 1. Инициализация Telegram WebApp
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand(); // Разворачиваем на весь экран
+    }
+
+    // 2. Игровые переменные (состояние)
+    let state = {
+      coins: 0,
+      stomach: 10,
+      maxStomach: 10,
+      digestPower: 1,
+      powerCost: 15,
+      stomachCost: 25
+    };
+
+    // Загрузка сохранения из браузера
+    const saved = localStorage.getItem('cosmoCatSave');
+    if (saved) {
+      state = { ...state, ...JSON.parse(saved) };
+    }
+
+    // 3. Генератор простого звука "мур-писк" без аудиофайлов
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playPurrSound() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(380, audioCtx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    }
+
+    // 4. Обновление экрана
+    function updateUI() {
+      document.getElementById('coins').innerText = state.coins;
+      document.getElementById('stomachText').innerText = `${state.stomach} / ${state.maxStomach}`;
+      const percent = (state.stomach / state.maxStomach) * 100;
+      document.getElementById('stomachFill').style.width = percent + '%';
+
+      document.getElementById('powerCost').innerText = state.powerCost + ' 🪙';
+      document.getElementById('stomachCost').innerText = state.stomachCost + ' 🪙';
+
+      document.getElementById('btnUpgradePower').disabled = state.coins < state.powerCost;
+      document.getElementById('btnUpgradeStomach').disabled = state.coins < state.stomachCost;
+
+      const catBtn = document.getElementById('catBtn');
+      const hint = document.getElementById('hintText');
+      if (state.stomach === 0) {
+        catBtn.innerText = '😿';
+        hint.innerText = 'Желудок пуст! Нажми «Перекусить»';
+      } else {
+        catBtn.innerText = '🐱';
+        hint.innerText = 'Чеши пузо, чтобы переварить еду!';
+      }
+
+      localStorage.setItem('cosmoCatSave', JSON.stringify(state));
+    }
+
+    // 5. Клик по коту
+    document.getElementById('catBtn').addEventListener('click', () => {
+      if (state.stomach <= 0) {
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        return;
+      }
+
+      const digested = Math.min(state.stomach, state.digestPower);
+      state.stomach -= digested;
+      state.coins += digested * 2; // За каждую единицу еды даем 2 Мур-коина
+
+      playPurrSound();
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+
+      updateUI();
+    });
+
+    // Временная кнопка пополнения (потом заменим на мини-игру Ловец!)
+    document.getElementById('btnRefill').addEventListener('click', () => {
+      state.stomach = state.maxStomach;
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+      updateUI();
+    });
+
+    // Улучшение силы переваривания
+    document.getElementById('btnUpgradePower').addEventListener('click', () => {
+      if (state.coins >= state.powerCost) {
+        state.coins -= state.powerCost;
+        state.digestPower += 1;
+        state.powerCost = Math.round(state.powerCost * 1.6);
+        updateUI();
+      }
+    });
+
+    // Улучшение объема желудка
+    document.getElementById('btnUpgradeStomach').addEventListener('click', () => {
+      if (state.coins >= state.stomachCost) {
+        state.coins -= state.stomachCost;
+        state.maxStomach += 5;
+        state.stomach = state.maxStomach;
+        state.stomachCost = Math.round(state.stomachCost * 1.6);
+        updateUI();
+      }
+    });
+
+    // Первый запуск
+    updateUI();
+  </script>
+</body>
+</html>
