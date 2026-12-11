@@ -44,9 +44,9 @@ const SLOT_COSTS = new Array(0, 1500, 15000, 120000);
 let state = {
   coins: 0,
   level: 1,
-  stomach: 30,
-  maxStomach: 30,
-  basePower: 1.0,
+  stomach: 18,
+  maxStomach: 18,
+  basePower: 1.5,
   powerLevel: 1,
   critLevel: 1,
   ownedGears: [],
@@ -54,15 +54,21 @@ let state = {
   ownedPets: [],
   equippedPets: [],
   unlockedSlots: 1,
-  critChance: 5.0,
-  powerCost: 15,
-  critCost: 25
+  critChance: 6.0,
+  powerCost: 12,
+  critCost: 20
 };
 
-const saved = localStorage.getItem('cosmoCatV5Save');
+const saved = localStorage.getItem('cosmoCatV6Save');
 if (saved) {
   state = { ...state, ...JSON.parse(saved) };
 }
+
+// Переменные для отслеживания темпа кликов (Комбо)
+let comboStreak = 0;
+let lastTapTime = 0;
+
+
 
 // Состояние активного сундука
 let chestState = { active: false, tapsLeft: 0, maxTaps: 0, reward: 0 };
@@ -100,12 +106,17 @@ function getActivePets() {
   return state.equippedPets.map(id => PETS.find(p => p.id === id)).filter(Boolean);
 }
 
+function getComboMultiplier() {
+  // Каждые 5 быстрых кликов дают +0.25x к силе (максимум x2.5 при высоком темпе)
+  return Math.min(2.5, 1 + Math.floor(comboStreak / 5) * 0.25);
+}
+
 function getTotalPower() {
   let gearBonus = 0;
   GEARS.forEach(g => {
     if (state.ownedGears.includes(g.id)) gearBonus += g.bonus;
   });
-  return (state.basePower + gearBonus) * turboMultiplier;
+  return (state.basePower + gearBonus) * turboMultiplier * getComboMultiplier();
 }
 
 function getTotalCrit() {
@@ -127,8 +138,9 @@ function getPetDps() {
 }
 
 function getRegenPerSec() {
-  const percent = Math.min(0.28, 0.11 + (state.level - 1) * 0.006);
-  return Math.max(5, Math.round(state.maxStomach * percent));
+  // На 1 уровне реген всего 2/сек, плавно растет с уровнями
+  const percent = Math.min(0.24, 0.08 + (state.level - 1) * 0.006);
+  return Math.max(2, Math.round(state.maxStomach * percent));
 }
 
 function showFloatingText(text, x, y, isCrit = false) {
@@ -162,7 +174,7 @@ function checkLevelUp() {
   if (state.stomach <= 0) {
     const completedLevel = state.level;
     state.level += 1;
-    state.maxStomach = Math.round(30 * Math.pow(1.35, state.level - 1));
+    state.maxStomach = Math.round(18 * Math.pow(1.32, state.level - 1));
     state.stomach = state.maxStomach;
 
     playSound(400, 850, 0.25);
@@ -372,12 +384,20 @@ function updateUI() {
   }
 
 
-  localStorage.setItem('cosmoCatV5Save', JSON.stringify(state));
+  localStorage.setItem('cosmoCatV6Save', JSON.stringify(state));
 }
 
 
 // Клик по коту
 document.getElementById('catBtn').addEventListener('pointerdown', (e) => {
+  const now = Date.now();
+  if (now - lastTapTime < 650) {
+    comboStreak += 1;
+  } else {
+    comboStreak = 1;
+  }
+  lastTapTime = now;
+
   let damage = getTotalPower();
   const isCrit = Math.random() * 100 < getTotalCrit();
   if (isCrit) {
@@ -401,8 +421,18 @@ document.getElementById('catBtn').addEventListener('pointerdown', (e) => {
   updateUI();
 });
 
-// Постоянный реген шкалы + авто-атака петов
+// Постоянный реген шкалы + авто-атака петов + проверка темпа кликов
 setInterval(() => {
+  if (comboStreak > 0 && Date.now() - lastTapTime > 700) {
+    comboStreak = 0;
+  }
+  if (turboMultiplier === 1) {
+    const mult = getComboMultiplier();
+    document.getElementById('statusText').innerText = mult > 1
+      ? `🔥 ТЕМП x${mult.toFixed(2)} (серия ${comboStreak} тапов)!`
+      : 'Тапай быстрее, чтобы разогнать множитель!';
+  }
+
   const fillEl = document.getElementById('stomachFill');
   const petDmg = getPetDps() / 10;
 
@@ -525,7 +555,7 @@ document.getElementById('btnUpgradeCrit').addEventListener('click', () => {
 
 document.getElementById('resetBtn').addEventListener('click', () => {
   if (confirm('Сбросить прогресс и начать с 1 уровня?')) {
-    localStorage.removeItem('cosmoCatV5Save');
+    localStorage.removeItem('cosmoCatV6Save');
     location.reload();
   }
 });
