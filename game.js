@@ -419,7 +419,7 @@ function updateUI() {
   const catEl = document.getElementById('catVisual');
   if (Number(catEl.dataset.catLvl) !== currentCat.minLevel) {
     catEl.dataset.catLvl = currentCat.minLevel;
-    catEl.innerHTML = renderVisual(currentCat, 170);
+    catEl.innerHTML = renderVisual(currentCat, 175);
     if (currentCat.bg) {
       document.body.style.backgroundImage = `url('${currentCat.bg}')`;
     }
@@ -491,7 +491,7 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   updateUI();
 });
 
-// Система тестовых чит-кодов (ARTART+10000$, ARTART+10lv, ARTART+GOD)
+// Скрытая система промо/тест-кодов внизу магазина
 function applyCheatCode() {
   const input = document.getElementById('cheatInput');
   const raw = input.value.trim();
@@ -514,14 +514,13 @@ function applyCheatCode() {
     state.unlockedSlots = 4;
     state.equippedPets = PETS.slice(-4).map(p => p.id);
     playSound(500, 1000, 0.3);
-    alert('GOD MODE АКТИВИРОВАН: Всё открыто на максимум!');
+    alert('GOD MODE АКТИВИРОВАН!');
   } else if (upper.startsWith('ARTART+') && upper.endsWith('$')) {
     const numStr = upper.replace('ARTART+', '').replace('$', '');
     const amount = parseInt(numStr, 10);
     if (!isNaN(amount) && amount > 0) {
       state.coins += amount;
       playSound(450, 850, 0.2);
-      showFloatingText(`+${amount.toLocaleString()} 🪙!`, window.innerWidth / 2, window.innerHeight / 2, true);
     }
   } else if (upper.startsWith('ARTART+') && upper.endsWith('LV')) {
     const numStr = upper.replace('ARTART+', '').replace('LV', '');
@@ -531,14 +530,14 @@ function applyCheatCode() {
       state.maxStomach = Math.round(18 * Math.pow(1.32, state.level - 1));
       state.stomach = state.maxStomach;
       playSound(450, 850, 0.2);
-      showFloatingText(`+${addLv} УРОВЕНЬ!`, window.innerWidth / 2, window.innerHeight / 2, true);
     }
   } else {
-    alert('Неизвестный код! Примеры: ARTART+10000$ | ARTART+10lv | ARTART+GOD');
+    alert('Неверный промокод');
   }
 
   input.value = '';
   updateUI();
+  renderShop();
 }
 
 document.getElementById('btnApplyCheat').addEventListener('click', applyCheatCode);
