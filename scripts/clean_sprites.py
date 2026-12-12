@@ -55,6 +55,11 @@ def main():
         return
 
     os.makedirs(OUT_DIR, exist_ok=True)
+    for old_file in os.listdir(OUT_DIR):
+        if old_file.endswith(".webp"):
+            os.remove(os.path.join(OUT_DIR, old_file))
+
+    
     valid_exts = (".png", ".jpg", ".jpeg", ".webp")
 
     for category in sorted(os.listdir(RAW_DIR), key=natural_key):
