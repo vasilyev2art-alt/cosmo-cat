@@ -342,9 +342,22 @@ function renderShop() {
 
 window.doRebirth = function() {
   if (state.level < 40) return;
-  if (!confirm('Совершить перерождение? Уровень и покупки сбросятся, но вы откроете следующего героя и получите новую Звезду (x1.5 ко всей силе и монетам навсегда)!')) return;
+
+  const btn = document.getElementById('btnDoRebirth');
+  if (btn && !btn.dataset.confirm) {
+    btn.dataset.confirm = '1';
+    btn.innerText = '⚠️ НАЖМИ ЕЩЁ РАЗ ДЛЯ ПОДТВЕРЖДЕНИЯ!';
+    setTimeout(() => {
+      if (btn) {
+        delete btn.dataset.confirm;
+        renderShop();
+      }
+    }, 3000);
+    return;
+  }
 
   const newRebirths = (state.rebirths || 0) + 1;
+
   const startCoins = newRebirths * 500;
 
   state = {
@@ -723,12 +736,62 @@ document.getElementById('btnUpgradeCrit').addEventListener('click', () => {
   }
 });
 
-document.getElementById('resetBtn').addEventListener('click', () => {
-  if (confirm('Сбросить прогресс и начать с 1 уровня?')) {
-    localStorage.removeItem('cosmoCatV8Save');
-    location.reload();
+let resetConfirmTimer = null;
+document.getElementById('resetBtn').addEventListener('click', function () {
+  if (!this.dataset.confirm) {
+    this.dataset.confirm = '1';
+    this.innerText = '⚠️ Точно?';
+    this.style.background = '#ef4444';
+    this.style.color = '#ffffff';
+    clearTimeout(resetConfirmTimer);
+    resetConfirmTimer = setTimeout(() => {
+      delete this.dataset.confirm;
+      this.innerText = '🔄 Сброс';
+      this.style.background = '';
+      this.style.color = '';
+    }, 3000);
+    return;
   }
+
+  clearTimeout(resetConfirmTimer);
+  delete this.dataset.confirm;
+  this.innerText = '🔄 Сброс';
+  this.style.background = '';
+  this.style.color = '';
+
+  localStorage.removeItem('cosmoCatV8Save');
+  state = {
+    coins: 0,
+    level: 1,
+    rebirths: 0,
+    stomach: 18,
+    maxStomach: 18,
+    basePower: 1.5,
+    powerLevel: 1,
+    critLevel: 1,
+    ownedGears: [],
+    equippedGear: '',
+    ownedPets: [],
+    equippedPets: [],
+    unlockedSlots: 1,
+    critChance: 6.0,
+    powerCost: 12,
+    critCost: 20
+  };
+
+  document.getElementById('shopModal').classList.remove('open');
+  document.getElementById('catVisual').dataset.heroKey = '';
+  document.getElementById('catGear').innerHTML = '';
+  document.getElementById('gearShowcase').innerHTML = '';
+  document.getElementById('gearShowcase').dataset.gears = 'reset';
+  for (let i = 0; i < 4; i++) {
+    const slotEl = document.getElementById(`petSlot${i}`);
+    slotEl.innerHTML = '';
+    slotEl.dataset.petId = 'reset';
+  }
+  updateUI();
 });
+
 
 // Предзагрузка картинок для плавной смены эволюций без моргания
 [...CAT_EVOLUTION, ...DOG_EVOLUTION, ...GEARS, ...PETS].forEach(item => {
