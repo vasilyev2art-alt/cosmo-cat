@@ -369,9 +369,16 @@ window.doRebirth = function() {
   playSound(450, 950, 0.35);
   document.getElementById('shopModal').classList.remove('open');
   document.getElementById('catVisual').dataset.heroKey = '';
-  document.getElementById('catGear').dataset.gearId = '';
-  document.getElementById('gearShowcase').dataset.gears = '';
+  document.getElementById('catGear').innerHTML = '';
+  document.getElementById('gearShowcase').innerHTML = '';
+  document.getElementById('gearShowcase').dataset.gears = 'reset';
+  for (let i = 0; i < 4; i++) {
+    const slotEl = document.getElementById(`petSlot${i}`);
+    slotEl.innerHTML = '';
+    slotEl.dataset.petId = 'reset';
+  }
   updateUI();
+
 };
 
 window.unlockPetSlot = function(slotIndex) {
@@ -457,25 +464,19 @@ function updateUI() {
   const catEl = document.getElementById('catVisual');
   if (catEl.dataset.heroKey !== heroKey) {
     catEl.dataset.heroKey = heroKey;
-    catEl.innerHTML = renderVisual(currentHero, 210);
+    catEl.innerHTML = renderVisual(currentHero, 305);
     document.getElementById('heroTitle').innerText = `${currentHero.icon} ${currentHero.title}`;
     if (currentHero.bg) {
       document.body.style.backgroundImage = `url('${currentHero.bg}')`;
     }
   }
 
-  // Аксессуар над головой (не перекрывает лицо при готовых спрайтах)
-  const gearEl = document.getElementById('catGear');
-  const activeGearId = state.equippedGear || (state.ownedGears.length > 0 ? state.ownedGears[state.ownedGears.length - 1] : '');
-  if (gearEl.dataset.gearId !== activeGearId) {
-    gearEl.dataset.gearId = activeGearId;
-    const gearObj = GEARS.find(g => g.id === activeGearId);
-    gearEl.innerHTML = gearObj ? renderVisual(gearObj, 46) : '';
-  }
+  // Очищаем слот на голове, чтобы не перекрывать шлем и лицо персонажа
+  document.getElementById('catGear').innerHTML = '';
 
   // Витрина всех купленных аксессуаров под персонажем
   const showcaseEl = document.getElementById('gearShowcase');
-  const gearsKey = state.ownedGears.join(',');
+  const gearsKey = state.ownedGears.join(',') || 'none';
   if (showcaseEl.dataset.gears !== gearsKey) {
     showcaseEl.dataset.gears = gearsKey;
     showcaseEl.innerHTML = state.ownedGears.map(gid => {
@@ -483,6 +484,7 @@ function updateUI() {
       return g ? `<div class="gear-badge" title="${g.name}">${renderVisual(g, 22)}</div>` : '';
     }).join('');
   }
+
 
   // Отрисовка до 4 экипированных петов вокруг героя
   for (let i = 0; i < 4; i++) {
