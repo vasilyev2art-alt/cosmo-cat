@@ -33,29 +33,61 @@ const DOG_EVOLUTION = [
   { minLevel: 41, title: 'Император Вселенной',  icon: '👑', img: 'img/dog10.webp', bg: '' }
 ];
 
-// Основа под снаряжение: закинь картинки в raw_img/gear/ (gear1.jpg ... gear8.jpg) -> станут img/gear1.webp ...
-const GEARS = [
-  { id: 'g1', name: 'Космо-Дуршлаг',     icon: '🪖', img: 'img/gear1.webp', reqLevel: 1,  bonus: 3,    cost: 120 },
-  { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 3,  bonus: 8,    cost: 650 },
-  { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 6,  bonus: 20,   cost: 2800 },
-  { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 10, bonus: 45,   cost: 11000 },
-  { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 15, bonus: 110,  cost: 42000 },
-  { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 21, bonus: 260,  cost: 150000 },
-  { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 28, bonus: 600,  cost: 520000 },
-  { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 35, bonus: 1500, cost: 1800000 }
+// 10 стадий эволюции Птицы (перерождения 2, 6, 10...)
+const BIRD_EVOLUTION = [
+  { minLevel: 1,  title: 'Космо-Птенец',         icon: '🐣', img: 'img/bird1.webp',  bg: '' },
+  { minLevel: 9,  title: 'Небесный Разведчик',   icon: '🐦', img: 'img/bird2.webp',  bg: '' },
+  { minLevel: 13, title: 'Плазма-Сокол',         icon: '🦅', img: 'img/bird3.webp',  bg: '' },
+  { minLevel: 17, title: 'Кибер-Ястреб',         icon: '🤖', img: 'img/bird4.webp',  bg: '' },
+  { minLevel: 21, title: 'Звездный Беркут',      icon: '🚀', img: 'img/bird5.webp',  bg: '' },
+  { minLevel: 25, title: 'Страж Небулы',         icon: '🛡️', img: 'img/bird6.webp',  bg: '' },
+  { minLevel: 29, title: 'Астральный Ворон',     icon: '🔮', img: 'img/bird7.webp',  bg: '' },
+  { minLevel: 33, title: 'Солнечный Грифон',     icon: '🦁', img: 'img/bird8.webp',  bg: '' },
+  { minLevel: 37, title: 'Космо-Феникс',         icon: '🔥', img: 'img/bird9.webp',  bg: '' },
+  { minLevel: 41, title: 'Владыка Небес',        icon: '👑', img: 'img/bird10.webp', bg: '' }
 ];
 
-// Основа под петов: закинь картинки в raw_img/pet/ (pet1.jpg ... pet8.jpg) -> станут img/pet1.webp ...
-const PETS = [
-  { id: 'p1', name: 'Мини-Дрон Писк',    icon: '🛸', img: 'img/pet1.webp', reqLevel: 2,  cost: 300,     dps: 6,    desc: 'Авто-урон: 6/с' },
-  { id: 'p2', name: 'Магнит-Енот',       icon: '🦝', img: 'img/pet2.webp', reqLevel: 4,  cost: 1200,    dps: 12,   goldMult: 0.25, desc: 'Урон 12/с • +25% монет за клик' },
-  { id: 'p3', name: 'Клевер-Слизень',    icon: '🍀', img: 'img/pet3.webp', reqLevel: 7,  cost: 4500,    dps: 25,   luckBonus: 3500, desc: 'Урон 25/с • Бусты чаще на 3.5с' },
-  { id: 'p4', name: 'Кибер-Хомяк',       icon: '🐹', img: 'img/pet4.webp', reqLevel: 11, cost: 16000,   dps: 75,   critBonus: 8, desc: 'Урон 75/с • +8% шанс крита' },
-  { id: 'p5', name: 'Золотой Манэки',    icon: '🐈', img: 'img/pet5.webp', reqLevel: 16, cost: 55000,   dps: 150,  goldMult: 0.60, desc: 'Урон 150/с • +60% монет за клик' },
-  { id: 'p6', name: 'Огненный Дракончик',icon: '🐲', img: 'img/pet6.webp', reqLevel: 22, cost: 190000,  dps: 420,  critBonus: 12, desc: 'Урон 420/с • +12% шанс крита' },
-  { id: 'p7', name: 'Звездный Феникс',   icon: '🦅', img: 'img/pet7.webp', reqLevel: 29, cost: 650000,  dps: 1100, luckBonus: 3500, desc: 'Урон 1100/с • Бусты чаще на 3.5с' },
-  { id: 'p8', name: 'Космо-Левиафан',    icon: '🐋', img: 'img/pet8.webp', reqLevel: 36, cost: 2200000, dps: 2800, goldMult: 1.0, desc: 'Урон 2800/с • x2 монет за клик' }
+// 10 стадий эволюции Червяка (перерождения 3, 7, 11...)
+const WORM_EVOLUTION = [
+  { minLevel: 1,  title: 'Космо-Червячок',       icon: '🐛', img: 'img/worm1.webp',  bg: '' },
+  { minLevel: 9,  title: 'Орбитальный Рой',      icon: '🪲', img: 'img/worm2.webp',  bg: '' },
+  { minLevel: 13, title: 'Плазма-Гусеница',      icon: '🔫', img: 'img/worm3.webp',  bg: '' },
+  { minLevel: 17, title: 'Кибер-Питон',          icon: '🤖', img: 'img/worm4.webp',  bg: '' },
+  { minLevel: 21, title: 'Звездный Бурильщик',   icon: '🚀', img: 'img/worm5.webp',  bg: '' },
+  { minLevel: 25, title: 'Пожиратель Астероидов',icon: '☄️', img: 'img/worm6.webp',  bg: '' },
+  { minLevel: 29, title: 'Астральный Левиафан',  icon: '🐉', img: 'img/worm7.webp',  bg: '' },
+  { minLevel: 33, title: 'Хранитель Червоточин', icon: '🌀', img: 'img/worm8.webp',  bg: '' },
+  { minLevel: 37, title: 'Дюнный Титан',         icon: '⚡', img: 'img/worm9.webp',  bg: '' },
+  { minLevel: 41, title: 'Абсолют Космоса',      icon: '👑', img: 'img/worm10.webp', bg: '' }
 ];
+
+// Основа под снаряжение:
+
+
+// Сбалансированное снаряжение (не ломает старт, хорошо помогает в финале)
+const GEARS = [
+  { id: 'g1', name: 'Космо-Дуршлаг',     icon: '🪖', img: 'img/gear1.webp', reqLevel: 3,  bonus: 2,    cost: 280 },
+  { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 7,  bonus: 6,    cost: 1200 },
+  { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 12, bonus: 18,   cost: 4800 },
+  { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 17, bonus: 48,   cost: 18000 },
+  { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 22, bonus: 130,  cost: 65000 },
+  { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 28, bonus: 340,  cost: 220000 },
+  { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 34, bonus: 850,  cost: 720000 },
+  { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 40, bonus: 2200, cost: 2100000 }
+];
+
+// Сбалансированные петы (помощники, которые не проходят уровень за игрока в одиночку)
+const PETS = [
+  { id: 'p1', name: 'Мини-Дрон Писк',    icon: '🛸', img: 'img/pet1.webp', reqLevel: 4,  cost: 650,     dps: 3,    desc: 'Авто-урон: 3/с' },
+  { id: 'p2', name: 'Магнит-Енот',       icon: '🦝', img: 'img/pet2.webp', reqLevel: 8,  cost: 2400,    dps: 8,    goldMult: 0.20, desc: 'Урон 8/с • +20% монет за клик' },
+  { id: 'p3', name: 'Клевер-Слизень',    icon: '🍀', img: 'img/pet3.webp', reqLevel: 13, cost: 8500,    dps: 22,   luckBonus: 3000, desc: 'Урон 22/с • Бусты чаще на 3с' },
+  { id: 'p4', name: 'Кибер-Хомяк',       icon: '🐹', img: 'img/pet4.webp', reqLevel: 18, cost: 28000,   dps: 60,   critBonus: 7, desc: 'Урон 60/с • +7% шанс крита' },
+  { id: 'p5', name: 'Золотой Манэки',    icon: '🐈', img: 'img/pet5.webp', reqLevel: 23, cost: 90000,   dps: 150,  goldMult: 0.45, desc: 'Урон 150/с • +45% монет за клик' },
+  { id: 'p6', name: 'Огненный Дракончик',icon: '🐲', img: 'img/pet6.webp', reqLevel: 29, cost: 290000,  dps: 420,  critBonus: 10, desc: 'Урон 420/с • +10% шанс крита' },
+  { id: 'p7', name: 'Звездный Феникс',   icon: '🦅', img: 'img/pet7.webp', reqLevel: 35, cost: 920000,  dps: 1150, luckBonus: 3000, desc: 'Урон 1150/с • Бусты чаще на 3с' },
+  { id: 'p8', name: 'Космо-Левиафан',    icon: '🐋', img: 'img/pet8.webp', reqLevel: 41, cost: 2800000, dps: 3100, goldMult: 0.80, desc: 'Урон 3100/с • +80% монет за клик' }
+];
+
 
 // Цены открытия дополнительных слотов под петов (1-й слот бесплатный)
 const SLOT_COSTS = [0, 1500, 15000, 120000];
@@ -125,11 +157,18 @@ function renderVisual(item, sizePx = 44) {
 }
 
 function getCurrentHeroStage() {
-  const isDog = (state.rebirths || 0) % 2 === 1;
-  const list = isDog ? DOG_EVOLUTION : CAT_EVOLUTION;
-  const stage = [...list].reverse().find(c => state.level >= c.minLevel) || list[0];
-  return { ...stage, species: isDog ? 'dog' : 'cat' };
+  const cycle = (state.rebirths || 0) % 4;
+  const heroes = [
+    { species: 'cat',  list: CAT_EVOLUTION },
+    { species: 'dog',  list: DOG_EVOLUTION },
+    { species: 'bird', list: BIRD_EVOLUTION },
+    { species: 'worm', list: WORM_EVOLUTION }
+  ];
+  const current = heroes[cycle];
+  const stage = [...current.list].reverse().find(c => state.level >= c.minLevel) || current.list[0];
+  return { ...stage, species: current.species };
 }
+
 
 function getActivePets() {
   return state.equippedPets.map(id => PETS.find(p => p.id === id)).filter(Boolean);
@@ -189,8 +228,8 @@ function showFloatingText(text, x, y, isCrit = false) {
 }
 
 function openLevelChest(completedLevel) {
-  const reward = Math.round(35 * Math.pow(1.32, completedLevel - 1) * getGoldMultiplier());
-  const tapsNeeded = 3; // Фиксированно 3 тапа на любом уровне (или Math.min(3, completedLevel))
+  const reward = Math.round(26 * Math.pow(1.26, completedLevel - 1) * getGoldMultiplier());
+  const tapsNeeded = 3;
 
   chestState = {
     active: true,
@@ -208,7 +247,7 @@ function checkLevelUp() {
   if (state.stomach <= 0) {
     const completedLevel = state.level;
     state.level += 1;
-    state.maxStomach = Math.round(18 * Math.pow(1.32, state.level - 1));
+    state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1));
     state.stomach = state.maxStomach;
 
     playSound(400, 850, 0.25);
@@ -318,30 +357,32 @@ function renderShop() {
     petList.appendChild(div);
   });
 
-  // Блок Перерождения (доступен с 40 уровня)
+  // Блок Перерождения (доступен с 44 уровня)
   const rebirthBox = document.getElementById('rebirthBox');
   const nextStars = (state.rebirths || 0) + 1;
   const nextMult = Math.pow(1.5, nextStars).toFixed(2);
-  const nextHeroName = nextStars % 2 === 1 ? 'Космо-Пса 🐶' : 'Космо-Кота 🐱';
-  const canRebirth = state.level >= 40;
+  const nextHeroNames = ['Космо-Кота 🐱', 'Космо-Пса 🐶', 'Космо-Птицу 🦅', 'Космо-Червяка 🐛'];
+  const nextHeroName = nextHeroNames[nextStars % 4];
+  const canRebirth = state.level >= 44;
   rebirthBox.innerHTML = `
     <div class="rebirth-card">
       <div style="font-weight:800;font-size:15px;color:#fbbf24;">🌟 Перерождение (Звезда #${nextStars})</div>
       <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">
-        Достигни <b>40 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, постоянный множитель <b>x${nextMult}</b> к силе и монетам + стартовый капитал <b>${(nextStars * 500).toLocaleString()} 🪙</b>!
+        Достигни <b>44 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, постоянный множитель <b>x${nextMult}</b> к силе и монетам + стартовый капитал <b>${(nextStars * 500).toLocaleString()} 🪙</b>!
       </div>
       <button class="rebirth-btn" id="btnDoRebirth" ${canRebirth ? '' : 'disabled'}>
-        ${canRebirth ? `🌟 ПЕРЕРОДИТЬСЯ ЗА ЗВЕЗДУ #${nextStars}!` : `🔒 Нужен 40 уровень (сейчас ${state.level})`}
+        ${canRebirth ? `🌟 ПЕРЕРОДИТЬСЯ ЗА ЗВЕЗДУ #${nextStars}!` : `🔒 Нужен 44 уровень (сейчас ${state.level})`}
       </button>
     </div>
   `;
+
   if (canRebirth) {
     document.getElementById('btnDoRebirth').addEventListener('click', doRebirth);
   }
 }
 
 window.doRebirth = function() {
-  if (state.level < 40) return;
+  if (state.level < 44) return;
 
   const btn = document.getElementById('btnDoRebirth');
   if (btn && !btn.dataset.confirm) {
@@ -539,8 +580,9 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   }
 
   state.stomach -= damage;
-  const baseCoins = Math.max(1, Math.round(Math.sqrt(damage) * 1.4));
+  const baseCoins = Math.max(1, Math.round(Math.sqrt(damage) * 1.05));
   state.coins += Math.round(baseCoins * getGoldMultiplier());
+
 
   const dmgText = damage.toFixed(1);
   showFloatingText(isCrit ? `КРИТ -${dmgText}!` : `-${dmgText}`, e.clientX, e.clientY, isCrit);
@@ -638,7 +680,8 @@ setInterval(() => {
 function scheduleNextBoost() {
   let luckReduce = 0;
   getActivePets().forEach(p => { if (p.luckBonus) luckReduce += p.luckBonus; });
-  const delay = Math.max(4500, 12000 - luckReduce);
+  const delay = Math.max(8500, 18000 - luckReduce);
+
 
   setTimeout(() => {
     if (!chestState.active) spawnRandomBoost();
@@ -794,7 +837,8 @@ document.getElementById('resetBtn').addEventListener('click', function () {
 
 
 // Предзагрузка картинок для плавной смены эволюций без моргания
-[...CAT_EVOLUTION, ...DOG_EVOLUTION, ...GEARS, ...PETS].forEach(item => {
+[...CAT_EVOLUTION, ...DOG_EVOLUTION, ...BIRD_EVOLUTION, ...WORM_EVOLUTION, ...GEARS, ...PETS].forEach(item => {
+
   if (item.img) {
     const pre = new Image();
     pre.src = item.img;
