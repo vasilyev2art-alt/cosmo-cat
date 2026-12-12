@@ -61,7 +61,7 @@ body.turbo-mode {
   align-items: center;
   width: 100%;
   max-width: 360px;
-  margin: 0 auto 6px;
+  margin: 0 auto 4px;
 }
 .badge {
   background: rgba(255, 255, 255, 0.12);
@@ -71,17 +71,24 @@ body.turbo-mode {
   font-weight: 600;
   cursor: pointer;
 }
+.hero-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+}
 .score {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 800;
   color: #fbbf24;
-  margin: 2px 0;
+  margin: 1px 0;
 }
 /* Неоновая шкала-реактор */
 .reactor-box {
   width: 100%;
   max-width: 330px;
-  margin: 6px auto;
+  margin: 4px auto;
 }
 .reactor-info {
   display: flex;
@@ -91,11 +98,11 @@ body.turbo-mode {
 }
 .reactor-bar {
   width: 100%;
-  height: 22px;
+  height: 20px;
   background: #0f172a;
   border-radius: 12px;
   overflow: hidden;
-  margin-top: 5px;
+  margin-top: 4px;
   border: 2px solid #38bdf8;
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
 }
@@ -137,31 +144,32 @@ body.turbo-mode {
   pointer-events: none;
 }
 .cat-area:active .cat-wrapper {
-  transform: scale(0.9);
+  transform: scale(0.92);
 }
 .cat-visual {
   font-size: 130px;
   line-height: 1;
-  width: 185px;
-  height: 185px;
+  width: 215px;
+  height: 215px;
   display: flex;
   align-items: center;
   justify-content: center;
   transform: translateZ(0);
   will-change: transform;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
 }
 .cat-visual img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-/* Аксессуар (каска/корона) прямо над головой кота */
+/* Аксессуар (каска/корона) прямо над головой */
 .cat-gear {
   position: absolute;
-  top: -22px;
+  top: -18px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 52px;
+  font-size: 48px;
   z-index: 5;
   pointer-events: none;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
@@ -172,10 +180,10 @@ body.turbo-mode {
   animation: petFloat 1.6s ease-in-out infinite alternate;
   pointer-events: none;
 }
-.slot-0 { bottom: 5px; right: -55px; }
-.slot-1 { bottom: 5px; left: -55px; animation-delay: 0.4s; }
-.slot-2 { top: 0px; right: -55px; animation-delay: 0.8s; }
-.slot-3 { top: 0px; left: -55px; animation-delay: 1.2s; }
+.slot-0 { bottom: 5px; right: -50px; }
+.slot-1 { bottom: 5px; left: -50px; animation-delay: 0.4s; }
+.slot-2 { top: 0px; right: -50px; animation-delay: 0.8s; }
+.slot-3 { top: 0px; left: -50px; animation-delay: 1.2s; }
 
 .slots-bar {
   display: flex;
@@ -205,7 +213,7 @@ body.turbo-mode {
 .status-text {
   font-size: 13px;
   color: #94a3b8;
-  margin-top: 8px;
+  margin-top: 6px;
   min-height: 18px;
   pointer-events: none;
 }
@@ -249,7 +257,7 @@ body.turbo-mode {
   max-width: 350px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   z-index: 2;
 }
 button.upgrade-btn {
@@ -318,12 +326,13 @@ button.upgrade-btn:disabled {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(9, 10, 15, 0.94);
+  background: rgba(9, 10, 15, 0.96);
   z-index: 50;
   display: none;
   flex-direction: column;
   padding: 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .modal-overlay.open {
   display: flex;
@@ -388,7 +397,7 @@ button.upgrade-btn:disabled {
 .chest-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(9, 10, 15, 0.9);
+  background: rgba(9, 10, 15, 0.92);
   z-index: 60;
   display: none;
   flex-direction: column;
@@ -425,7 +434,7 @@ button.upgrade-btn:disabled {
   font-weight: 800;
   color: #38bdf8;
 }
-/* Витрина купленных аксессуаров под котом */
+/* Витрина купленных аксессуаров под персонажем */
 .gear-showcase {
   display: flex;
   justify-content: center;
@@ -460,14 +469,14 @@ button.upgrade-btn:disabled {
   background: linear-gradient(90deg, #f59e0b, #ec4899);
   color: #fff;
   border: none;
-  border-radius: 10px;
-  padding: 10px;
-  font-weight: 800;
-  font-size: 14px;
-  cursor: pointer;
+border-radius: 10px;
+padding: 10px;
+font-weight: 800;
+font-size: 14px;
+cursor: pointer;
 }
 .rebirth-btn:disabled {
-  background: #334155;
-  color: #94a3b8;
-  cursor: not-allowed;
+background: #334155;
+color: #94a3b8;
+cursor: not-allowed;
 }
