@@ -190,16 +190,19 @@ function showFloatingText(text, x, y, isCrit = false) {
 
 function openLevelChest(completedLevel) {
   const reward = Math.round(35 * Math.pow(1.32, completedLevel - 1) * getGoldMultiplier());
+  const tapsNeeded = 3; // Фиксированно 3 тапа на любом уровне (или Math.min(3, completedLevel))
+
   chestState = {
     active: true,
-    tapsLeft: completedLevel,
-    maxTaps: completedLevel,
+    tapsLeft: tapsNeeded,
+    maxTaps: tapsNeeded,
     reward: reward
   };
-  document.getElementById('chestHint').innerText = `Тапни ${completedLevel} раз(а), чтобы открыть награду!`;
-  document.getElementById('chestProgress').innerText = `0 / ${completedLevel}`;
+  document.getElementById('chestHint').innerText = `Тапни ${tapsNeeded} раза, чтобы открыть награду!`;
+  document.getElementById('chestProgress').innerText = `0 / ${tapsNeeded}`;
   document.getElementById('chestModal').classList.add('open');
 }
+
 
 function checkLevelUp() {
   if (state.stomach <= 0) {
