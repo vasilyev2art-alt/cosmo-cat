@@ -4,42 +4,61 @@ if (tg) {
   tg.expand();
 }
 
-// Смена облика кота: 1-я через 10 ур. (11), 2-я через 10 ур. (21), далее каждые 5 уровней (26, 31, 36)
+// 10 стадий эволюции Кота (четные перерождения: 0, 2, 4...)
+// Первые 8 уровней — разогрев (1 стадия), далее смена каждые 4 уровня (9, 13, 17, 21, 25, 29, 33, 37, 41)
 const CAT_EVOLUTION = [
-  { minLevel: 1,  title: 'Кот-Кадет',            icon: '🐱', img: '', bg: '' },
-  { minLevel: 11, title: 'Космо-Рейнджер',       icon: '😼', img: '', bg: '' },
-  { minLevel: 21, title: 'Кибер-Капитан',        icon: '🤖', img: '', bg: '' },
-  { minLevel: 26, title: 'Звездный Адмирал',     icon: '🦁', img: '', bg: '' },
-  { minLevel: 31, title: 'Космо-Титан',          icon: '🐯', img: '', bg: '' },
-  { minLevel: 36, title: 'Повелитель Галактики', icon: '👑', img: '', bg: '' }
+  { minLevel: 1,  title: 'Кот-Кадет',            icon: '🐱', img: 'img/cat1.webp',  bg: '' },
+  { minLevel: 9,  title: 'Космо-Стрелок',        icon: '😼', img: 'img/cat2.webp',  bg: '' },
+  { minLevel: 13, title: 'Плазма-Рейнджер',      icon: '🔫', img: 'img/cat3.webp',  bg: '' },
+  { minLevel: 17, title: 'Кибер-Штурмовик',      icon: '🤖', img: 'img/cat4.webp',  bg: '' },
+  { minLevel: 21, title: 'Звездный Капитан',     icon: '🚀', img: 'img/cat5.webp',  bg: '' },
+  { minLevel: 25, title: 'Космо-Паладин',        icon: '🛡️', img: 'img/cat6.webp',  bg: '' },
+  { minLevel: 29, title: 'Галактический Маг',    icon: '🔮', img: 'img/cat7.webp',  bg: '' },
+  { minLevel: 33, title: 'Звездный Адмирал',     icon: '🦁', img: 'img/cat8.webp',  bg: '' },
+  { minLevel: 37, title: 'Космо-Титан',          icon: '🐯', img: 'img/cat9.webp',  bg: '' },
+  { minLevel: 41, title: 'Повелитель Галактики', icon: '👑', img: 'img/cat10.webp', bg: '' }
 ];
 
-// Расширенное снаряжение с плавной градацией цен и уровней
+// 10 стадий эволюции Пса (нечетные перерождения: 1, 3, 5...)
+const DOG_EVOLUTION = [
+  { minLevel: 1,  title: 'Пёс-Новобранец',       icon: '🐶', img: 'img/dog1.webp',  bg: '' },
+  { minLevel: 9,  title: 'Космо-Следопыт',       icon: '🐕', img: 'img/dog2.webp',  bg: '' },
+  { minLevel: 13, title: 'Бластер-Гончая',       icon: '🦴', img: 'img/dog3.webp',  bg: '' },
+  { minLevel: 17, title: 'Кибер-Цербер',         icon: '🦾', img: 'img/dog4.webp',  bg: '' },
+  { minLevel: 21, title: 'Звездный Командор',    icon: '🚀', img: 'img/dog5.webp',  bg: '' },
+  { minLevel: 25, title: 'Страж Орбиты',         icon: '🛡️', img: 'img/dog6.webp',  bg: '' },
+  { minLevel: 29, title: 'Астральный Волк',      icon: '🐺', img: 'img/dog7.webp',  bg: '' },
+  { minLevel: 33, title: 'Маршал Флота',         icon: '🎖️', img: 'img/dog8.webp',  bg: '' },
+  { minLevel: 37, title: 'Галактический Титан',  icon: '⚡', img: 'img/dog9.webp',  bg: '' },
+  { minLevel: 41, title: 'Император Вселенной',  icon: '👑', img: 'img/dog10.webp', bg: '' }
+];
+
+// Основа под снаряжение: закинь картинки в raw_img/gear/ (gear1.jpg ... gear8.jpg) -> станут img/gear1.webp ...
 const GEARS = [
-  { id: 'g1', name: 'Космо-Дуршлаг', icon: '🪖', img: '', reqLevel: 1, bonus: 3, cost: 120 },
-  { id: 'g2', name: 'Лазер-Очки', icon: '🕶️', img: '', reqLevel: 3, bonus: 8, cost: 650 },
-  { id: 'g3', name: 'Плазма-Перчатки', icon: '🧤', img: '', reqLevel: 6, bonus: 20, cost: 2800 },
-  { id: 'g4', name: 'Реактивный Ранец', icon: '🎒', img: '', reqLevel: 10, bonus: 45, cost: 11000 },
-  { id: 'g5', name: 'Броня Звездолета', icon: '🛡️', img: '', reqLevel: 15, bonus: 110, cost: 42000 },
-  { id: 'g6', name: 'Корона Мур-Кинга', icon: '👑', img: '', reqLevel: 21, bonus: 260, cost: 150000 },
-  { id: 'g7', name: 'Квантовый Нимб', icon: '💫', img: '', reqLevel: 28, bonus: 600, cost: 520000 },
-  { id: 'g8', name: 'Перчатка Галактики', icon: '🌌', img: '', reqLevel: 35, bonus: 1500, cost: 1800000 }
+  { id: 'g1', name: 'Космо-Дуршлаг',     icon: '🪖', img: 'img/gear1.webp', reqLevel: 1,  bonus: 3,    cost: 120 },
+  { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 3,  bonus: 8,    cost: 650 },
+  { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 6,  bonus: 20,   cost: 2800 },
+  { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 10, bonus: 45,   cost: 11000 },
+  { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 15, bonus: 110,  cost: 42000 },
+  { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 21, bonus: 260,  cost: 150000 },
+  { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 28, bonus: 600,  cost: 520000 },
+  { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 35, bonus: 1500, cost: 1800000 }
 ];
 
-// Петы со специализацией: dps (авто-урон), goldMult (+% монет), critBonus (+% крит), luckBonus (чаще бусты)
+// Основа под петов: закинь картинки в raw_img/pet/ (pet1.jpg ... pet8.jpg) -> станут img/pet1.webp ...
 const PETS = [
-  { id: 'p1', name: 'Мини-Дрон Писк', icon: '🛸', img: '', reqLevel: 2, cost: 300, dps: 6, desc: 'Авто-урон: 6/с' },
-  { id: 'p2', name: 'Магнит-Енот', icon: '🦝', img: '', reqLevel: 4, cost: 1200, dps: 12, goldMult: 0.25, desc: 'Урон 12/с • +25% монет за клик' },
-  { id: 'p3', name: 'Клевер-Слизень', icon: '🍀', img: '', reqLevel: 7, cost: 4500, dps: 25, luckBonus: 3500, desc: 'Урон 25/с • Бусты чаще на 3.5с' },
-  { id: 'p4', name: 'Кибер-Хомяк', icon: '🐹', img: '', reqLevel: 11, cost: 16000, dps: 75, critBonus: 8, desc: 'Урон 75/с • +8% шанс крита' },
-  { id: 'p5', name: 'Золотой Манэки', icon: '🐈', img: '', reqLevel: 16, cost: 55000, dps: 150, goldMult: 0.60, desc: 'Урон 150/с • +60% монет за клик' },
-  { id: 'p6', name: 'Огненный Дракончик', icon: '🐲', img: '', reqLevel: 22, cost: 190000, dps: 420, critBonus: 12, desc: 'Урон 420/с • +12% шанс крита' },
-  { id: 'p7', name: 'Звездный Феникс', icon: '🦅', img: '', reqLevel: 29, cost: 650000, dps: 1100, luckBonus: 3500, desc: 'Урон 1100/с • Бусты чаще на 3.5с' },
-  { id: 'p8', name: 'Космо-Левиафан', icon: '🐋', img: '', reqLevel: 36, cost: 2200000, dps: 2800, goldMult: 1.0, desc: 'Урон 2800/с • x2 монет за клик' }
+  { id: 'p1', name: 'Мини-Дрон Писк',    icon: '🛸', img: 'img/pet1.webp', reqLevel: 2,  cost: 300,     dps: 6,    desc: 'Авто-урон: 6/с' },
+  { id: 'p2', name: 'Магнит-Енот',       icon: '🦝', img: 'img/pet2.webp', reqLevel: 4,  cost: 1200,    dps: 12,   goldMult: 0.25, desc: 'Урон 12/с • +25% монет за клик' },
+  { id: 'p3', name: 'Клевер-Слизень',    icon: '🍀', img: 'img/pet3.webp', reqLevel: 7,  cost: 4500,    dps: 25,   luckBonus: 3500, desc: 'Урон 25/с • Бусты чаще на 3.5с' },
+  { id: 'p4', name: 'Кибер-Хомяк',       icon: '🐹', img: 'img/pet4.webp', reqLevel: 11, cost: 16000,   dps: 75,   critBonus: 8, desc: 'Урон 75/с • +8% шанс крита' },
+  { id: 'p5', name: 'Золотой Манэки',    icon: '🐈', img: 'img/pet5.webp', reqLevel: 16, cost: 55000,   dps: 150,  goldMult: 0.60, desc: 'Урон 150/с • +60% монет за клик' },
+  { id: 'p6', name: 'Огненный Дракончик',icon: '🐲', img: 'img/pet6.webp', reqLevel: 22, cost: 190000,  dps: 420,  critBonus: 12, desc: 'Урон 420/с • +12% шанс крита' },
+  { id: 'p7', name: 'Звездный Феникс',   icon: '🦅', img: 'img/pet7.webp', reqLevel: 29, cost: 650000,  dps: 1100, luckBonus: 3500, desc: 'Урон 1100/с • Бусты чаще на 3.5с' },
+  { id: 'p8', name: 'Космо-Левиафан',    icon: '🐋', img: 'img/pet8.webp', reqLevel: 36, cost: 2200000, dps: 2800, goldMult: 1.0, desc: 'Урон 2800/с • x2 монет за клик' }
 ];
 
 // Цены открытия дополнительных слотов под петов (1-й слот бесплатный)
-const SLOT_COSTS = new Array(0, 1500, 15000, 120000);
+const SLOT_COSTS = [0, 1500, 15000, 120000];
 
 let state = {
   coins: 0,
@@ -60,9 +79,13 @@ let state = {
   critCost: 20
 };
 
-const saved = localStorage.getItem('cosmoCatV8Save');
-if (saved) {
-  state = { ...state, ...JSON.parse(saved) };
+try {
+  const saved = localStorage.getItem('cosmoCatV8Save');
+  if (saved) {
+    state = { ...state, ...JSON.parse(saved) };
+  }
+} catch (e) {
+  console.warn('Ошибка чтения сохранения:', e);
 }
 
 // Состояние активного сундука и темпа кликов (Комбо)
@@ -73,8 +96,11 @@ let turboMultiplier = 1;
 let turboTimeout = null;
 
 // Генератор звуков
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
 function playSound(freqStart, freqEnd, duration = 0.07) {
+  if (!audioCtx) return;
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -89,13 +115,20 @@ function playSound(freqStart, freqEnd, duration = 0.07) {
   osc.stop(audioCtx.currentTime + duration);
 }
 
-// Универсальная отрисовка (если есть своя картинка img — покажет её, иначе эмодзи)
+// Универсальная отрисовка: если файл ещё не загружен в img/, плавно подставит эмодзи
 function renderVisual(item, sizePx = 44) {
   if (!item) return '';
   if (item.img) {
     return `<img src="${item.img}" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;" onerror="this.outerHTML='${item.icon}'">`;
   }
   return item.icon;
+}
+
+function getCurrentHeroStage() {
+  const isDog = (state.rebirths || 0) % 2 === 1;
+  const list = isDog ? DOG_EVOLUTION : CAT_EVOLUTION;
+  const stage = [...list].reverse().find(c => state.level >= c.minLevel) || list[0];
+  return { ...stage, species: isDog ? 'dog' : 'cat' };
 }
 
 function getActivePets() {
@@ -232,7 +265,7 @@ function renderShop() {
     if (i < state.unlockedSlots) {
       const petObj = PETS.find(p => p.id === state.equippedPets[i]);
       pill.className = 'slot-pill';
-      pill.innerHTML = petObj ? `${petObj.icon} <b>${petObj.name.split(' ')[0]}</b>` : `Слот ${i + 1}<br><span style="color:#94a3b8">Пусто</span>`;
+      pill.innerHTML = petObj ? `${renderVisual(petObj, 20)} <b>${petObj.name.split(' ')[0]}</b>` : `Слот ${i + 1}<br><span style="color:#94a3b8">Пусто</span>`;
     } else {
       const cost = SLOT_COSTS[i];
       pill.className = 'slot-pill locked-slot';
@@ -282,16 +315,17 @@ function renderShop() {
     petList.appendChild(div);
   });
 
-  // Блок Перерождения в самом низу магазина (доступен с 40 уровня)
+  // Блок Перерождения (доступен с 40 уровня)
   const rebirthBox = document.getElementById('rebirthBox');
   const nextStars = (state.rebirths || 0) + 1;
   const nextMult = Math.pow(1.5, nextStars).toFixed(2);
+  const nextHeroName = nextStars % 2 === 1 ? 'Космо-Пса 🐶' : 'Космо-Кота 🐱';
   const canRebirth = state.level >= 40;
   rebirthBox.innerHTML = `
     <div class="rebirth-card">
       <div style="font-weight:800;font-size:15px;color:#fbbf24;">🌟 Перерождение (Звезда #${nextStars})</div>
       <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">
-        Достигни <b>40 уровня</b>, чтобы переродиться! Сбросятся уровни и вещи, но ты получишь <b>${'⭐'.repeat(nextStars)}</b>, постоянный множитель <b>x${nextMult}</b> к силе и монетам + стартовый капитал <b>${(nextStars * 500).toLocaleString()} 🪙</b>!
+        Достигни <b>40 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, постоянный множитель <b>x${nextMult}</b> к силе и монетам + стартовый капитал <b>${(nextStars * 500).toLocaleString()} 🪙</b>!
       </div>
       <button class="rebirth-btn" id="btnDoRebirth" ${canRebirth ? '' : 'disabled'}>
         ${canRebirth ? `🌟 ПЕРЕРОДИТЬСЯ ЗА ЗВЕЗДУ #${nextStars}!` : `🔒 Нужен 40 уровень (сейчас ${state.level})`}
@@ -305,7 +339,7 @@ function renderShop() {
 
 window.doRebirth = function() {
   if (state.level < 40) return;
-  if (!confirm('Совершить перерождение? Уровень и покупки сбросятся, но вы получите новую Звезду (x1.5 ко всей силе и монетам навсегда)!')) return;
+  if (!confirm('Совершить перерождение? Уровень и покупки сбросятся, но вы откроете следующего героя и получите новую Звезду (x1.5 ко всей силе и монетам навсегда)!')) return;
 
   const newRebirths = (state.rebirths || 0) + 1;
   const startCoins = newRebirths * 500;
@@ -331,7 +365,7 @@ window.doRebirth = function() {
 
   playSound(450, 950, 0.35);
   document.getElementById('shopModal').classList.remove('open');
-  document.getElementById('catVisual').dataset.catLvl = '';
+  document.getElementById('catVisual').dataset.heroKey = '';
   document.getElementById('catGear').dataset.gearId = '';
   document.getElementById('gearShowcase').dataset.gears = '';
   updateUI();
@@ -414,27 +448,29 @@ function updateUI() {
   document.getElementById('btnUpgradePower').disabled = state.coins < state.powerCost;
   document.getElementById('btnUpgradeCrit').disabled = state.coins < state.critCost || state.critChance >= 55;
 
-  // Обновляем облик кота и фон только при смене уровня эволюции (без мерцания)
-  const currentCat = [...CAT_EVOLUTION].reverse().find(c => state.level >= c.minLevel) || CAT_EVOLUTION[0];
+  // Обновляем облик героя (Кот или Пёс) и титул только при смене стадии
+  const currentHero = getCurrentHeroStage();
+  const heroKey = `${currentHero.species}_${currentHero.minLevel}`;
   const catEl = document.getElementById('catVisual');
-  if (Number(catEl.dataset.catLvl) !== currentCat.minLevel) {
-    catEl.dataset.catLvl = currentCat.minLevel;
-    catEl.innerHTML = renderVisual(currentCat, 175);
-    if (currentCat.bg) {
-      document.body.style.backgroundImage = `url('${currentCat.bg}')`;
+  if (catEl.dataset.heroKey !== heroKey) {
+    catEl.dataset.heroKey = heroKey;
+    catEl.innerHTML = renderVisual(currentHero, 210);
+    document.getElementById('heroTitle').innerText = `${currentHero.icon} ${currentHero.title}`;
+    if (currentHero.bg) {
+      document.body.style.backgroundImage = `url('${currentHero.bg}')`;
     }
   }
 
-  // Возвращаем последний купленный аксессуар (каску/корону) прямо на голову коту
+  // Аксессуар над головой (не перекрывает лицо при готовых спрайтах)
   const gearEl = document.getElementById('catGear');
   const activeGearId = state.equippedGear || (state.ownedGears.length > 0 ? state.ownedGears[state.ownedGears.length - 1] : '');
   if (gearEl.dataset.gearId !== activeGearId) {
     gearEl.dataset.gearId = activeGearId;
     const gearObj = GEARS.find(g => g.id === activeGearId);
-    gearEl.innerHTML = gearObj ? renderVisual(gearObj, 50) : '';
+    gearEl.innerHTML = gearObj ? renderVisual(gearObj, 46) : '';
   }
 
-  // Витрина всех купленных аксессуаров под котом
+  // Витрина всех купленных аксессуаров под персонажем
   const showcaseEl = document.getElementById('gearShowcase');
   const gearsKey = state.ownedGears.join(',');
   if (showcaseEl.dataset.gears !== gearsKey) {
@@ -445,7 +481,7 @@ function updateUI() {
     }).join('');
   }
 
-  // Отрисовка до 4 экипированных петов вокруг кота
+  // Отрисовка до 4 экипированных петов вокруг героя
   for (let i = 0; i < 4; i++) {
     const slotEl = document.getElementById(`petSlot${i}`);
     const petObj = PETS.find(p => p.id === state.equippedPets[i]);
@@ -456,11 +492,15 @@ function updateUI() {
     }
   }
 
-  localStorage.setItem('cosmoCatV8Save', JSON.stringify(state));
+  try {
+    localStorage.setItem('cosmoCatV8Save', JSON.stringify(state));
+  } catch (e) {}
 }
 
-// Клик по всей центральной зоне (tapZone)
+// Клик по центральной зоне
 document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
+  if (chestState.active) return;
+
   const now = Date.now();
   if (now - lastTapTime < 650) {
     comboStreak += 1;
@@ -560,13 +600,13 @@ setInterval(() => {
   const fillEl = document.getElementById('stomachFill');
   const petDmg = getPetDps() / 10;
 
-  if (petDmg > 0 && state.stomach > 0) {
+  if (petDmg > 0 && state.stomach > 0 && !chestState.active) {
     state.stomach -= petDmg;
     state.coins += (Math.sqrt(petDmg) * 0.25) * getGoldMultiplier();
     checkLevelUp();
   }
 
-  if (state.stomach < state.maxStomach) {
+  if (state.stomach < state.maxStomach && !chestState.active) {
     fillEl.classList.add('recovering');
     const regenAmount = getRegenPerSec() / 10;
     state.stomach = Math.min(state.maxStomach, state.stomach + regenAmount);
@@ -576,14 +616,14 @@ setInterval(() => {
   updateUI();
 }, 100);
 
-// Случайные бусты (учитывают петов на удачу)
+// Случайные бусты
 function scheduleNextBoost() {
   let luckReduce = 0;
   getActivePets().forEach(p => { if (p.luckBonus) luckReduce += p.luckBonus; });
   const delay = Math.max(4500, 12000 - luckReduce);
 
   setTimeout(() => {
-    spawnRandomBoost();
+    if (!chestState.active) spawnRandomBoost();
     scheduleNextBoost();
   }, delay);
 }
@@ -682,6 +722,14 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   if (confirm('Сбросить прогресс и начать с 1 уровня?')) {
     localStorage.removeItem('cosmoCatV8Save');
     location.reload();
+  }
+});
+
+// Предзагрузка картинок для плавной смены эволюций без моргания
+[...CAT_EVOLUTION, ...DOG_EVOLUTION, ...GEARS, ...PETS].forEach(item => {
+  if (item.img) {
+    const pre = new Image();
+    pre.src = item.img;
   }
 });
 
