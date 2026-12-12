@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Космо-Кот: Энерго-Кликер</title>
   <script src="https://telegram.org"></script>
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
   <div class="header">
     <div class="top-bar">
-      <div class="badge" id="resetBtn" title="Нажми для сброса">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
+<div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
       <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
     </div>
@@ -83,11 +83,13 @@
     <div class="shop-section-title">🌟 Перерождение</div>
     <div id="rebirthBox"></div>
 
-    <!-- Скрытое поле для промо/тест-кодов -->
+    <!-- Скрытое поле для промо/тест-кодов + кнопка полного сброса -->
     <div class="cheat-bar">
-      <input type="text" id="cheatInput" placeholder="Ввести промокод..." autocomplete="off">
+      <input type="text" id="cheatInput" placeholder="Промокод..." autocomplete="off">
       <button id="btnApplyCheat">OK</button>
+      <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
     </div>
+
   </div>
 
   <!-- Сундук за прохождение уровня -->
@@ -98,6 +100,6 @@
     <div class="chest-progress" id="chestProgress">0 / 1</div>
   </div>
 
-  <script src="game.js?v=16"></script>
+  <script src="game.js?v=17"></script>
 </body>
 </html>
