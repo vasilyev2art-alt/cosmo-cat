@@ -60,7 +60,7 @@ def main():
             os.remove(os.path.join(OUT_DIR, old_file))
 
     
-    valid_exts = (".png", ".jpg", ".jpeg", ".webp")
+    valid_exts = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".bmp")
 
     for category in sorted(os.listdir(RAW_DIR), key=natural_key):
         cat_path = os.path.join(RAW_DIR, category)
