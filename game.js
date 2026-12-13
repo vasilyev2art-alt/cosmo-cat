@@ -92,6 +92,13 @@ const PETS = [
 // Цены открытия дополнительных слотов под петов (1-й слот бесплатный)
 const SLOT_COSTS = [0, 1500, 15000, 120000];
 
+// Боссы на 20, 30, 40 и 50 уровнях (x2.8 прочности, x6 награды в сундуке)
+const BOSS_LEVELS = {
+  20: { name: '👹 БОСС: Пожиратель Звёзд',   hpMult: 2.8, rewardMult: 6 },
+  30: { name: '👾 БОСС: Квантовый Голиаф',   hpMult: 2.8, rewardMult: 6 },
+  40: { name: '🐉 БОСС: Космо-Дракон Бездны',hpMult: 2.8, rewardMult: 6 },
+  50: { name: '👑 МЕГА-БОСС: Владыка Хаоса', hpMult: 3.2, rewardMult: 8 }
+};
 let state = {
   coins: 0,
   level: 1,
@@ -228,7 +235,9 @@ function showFloatingText(text, x, y, isCrit = false) {
 }
 
 function openLevelChest(completedLevel) {
-  const reward = Math.round(26 * Math.pow(1.26, completedLevel - 1) * getGoldMultiplier());
+  const boss = BOSS_LEVELS[completedLevel];
+  const bossMult = boss ? boss.rewardMult : 1;
+  const reward = Math.round(26 * Math.pow(1.26, completedLevel - 1) * getGoldMultiplier() * bossMult);
   const tapsNeeded = 3;
 
   chestState = {
@@ -237,24 +246,31 @@ function openLevelChest(completedLevel) {
     maxTaps: tapsNeeded,
     reward: reward
   };
-  document.getElementById('chestHint').innerText = `Тапни ${tapsNeeded} раза, чтобы открыть награду!`;
+  document.querySelector('.chest-title').innerText = boss
+    ? `🏆 БОСС ПОВЕРЖЕН! (Награда x${bossMult})`
+    : '🎉 Уровень пройден!';
+  document.getElementById('chestHint').innerText = `Тапни ${tapsNeeded} раза, чтобы забрать ${reward.toLocaleString()} 🪙!`;
   document.getElementById('chestProgress').innerText = `0 / ${tapsNeeded}`;
   document.getElementById('chestModal').classList.add('open');
 }
+
 
 
 function checkLevelUp() {
   if (state.stomach <= 0) {
     const completedLevel = state.level;
     state.level += 1;
-    state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1));
+    const boss = BOSS_LEVELS[state.level];
+    const hpMult = boss ? boss.hpMult : 1;
+    state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1) * hpMult);
     state.stomach = state.maxStomach;
 
-    playSound(400, 850, 0.25);
+    playSound(boss ? 180 : 400, boss ? 110 : 850, boss ? 0.45 : 0.25);
     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     openLevelChest(completedLevel);
   }
 }
+
 
 function renderShop() {
   document.getElementById('shopCoins').innerText = Math.floor(state.coins).toLocaleString();
@@ -499,12 +515,26 @@ function updateUI() {
   document.getElementById('powerLvlBadge').innerText = `Ур. ${state.powerLevel}`;
   document.getElementById('critLvlBadge').innerText = `Ур. ${state.critLevel}`;
 
-  document.getElementById('stomachText').innerText = `${Math.ceil(state.stomach)} / ${state.maxStomach}`;
+  const activeBoss = BOSS_LEVELS[state.level];
+  const barEl = document.querySelector('.reactor-bar');
+  const fillEl = document.getElementById('stomachFill');
+
+  if (activeBoss) {
+    barEl.classList.add('boss-bar');
+    fillEl.classList.add('boss-fill');
+    document.getElementById('stomachText').innerHTML = `<span style="color:#f87171;font-weight:800;">${activeBoss.name}</span> (${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()})`;
+  } else {
+    barEl.classList.remove('boss-bar');
+    fillEl.classList.remove('boss-fill');
+    document.getElementById('stomachText').innerText = `${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()}`;
+  }
+
   const dps = Math.round(getPetDps());
-  document.getElementById('regenText').innerText = `Реген: +${getRegenPerSec()}/с ${dps > 0 ? `| Петы: -${dps}/с` : ''}`;
+  document.getElementById('regenText').innerText = `Реген: +${getRegenPerSec().toLocaleString()}/с ${dps > 0 ? `| Петы: -${dps.toLocaleString()}/с` : ''}`;
 
   const percent = Math.max(0, (state.stomach / state.maxStomach) * 100);
-  document.getElementById('stomachFill').style.width = percent + '%';
+  fillEl.style.width = percent + '%';
+
 
   document.getElementById('powerCost').innerText = state.powerCost.toLocaleString() + ' 🪙';
   document.getElementById('critCost').innerText = state.critChance >= 55 ? 'MAX' : state.critCost.toLocaleString() + ' 🪙';
