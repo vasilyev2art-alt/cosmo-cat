@@ -1744,7 +1744,7 @@ function updateUI() {
     showcaseEl.dataset.gears = gearsKey;
     showcaseEl.innerHTML = state.ownedGears.map(gid => {
       const g = GEARS.find(item => item.id === gid);
-      return g ? `<div class="gear-badge" title="${g.name}">${renderVisual(g, 34)}</div>` : '';
+      return g ? `<div class="gear-badge" title="${g.name}">${renderVisual(g, 38)}</div>` : '';
     }).join('');
   }
 
@@ -1754,9 +1754,10 @@ function updateUI() {
     const petKey = petObj ? petObj.id : 'empty';
     if (slotEl.dataset.petId !== petKey) {
       slotEl.dataset.petId = petKey;
-      slotEl.innerHTML = petObj ? renderVisual(petObj, 68) : '';
+      slotEl.innerHTML = petObj ? renderVisual(petObj, 64) : '';
     }
   }
+
 
 
   try {
