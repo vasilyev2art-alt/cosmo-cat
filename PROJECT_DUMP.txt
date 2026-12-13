@@ -1744,7 +1744,8 @@ function spawnRandomBoost() {
   boostBtn.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     playSound(500, 900, 0.2);
-    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    triggerHaptic('notification', 'success');
+
 
     if (isCoinBag) {
       const prize = Math.round(40 * Math.pow(1.25, state.level - 1) * getGoldMultiplier());
@@ -1843,16 +1844,17 @@ document.getElementById('chestBtn').addEventListener('pointerdown', (e) => {
   document.getElementById('chestProgress').innerText = `${done} / ${chestState.maxTaps}`;
 
   playSound(280 + done * 35, 520 + done * 35, 0.08);
-  if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+  triggerHaptic('impact', 'medium');
 
   if (chestState.tapsLeft <= 0) {
     chestState.active = false;
     state.coins += chestState.reward;
     document.getElementById('chestModal').classList.remove('open');
     showFloatingText(`+${chestState.reward.toLocaleString()} 🪙!`, e.clientX, e.clientY, true);
-    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    triggerHaptic('notification', 'success');
     updateUI();
   }
+
 });
 
 // Бесконечная покупка Когтей (+0.2 за уровень)
@@ -1900,6 +1902,10 @@ document.getElementById('resetBtn').addEventListener('click', function () {
   this.style.background = '';
   this.style.color = '';
 
+  const savedMusic = state.musicEnabled !== false;
+  const savedSound = state.soundEnabled !== false;
+  const savedVibro = state.vibroEnabled !== false;
+
   localStorage.removeItem('cosmoCatV8Save');
   state = {
     coins: 0,
@@ -1917,10 +1923,15 @@ document.getElementById('resetBtn').addEventListener('click', function () {
     unlockedSlots: 1,
     critChance: 6.0,
     powerCost: 12,
-    critCost: 20
+    critCost: 20,
+    musicEnabled: savedMusic,
+    soundEnabled: savedSound,
+    vibroEnabled: savedVibro
   };
 
-  document.getElementById('shopModal').classList.remove('open');
+  isPaused = false;
+  document.getElementById('settingsModal').classList.remove('open');
+
   document.getElementById('catVisual').dataset.heroKey = '';
   document.getElementById('catGear').innerHTML = '';
   document.getElementById('gearShowcase').innerHTML = '';
