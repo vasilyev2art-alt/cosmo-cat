@@ -235,16 +235,9 @@ FILE: index.html
     </div>
   </div>
 
-  <!-- Сундук за прохождение уровня -->
-  <div class="chest-overlay" id="chestModal">
-    <div class="chest-title">🎉 Уровень пройден!</div>
-    <div class="chest-sub" id="chestHint">Тапни по сундуку 3 раза, чтобы открыть!</div>
-    <div class="chest-box" id="chestBtn">🎁</div>
-    <div class="chest-progress" id="chestProgress">0 / 3</div>
-  </div>
-
   <script src="game.js?v=23"></script>
 </body>
+
 
 </html>
 
