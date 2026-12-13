@@ -64,41 +64,47 @@ const WORM_EVOLUTION = [
 // Основа под снаряжение:
 
 
-// Сбалансированное снаряжение (не ломает старт, хорошо помогает в финале)
+// Хардкорное снаряжение (каждый предмет помогает пройти 3-4 уровня, потом нужен следующий)
 const GEARS = [
-  { id: 'g1', name: 'Космо-Дуршлаг',     icon: '🪖', img: 'img/gear1.webp', reqLevel: 3,  bonus: 2,    cost: 280 },
-  { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 7,  bonus: 6,    cost: 1200 },
-  { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 12, bonus: 18,   cost: 4800 },
-  { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 17, bonus: 48,   cost: 18000 },
-  { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 22, bonus: 130,  cost: 65000 },
-  { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 28, bonus: 340,  cost: 220000 },
-  { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 34, bonus: 850,  cost: 720000 },
-  { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 40, bonus: 2200, cost: 2100000 }
+  { id: 'g1', name: 'Космо-Дуршлаг',     icon: '🪖', img: 'img/gear1.webp', reqLevel: 3,  bonus: 1.5,  cost: 350 },
+  { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 7,  bonus: 5,    cost: 1900 },
+  { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 12, bonus: 18,   cost: 11000 },
+  { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 17, bonus: 65,   cost: 65000 },
+  { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 22, bonus: 240,  cost: 380000 },
+  { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 28, bonus: 950,  cost: 2400000 },
+  { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 34, bonus: 3800, cost: 16000000 },
+  { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 40, bonus: 15000,cost: 110000000 }
 ];
 
-// Сбалансированные петы (помощники, которые не проходят уровень за игрока в одиночку)
+// Хардкорные петы (сдерживают мощный реген боссов и усиливают крит/золото)
 const PETS = [
-  { id: 'p1', name: 'Мини-Дрон Писк',    icon: '🛸', img: 'img/pet1.webp', reqLevel: 4,  cost: 650,     dps: 3,    desc: 'Авто-урон: 3/с' },
-  { id: 'p2', name: 'Магнит-Енот',       icon: '🦝', img: 'img/pet2.webp', reqLevel: 8,  cost: 2400,    dps: 8,    goldMult: 0.20, desc: 'Урон 8/с • +20% монет за клик' },
-  { id: 'p3', name: 'Клевер-Слизень',    icon: '🍀', img: 'img/pet3.webp', reqLevel: 13, cost: 8500,    dps: 22,   luckBonus: 3000, desc: 'Урон 22/с • Бусты чаще на 3с' },
-  { id: 'p4', name: 'Кибер-Хомяк',       icon: '🐹', img: 'img/pet4.webp', reqLevel: 18, cost: 28000,   dps: 60,   critBonus: 7, desc: 'Урон 60/с • +7% шанс крита' },
-  { id: 'p5', name: 'Золотой Манэки',    icon: '🐈', img: 'img/pet5.webp', reqLevel: 23, cost: 90000,   dps: 150,  goldMult: 0.45, desc: 'Урон 150/с • +45% монет за клик' },
-  { id: 'p6', name: 'Огненный Дракончик',icon: '🐲', img: 'img/pet6.webp', reqLevel: 29, cost: 290000,  dps: 420,  critBonus: 10, desc: 'Урон 420/с • +10% шанс крита' },
-  { id: 'p7', name: 'Звездный Феникс',   icon: '🦅', img: 'img/pet7.webp', reqLevel: 35, cost: 920000,  dps: 1150, luckBonus: 3000, desc: 'Урон 1150/с • Бусты чаще на 3с' },
-  { id: 'p8', name: 'Космо-Левиафан',    icon: '🐋', img: 'img/pet8.webp', reqLevel: 41, cost: 2800000, dps: 3100, goldMult: 0.80, desc: 'Урон 3100/с • +80% монет за клик' }
+  { id: 'p1', name: 'Мини-Дрон Писк',    icon: '🛸', img: 'img/pet1.webp', reqLevel: 4,  cost: 900,      dps: 4,     desc: 'Авто-урон: 4/с' },
+  { id: 'p2', name: 'Магнит-Енот',       icon: '🦝', img: 'img/pet2.webp', reqLevel: 8,  cost: 4500,     dps: 14,    goldMult: 0.25, desc: 'Урон 14/с • +25% монет' },
+  { id: 'p3', name: 'Клевер-Слизень',    icon: '🍀', img: 'img/pet3.webp', reqLevel: 13, cost: 24000,    dps: 50,    luckBonus: 2500, desc: 'Урон 50/с • Бусты чаще на 2.5с' },
+  { id: 'p4', name: 'Кибер-Хомяк',       icon: '🐹', img: 'img/pet4.webp', reqLevel: 18, cost: 130000,   dps: 180,   critBonus: 7, desc: 'Урон 180/с • +7% крит' },
+  { id: 'p5', name: 'Золотой Манэки',    icon: '🐈', img: 'img/pet5.webp', reqLevel: 23, cost: 750000,   dps: 680,   goldMult: 0.50, desc: 'Урон 680/с • +50% монет' },
+  { id: 'p6', name: 'Огненный Дракончик',icon: '🐲', img: 'img/pet6.webp', reqLevel: 29, cost: 4800000,  dps: 2600,  critBonus: 10, desc: 'Урон 2600/с • +10% крит' },
+  { id: 'p7', name: 'Звездный Феникс',   icon: '🦅', img: 'img/pet7.webp', reqLevel: 35, cost: 32000000, dps: 10500, luckBonus: 3000, desc: 'Урон 10.5К/с • Бусты чаще на 3с' },
+  { id: 'p8', name: 'Космо-Левиафан',    icon: '🐋', img: 'img/pet8.webp', reqLevel: 41, cost: 220000000,dps: 42000, goldMult: 0.85, desc: 'Урон 42К/с • +85% монет' }
 ];
 
+// Цены открытия дополнительных слотов под петов
+const SLOT_COSTS =;
 
-// Цены открытия дополнительных слотов под петов (1-й слот бесплатный)
-const SLOT_COSTS = [0, 1500, 15000, 120000];
-
-// Боссы на 20, 30, 40 и 50 уровнях (x2.8 прочности, x6 награды в сундуке)
+// Боссы каждые 5 уровней (повышенный реген + таймер 25 сек + красная тревога)
 const BOSS_LEVELS = {
-  20: { name: '👹 БОСС: Пожиратель Звёзд',   hpMult: 2.8, rewardMult: 6 },
-  30: { name: '👾 БОСС: Квантовый Голиаф',   hpMult: 2.8, rewardMult: 6 },
-  40: { name: '🐉 БОСС: Космо-Дракон Бездны',hpMult: 2.8, rewardMult: 6 },
-  50: { name: '👑 МЕГА-БОСС: Владыка Хаоса', hpMult: 3.2, rewardMult: 8 }
+  5:  { name: '🚨 СТРАЖ: Железный Дрон',     hpMult: 2.6, rewardMult: 4 },
+  10: { name: '🚨 БОСС: Плазменный Пёс',     hpMult: 2.8, rewardMult: 5 },
+  15: { name: '🚨 БОСС: Кибер-Ястреб',       hpMult: 3.0, rewardMult: 5 },
+  20: { name: '👹 БОСС: Пожиратель Звёзд',   hpMult: 3.2, rewardMult: 6 },
+  25: { name: '🚨 БОСС: Страж Небулы',       hpMult: 3.2, rewardMult: 6 },
+  30: { name: '👾 БОСС: Квантовый Голиаф',   hpMult: 3.4, rewardMult: 7 },
+  35: { name: '🚨 БОСС: Солнечный Грифон',   hpMult: 3.4, rewardMult: 7 },
+  40: { name: '🐉 БОСС: Космо-Дракон Бездны',hpMult: 3.6, rewardMult: 8 },
+  45: { name: '🚨 БОСС: Хранитель Бездны',   hpMult: 3.8, rewardMult: 8 },
+  50: { name: '👑 МЕГА-БОСС: Владыка Хаоса', hpMult: 4.2, rewardMult: 10 }
 };
+
 let state = {
   coins: 0,
   level: 1,
@@ -316,17 +322,20 @@ function getActivePets() {
   return state.equippedPets.map(id => PETS.find(p => p.id === id)).filter(Boolean);
 }
 
+let bossTimerLeft = 25.0;
+
 function getComboMultiplier() {
-  return Math.min(2.5, 1 + Math.floor(comboStreak / 5) * 0.25);
+  return Math.min(1.6, 1 + Math.floor(comboStreak / 6) * 0.15);
 }
 
 function getRebirthMultiplier() {
-  return Math.pow(1.2, state.rebirths || 0);
+  return Math.pow(1.25, state.rebirths || 0);
 }
 
 function getRebirthGoldMultiplier() {
-  return 1 + (state.rebirths || 0) * 0.1;
+  return 1 + (state.rebirths || 0) * 0.15;
 }
+
 
 function getTotalPower() {
   let gearBonus = 0;
@@ -356,9 +365,12 @@ function getPetDps() {
 }
 
 function getRegenPerSec() {
-  const percent = Math.min(0.24, 0.08 + (state.level - 1) * 0.006);
-  return Math.max(2, Math.round(state.maxStomach * percent));
+  const isBoss = Boolean(BOSS_LEVELS[state.level]);
+  const rebirthRegenBonus = (state.rebirths || 0) * 0.02;
+  const basePercent = isBoss ? 0.22 : Math.min(0.18, 0.11 + (state.level - 1) * 0.002);
+  return Math.max(2, Math.round(state.maxStomach * (basePercent + rebirthRegenBonus)));
 }
+
 
 function showFloatingText(text, x, y, isCrit = false) {
   const el = document.createElement('div');
@@ -377,7 +389,8 @@ function showFloatingText(text, x, y, isCrit = false) {
 function openLevelChest(completedLevel) {
   const boss = BOSS_LEVELS[completedLevel];
   const bossMult = boss ? boss.rewardMult : 1;
-  const reward = Math.round(26 * Math.pow(1.26, completedLevel - 1) * getGoldMultiplier() * bossMult);
+  const reward = Math.round(28 * Math.pow(1.36, completedLevel - 1) * getGoldMultiplier() * bossMult);
+
 
   const giftBtn = document.createElement('div');
   giftBtn.className = 'level-gift-boost';
@@ -417,8 +430,8 @@ function openLevelChest(completedLevel) {
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
   const hpMult = boss ? boss.hpMult : 1;
-  const rebirthHpMult = 1 + (rebirths || 0) * 0.15;
-  return Math.round(24 * Math.pow(1.26, level - 1) * hpMult * rebirthHpMult);
+  const rebirthHpMult = Math.pow(1.30, rebirths || 0);
+  return Math.round(25 * Math.pow(1.38, level - 1) * hpMult * rebirthHpMult);
 }
 
 function checkLevelUp() {
@@ -426,14 +439,16 @@ function checkLevelUp() {
     const completedLevel = state.level;
     state.level += 1;
     const isBossNext = Boolean(BOSS_LEVELS[state.level]);
+    if (isBossNext) bossTimerLeft = 25.0;
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
 
-    playSound(isBossNext ? 180 : 400, isBossNext ? 110 : 850, isBossNext ? 0.45 : 0.25);
+    playSound(isBossNext ? 160 : 400, isBossNext ? 95 : 850, isBossNext ? 0.55 : 0.25);
     triggerHaptic('notification', 'success');
     openLevelChest(completedLevel);
   }
 }
+
 
 
 
@@ -541,8 +556,8 @@ function renderShop() {
   // Блок Перерождения (доступен с 44 уровня)
   const rebirthBox = document.getElementById('rebirthBox');
   const nextStars = (state.rebirths || 0) + 1;
-  const nextPowerMult = Math.pow(1.2, nextStars).toFixed(2);
-  const nextGoldBonus = nextStars * 10;
+  const nextPowerMult = Math.pow(1.25, nextStars).toFixed(2);
+  const nextGoldBonus = nextStars * 15;
   const nextHeroNames = ['Космо-Кота 🐱', 'Космо-Пса 🐶', 'Космо-Птицу 🦅', 'Космо-Червяка 🐛'];
   const nextHeroName = nextHeroNames[nextStars % 4];
   const canRebirth = state.level >= 44;
@@ -550,8 +565,9 @@ function renderShop() {
     <div class="rebirth-card">
       <div style="font-weight:800;font-size:15px;color:#fbbf24;">🌟 Перерождение (Звезда #${nextStars})</div>
       <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">
-        Достигни <b>44 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, бонус <b>x${nextPowerMult}</b> к силе, <b>+${nextGoldBonus}%</b> к монетам и стартовый капитал <b>${(nextStars * 100).toLocaleString()} 🪙</b> (ядра станут плотнее на 15%).
+        Достигни <b>44 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, бонус <b>x${nextPowerMult}</b> к силе, <b>+${nextGoldBonus}%</b> к монетам и <b>${(nextStars * 250).toLocaleString()} 🪙</b> на старт (ядра станут плотнее на 30%, а их реген вырастет на +2%).
       </div>
+
 
       <button class="rebirth-btn" id="btnDoRebirth" ${canRebirth ? '' : 'disabled'}>
         ${canRebirth ? `🌟 ПЕРЕРОДИТЬСЯ ЗА ЗВЕЗДУ #${nextStars}!` : `🔒 Нужен 44 уровень (сейчас ${state.level})`}
@@ -687,14 +703,17 @@ function updateUI() {
   const fillEl = document.getElementById('stomachFill');
 
   if (activeBoss) {
+    document.body.classList.add('boss-mode');
     barEl.classList.add('boss-bar');
     fillEl.classList.add('boss-fill');
-    document.getElementById('stomachText').innerHTML = `<span style="color:#f87171;font-weight:800;">${activeBoss.name}</span> (${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()})`;
+    document.getElementById('stomachText').innerHTML = `<span style="color:#f87171;font-weight:800;">${activeBoss.name} • ⏱️ ${bossTimerLeft.toFixed(1)}с</span> (${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()})`;
   } else {
+    document.body.classList.remove('boss-mode');
     barEl.classList.remove('boss-bar');
     fillEl.classList.remove('boss-fill');
     document.getElementById('stomachText').innerText = `${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()}`;
   }
+
 
   const dps = Math.round(getPetDps());
   document.getElementById('regenText').innerText = `Реген: +${getRegenPerSec().toLocaleString()}/с ${dps > 0 ? `| Петы: -${dps.toLocaleString()}/с` : ''}`;
@@ -868,10 +887,23 @@ document.getElementById('cheatInput').addEventListener('keydown', (e) => {
 // Постоянный реген шкалы + авто-атака петов + проверка темпа кликов
 setInterval(() => {
   if (isPaused) return;
-  if (comboStreak > 0 && Date.now() - lastTapTime > 700) {
 
+  // Обратный отсчёт таймера босса (25 секунд)
+  if (BOSS_LEVELS[state.level] && state.stomach > 0) {
+    bossTimerLeft -= 0.1;
+    if (bossTimerLeft <= 0) {
+      bossTimerLeft = 25.0;
+      state.stomach = state.maxStomach;
+      playSound(180, 90, 0.35);
+      triggerHaptic('notification', 'error');
+      showFloatingText('⏱️ ВРЕМЯ ВЫШЛО! БОСС ВОССТАНОВИЛСЯ!', window.innerWidth / 2 - 110, window.innerHeight * 0.38, true);
+    }
+  }
+
+  if (comboStreak > 0 && Date.now() - lastTapTime > 700) {
     comboStreak = 0;
   }
+
   if (turboMultiplier === 1) {
     const mult = getComboMultiplier();
     document.getElementById('statusText').innerText = mult > 1
@@ -900,9 +932,12 @@ setInterval(() => {
 
 // Случайные бусты
 function scheduleNextBoost() {
-  let luckReduce = 0;
-  getActivePets().forEach(p => { if (p.luckBonus) luckReduce += p.luckBonus; });
-  const delay = Math.max(8500, 18000 - luckReduce);
+  let petLuckReduce = 0;
+  getActivePets().forEach(p => { if (p.luckBonus) petLuckReduce += p.luckBonus; });
+  // Каждый уровень прокачки "Удачи" ускоряет появление молний и мешков на 0.15 сек
+  const statLuckReduce = ((state.critLevel || 1) - 1) * 150;
+  const delay = Math.max(7000, 22000 - petLuckReduce - statLuckReduce);
+
 
 
   setTimeout(() => {
