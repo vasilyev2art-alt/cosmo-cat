@@ -211,18 +211,28 @@ function triggerHeroActionFrame(isCrit) {
 
   if (!targetSrc) return;
 
-  const imgEl = document.querySelector('#catVisual img');
+  const visualEl = document.getElementById('catVisual');
+  const imgEl = visualEl?.querySelector('img');
   if (!imgEl) return;
 
   imgEl.src = targetSrc;
+  visualEl.classList.remove('is-hitting', 'is-critting');
+  void visualEl.offsetWidth;
+  visualEl.classList.add(isCrit ? 'is-critting' : 'is-hitting');
+
   clearTimeout(hitAnimTimer);
   hitAnimTimer = setTimeout(() => {
-    const currentImgEl = document.querySelector('#catVisual img');
+    const currentVisualEl = document.getElementById('catVisual');
+    const currentImgEl = currentVisualEl?.querySelector('img');
     const currentHero = getCurrentHeroStage();
+    if (currentVisualEl) {
+      currentVisualEl.classList.remove('is-hitting', 'is-critting');
+    }
     if (currentImgEl && currentHero.img) {
       currentImgEl.src = currentHero.img;
     }
   }, isCrit ? 220 : 120);
+
 }
 
 
@@ -312,15 +322,20 @@ function openLevelChest(completedLevel) {
 
 
 
+function calcMaxStomach(level, rebirths = 0) {
+  const boss = BOSS_LEVELS[level];
+  const hpMult = boss ? boss.hpMult : 1;
+  const rebirthHpMult = 1 + (rebirths || 0) * 0.15;
+  return Math.round(24 * Math.pow(1.26, level - 1) * hpMult * rebirthHpMult);
+}
+
 function checkLevelUp() {
   if (state.stomach <= 0) {
     const completedLevel = state.level;
     state.level += 1;
-       const boss = BOSS_LEVELS[state.level];
-    const hpMult = boss ? boss.hpMult : 1;
-    const rebirthHpMult = 1 + (state.rebirths || 0) * 0.15;
-    state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1) * hpMult * rebirthHpMult);
+    state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
+
 
     playSound(boss ? 180 : 400, boss ? 110 : 850, boss ? 0.45 : 0.25);
     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
@@ -696,12 +711,9 @@ function applyCheatCode() {
 
   if (upper === 'ARTA+GOD') {
     state.level = 45;
-const boss = BOSS_LEVELS[state.level];
-const hpMult = boss ? boss.hpMult : 1;
-const rebirthHpMult = 1 + (state.rebirths || 0) * 0.15;
-state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1) * hpMult * rebirthHpMult);
-
+    state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
+
     state.coins = 999999999;
     state.basePower = 500;
     state.powerLevel = 250;
@@ -726,11 +738,13 @@ state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1) * hpMult * re
     const addLv = parseInt(numStr, 10);
     if (!isNaN(addLv) && addLv > 0) {
       state.level += addLv;
-      state.maxStomach = Math.round(18 * Math.pow(1.32, state.level - 1));
+      state.maxStomach = calcMaxStomach(state.level, state.rebirths);
       state.stomach = state.maxStomach;
       playSound(450, 850, 0.2);
     }
-  } else {
+  }
+
+  else {
     alert('Неверный промокод');
   }
 
@@ -936,12 +950,12 @@ document.getElementById('resetBtn').addEventListener('click', function () {
 
 
 // Предзагрузка картинок для плавной смены эволюций без моргания
-[...CAT_EVOLUTION, ...DOG_EVOLUTION, ...BIRD_EVOLUTION, ...WORM_EVOLUTION, ...GEARS, ...PETS].forEach(item => {
-
+[...CAT_EVOLUTION, ...DOG_EVOLUTION, ...BIRD_EVOLUTION, ...WORM_EVOLUTION].forEach(item => {
   if (item.img) {
     const pre = new Image();
     pre.src = item.img;
   }
 });
+
 
 updateUI();
