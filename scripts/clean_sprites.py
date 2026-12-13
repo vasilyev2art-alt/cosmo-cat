@@ -73,10 +73,18 @@ def main():
         )
 
         prefix = category.lower()
+        action_suffix = ""
+        if "_" in prefix:
+            prefix, action = prefix.split("_", 1)
+            action_suffix = f"_{action}"
+
         for idx, filename in enumerate(files, start=1):
             in_file = os.path.join(cat_path, filename)
-            out_file = os.path.join(OUT_DIR, f"{prefix}{idx}.webp")
+            num_match = re.search(r'(\d+)', filename)
+            file_num = int(num_match.group(1)) if num_match else idx
+            out_file = os.path.join(OUT_DIR, f"{prefix}{file_num}{action_suffix}.webp")
             remove_green_screen(in_file, out_file)
+
 
 if __name__ == "__main__":
     main()
