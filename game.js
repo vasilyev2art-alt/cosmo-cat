@@ -186,7 +186,11 @@ function getComboMultiplier() {
 }
 
 function getRebirthMultiplier() {
-  return Math.pow(1.5, state.rebirths || 0);
+  return Math.pow(1.2, state.rebirths || 0);
+}
+
+function getRebirthGoldMultiplier() {
+  return 1 + (state.rebirths || 0) * 0.1;
 }
 
 function getTotalPower() {
@@ -203,10 +207,10 @@ function getTotalCrit() {
   return Math.min(85, state.critChance + bonus);
 }
 
-function getGoldMultiplier() {
+ const boss = BOSS_LEVEr() {
   let mult = 1;
   getActivePets().forEach(p => { if (p.goldMult) mult += p.goldMult; });
-  return mult * getRebirthMultiplier();
+  return mult * getRebirthGoldMultiplier();
 }
 
 function getPetDps() {
@@ -260,9 +264,10 @@ function checkLevelUp() {
   if (state.stomach <= 0) {
     const completedLevel = state.level;
     state.level += 1;
-    const boss = BOSS_LEVELS[state.level];
+       const boss = BOSS_LEVELS[state.level];
     const hpMult = boss ? boss.hpMult : 1;
-    state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1) * hpMult);
+    const rebirthHpMult = 1 + (state.rebirths || 0) * 0.15;
+    state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1) * hpMult * rebirthHpMult);
     state.stomach = state.maxStomach;
 
     playSound(boss ? 180 : 400, boss ? 110 : 850, boss ? 0.45 : 0.25);
@@ -376,7 +381,8 @@ function renderShop() {
   // Блок Перерождения (доступен с 44 уровня)
   const rebirthBox = document.getElementById('rebirthBox');
   const nextStars = (state.rebirths || 0) + 1;
-  const nextMult = Math.pow(1.5, nextStars).toFixed(2);
+  const nextPowerMult = Math.pow(1.2, nextStars).toFixed(2);
+  const nextGoldBonus = nextStars * 10;
   const nextHeroNames = ['Космо-Кота 🐱', 'Космо-Пса 🐶', 'Космо-Птицу 🦅', 'Космо-Червяка 🐛'];
   const nextHeroName = nextHeroNames[nextStars % 4];
   const canRebirth = state.level >= 44;
@@ -384,8 +390,9 @@ function renderShop() {
     <div class="rebirth-card">
       <div style="font-weight:800;font-size:15px;color:#fbbf24;">🌟 Перерождение (Звезда #${nextStars})</div>
       <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">
-        Достигни <b>44 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, постоянный множитель <b>x${nextMult}</b> к силе и монетам + стартовый капитал <b>${(nextStars * 500).toLocaleString()} 🪙</b>!
+        Достигни <b>44 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, бонус <b>x${nextPowerMult}</b> к силе, <b>+${nextGoldBonus}%</b> к монетам и стартовый капитал <b>${(nextStars * 100).toLocaleString()} 🪙</b> (ядра станут плотнее на 15%).
       </div>
+
       <button class="rebirth-btn" id="btnDoRebirth" ${canRebirth ? '' : 'disabled'}>
         ${canRebirth ? `🌟 ПЕРЕРОДИТЬСЯ ЗА ЗВЕЗДУ #${nextStars}!` : `🔒 Нужен 44 уровень (сейчас ${state.level})`}
       </button>
@@ -413,15 +420,16 @@ window.doRebirth = function() {
     return;
   }
 
-  const newRebirths = (state.rebirths || 0) + 1;
-
-  const startCoins = newRebirths * 500;
+   const newRebirths = (state.rebirths || 0) + 1;
+  const startCoins = newRebirths * 100;
+  const startHp = Math.round(24 * (1 + newRebirths * 0.15));
 
   state = {
     coins: startCoins,
     level: 1,
     rebirths: newRebirths,
-    stomach: 18,
+    stomach: startHp,
+    maxStomach: startHp,
     maxStomach: 18,
     basePower: 1.5,
     powerLevel: 1,
