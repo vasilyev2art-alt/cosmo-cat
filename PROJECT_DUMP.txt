@@ -78,6 +78,8 @@
 ./raw_img/bird/7.jpg
 ./raw_img/bird/8.jpg
 ./raw_img/bird/9.jpg
+./raw_img/cat_hit
+./raw_img/cat_hit/1.png
 ./raw_img/worm
 ./raw_img/worm/1.jpg
 ./raw_img/worm/10.jpg
