@@ -97,6 +97,7 @@
 ./raw_img/gear/7.jpg
 ./raw_img/gear/8.jpg
 ./raw_img/pet
+./raw_img/pet/1.jpg
 ./raw_img/pet/4.jpg
 ./raw_img/pet/8.jpg
 ./raw_img/worm
