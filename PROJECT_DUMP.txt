@@ -44,7 +44,12 @@
 ./img/gear7.webp
 ./img/gear8.webp
 ./img/pet1.webp
+./img/pet2.webp
+./img/pet3.webp
 ./img/pet4.webp
+./img/pet5.webp
+./img/pet6.webp
+./img/pet7.webp
 ./img/pet8.webp
 ./img/worm1.webp
 ./img/worm10.webp
@@ -977,6 +982,16 @@ body.turbo-mode #catVisual {
   65%  { transform: scale(1.08) rotate(2deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
+
+/* Автоматический масштаб интерфейса на ПК (аналог 3x Ctrl +) */
+@media (min-width: 600px) and (min-height: 680px) {
+  body {
+    zoom: 1.32;
+    height: calc(100dvh / 1.32);
+    max-height: calc(100dvh / 1.32);
+  }
+}
+
 
 
 
