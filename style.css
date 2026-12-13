@@ -120,6 +120,16 @@ body.turbo-mode {
   animation: energyFlow 0.7s linear infinite;
   box-shadow: 0 0 15px #f43f5e;
 }
+.reactor-bar.boss-bar {
+  border-color: #ef4444;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.75);
+}
+.reactor-fill.boss-fill {
+  background: linear-gradient(90deg, #dc2626, #f97316, #facc15);
+  background-size: 200% 100%;
+  animation: energyFlow 1s linear infinite;
+}
+
 @keyframes energyFlow {
   0% { background-position: 0% 50%; }
   100% { background-position: 200% 50%; }
