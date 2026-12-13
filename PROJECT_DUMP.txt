@@ -108,16 +108,19 @@ FILE: index.html
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Космо-Кот: Энерго-Кликер</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=21">
+  <script src="https://telegram.org"></script>
+  <link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 
   <div class="header">
     <div class="top-bar">
-<div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
+      <div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
       <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
+      <button class="badge settings-gear-btn" id="btnOpenSettings" title="Настройки">⚙️</button>
     </div>
+
 
     <div class="hero-title" id="heroTitle">🐱 Кот-Кадет</div>
     <div class="score"><span id="coins">0</span> 🪙</div>
@@ -185,26 +188,56 @@ FILE: index.html
     <div id="petList"></div>
     <div class="shop-section-title">🌟 Перерождение</div>
     <div id="rebirthBox"></div>
+  </div>
 
-    <!-- Скрытое поле для промо/тест-кодов + кнопка полного сброса -->
-    <div class="cheat-bar">
-      <input type="text" id="cheatInput" placeholder="Промокод..." autocomplete="off">
-      <button id="btnApplyCheat">OK</button>
-      <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
+  <!-- Окно Настроек и Паузы -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Настройки и Пауза</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseSettings">▶️ В игру</button>
     </div>
 
+    <div class="pause-banner">⏸️ Игра на паузе: реген ядра и атака петов остановлены</div>
+
+    <div class="settings-list">
+      <div class="shop-item">
+        <div>
+          <div style="font-weight:700;font-size:14px;">🔊 Звуки и эффекты</div>
+          <div style="font-size:11px;color:#94a3b8;">Звук тапов, критов и наград</div>
+        </div>
+        <button class="shop-buy-btn toggle-btn" id="btnToggleSound">ВКЛ</button>
+      </div>
+
+      <div class="shop-item">
+        <div>
+          <div style="font-weight:700;font-size:14px;">📳 Вибрация (Отклик)</div>
+          <div style="font-size:11px;color:#94a3b8;">Тактильный отклик при ударах</div>
+        </div>
+        <button class="shop-buy-btn toggle-btn" id="btnToggleVibro">ВКЛ</button>
+      </div>
+    </div>
+
+    <div style="margin-top:auto; padding-top:20px;">
+      <div class="shop-section-title">🎟️ Промокод и управление</div>
+      <div class="cheat-bar">
+        <input type="text" id="cheatInput" placeholder="Введи промокод..." autocomplete="off">
+        <button id="btnApplyCheat">OK</button>
+        <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
+      </div>
+    </div>
   </div>
 
   <!-- Сундук за прохождение уровня -->
   <div class="chest-overlay" id="chestModal">
     <div class="chest-title">🎉 Уровень пройден!</div>
-    <div class="chest-sub" id="chestHint">Тапни по сундуку 1 раз, чтобы открыть!</div>
+    <div class="chest-sub" id="chestHint">Тапни по сундуку 3 раза, чтобы открыть!</div>
     <div class="chest-box" id="chestBtn">🎁</div>
-    <div class="chest-progress" id="chestProgress">0 / 1</div>
+    <div class="chest-progress" id="chestProgress">0 / 3</div>
   </div>
 
-  <script src="game.js?v=21"></script>
+  <script src="game.js?v=23"></script>
 </body>
+
 </html>
 
 
