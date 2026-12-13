@@ -105,7 +105,7 @@ FILE: index.html
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Космо-Кот: Энерго-Кликер</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 
@@ -200,7 +200,7 @@ FILE: index.html
     <div class="chest-progress" id="chestProgress">0 / 1</div>
   </div>
 
-  <script src="game.js?v=20"></script>
+  <script src="game.js?v=21"></script>
 </body>
 </html>
 
