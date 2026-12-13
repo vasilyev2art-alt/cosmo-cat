@@ -116,9 +116,11 @@ let state = {
   critChance: 6.0,
   powerCost: 12,
   critCost: 20,
+  musicEnabled: true,
   soundEnabled: true,
   vibroEnabled: true
 };
+
 
 
 try {
@@ -152,7 +154,6 @@ const audioCtx = AudioContextClass ? new AudioContextClass() : null;
 
 function playSound(freqStart, freqEnd, duration = 0.07) {
   if (state.soundEnabled === false || !audioCtx) return;
-
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -166,6 +167,50 @@ function playSound(freqStart, freqEnd, duration = 0.07) {
   osc.start();
   osc.stop(audioCtx.currentTime + duration);
 }
+
+// Генератор фоновой космической мелодии (Web Audio API)
+let musicTimer = null;
+let musicStep = 0;
+const SPACE_NOTES = [220.00, 261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66];
+
+function playAmbientNote() {
+  if (!audioCtx || state.musicEnabled === false || isPaused || document.hidden) return;
+  if (audioCtx.state === 'suspended') return;
+
+  const now = audioCtx.currentTime;
+  const freq = SPACE_NOTES[musicStep % SPACE_NOTES.length];
+  musicStep += 1;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.025, now + 0.18);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.78);
+}
+
+function startBackgroundMusic() {
+  if (musicTimer) return;
+  musicTimer = setInterval(playAmbientNote, 620);
+}
+
+// Автозапуск при первом касании экрана (требование мобильных браузеров)
+document.addEventListener('pointerdown', () => {
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  startBackgroundMusic();
+}, { once: true });
+
 
 // Универсальная отрисовка: если файл ещё не загружен в img/, плавно подставит эмодзи
 function renderVisual(item, sizePx = 44) {
@@ -872,10 +917,15 @@ scheduleNextBoost();
 
 // Кнопки управления и Настройки
 function updateSettingsUI() {
+  const musicBtn = document.getElementById('btnToggleMusic');
   const soundBtn = document.getElementById('btnToggleSound');
   const vibroBtn = document.getElementById('btnToggleVibro');
+  const isMusicOn = state.musicEnabled !== false;
   const isSoundOn = state.soundEnabled !== false;
   const isVibroOn = state.vibroEnabled !== false;
+
+  musicBtn.innerText = isMusicOn ? 'ВКЛ' : 'ВЫКЛ';
+  musicBtn.classList.toggle('off', !isMusicOn);
 
   soundBtn.innerText = isSoundOn ? 'ВКЛ' : 'ВЫКЛ';
   soundBtn.classList.toggle('off', !isSoundOn);
@@ -883,6 +933,17 @@ function updateSettingsUI() {
   vibroBtn.innerText = isVibroOn ? 'ВКЛ' : 'ВЫКЛ';
   vibroBtn.classList.toggle('off', !isVibroOn);
 }
+
+document.getElementById('btnToggleMusic').addEventListener('click', () => {
+  state.musicEnabled = state.musicEnabled === false ? true : false;
+  if (state.musicEnabled) {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    startBackgroundMusic();
+  }
+  updateSettingsUI();
+  updateUI();
+});
+
 
 document.getElementById('btnOpenSettings').addEventListener('click', () => {
   isPaused = true;
