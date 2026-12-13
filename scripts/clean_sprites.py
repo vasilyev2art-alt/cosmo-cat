@@ -9,6 +9,9 @@ OUT_DIR = "img"
 TOLERANCE = 115.0
 SOFTNESS = 35.0
 PADDING = 4
+MAX_HERO_SIZE = 600   # для cat, dog, bird, worm
+MAX_ITEM_SIZE = 256   # для gear и pet
+
 
 def natural_key(text):
     return [int(c) if c.isdigit() else c.lower() for c in re.split(r'(\d+)', text)]
@@ -46,9 +49,15 @@ def remove_green_screen(img_path, out_path):
         bottom = min(h, bbox[3] + PADDING)
         result = result.crop((left, top, right, bottom))
 
+    is_small_item = os.path.basename(out_path).startswith(("gear", "pet"))
+    max_side = MAX_ITEM_SIZE if is_small_item else MAX_HERO_SIZE
+    if max(result.size) > max_side:
+        result.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    result.save(out_path, "WEBP", quality=92, method=6)
-    print(f"Готово: {img_path} -> {out_path}")
+    result.save(out_path, "WEBP", quality=90, method=6)
+    print(f"Готово ({result.size[0]}x{result.size[1]}): {img_path} -> {out_path}")
+
 
 def main():
     if not os.path.exists(RAW_DIR):
