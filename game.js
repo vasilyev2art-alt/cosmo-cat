@@ -122,10 +122,12 @@ try {
   const saved = localStorage.getItem('cosmoCatV8Save');
   if (saved) {
     state = { ...state, ...JSON.parse(saved) };
+    if (state.stomach <= 0) state.stomach = state.maxStomach;
   }
 } catch (e) {
   console.warn('Ошибка чтения сохранения:', e);
 }
+
 
 // Состояние активного сундука и темпа кликов (Комбо)
 let chestState = { active: false, tapsLeft: 0, maxTaps: 0, reward: 0 };
@@ -207,11 +209,12 @@ function getTotalCrit() {
   return Math.min(85, state.critChance + bonus);
 }
 
- const boss = BOSS_LEVEr() {
+function getGoldMultiplier() {
   let mult = 1;
   getActivePets().forEach(p => { if (p.goldMult) mult += p.goldMult; });
   return mult * getRebirthGoldMultiplier();
 }
+
 
 function getPetDps() {
   let totalDps = 0;
@@ -430,7 +433,6 @@ window.doRebirth = function() {
     rebirths: newRebirths,
     stomach: startHp,
     maxStomach: startHp,
-    maxStomach: 18,
     basePower: 1.5,
     powerLevel: 1,
     critLevel: 1,
@@ -639,7 +641,11 @@ function applyCheatCode() {
 
   if (upper === 'ARTA+GOD') {
     state.level = 45;
-    state.maxStomach = Math.round(18 * Math.pow(1.32, state.level - 1));
+const boss = BOSS_LEVELS[state.level];
+const hpMult = boss ? boss.hpMult : 1;
+const rebirthHpMult = 1 + (state.rebirths || 0) * 0.15;
+state.maxStomach = Math.round(24 * Math.pow(1.26, state.level - 1) * hpMult * rebirthHpMult);
+
     state.stomach = state.maxStomach;
     state.coins = 999999999;
     state.basePower = 500;
