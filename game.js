@@ -487,14 +487,15 @@ function renderShop() {
     }
 
     div.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="font-size:30px;">${renderVisual(g, 34)}</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:40px;line-height:1;">${renderVisual(g, 56)}</div>
         <div>
           <div style="font-weight:700;font-size:13px;">${g.name}</div>
           <div style="font-size:11px;color:#94a3b8;">+${g.bonus.toLocaleString()} к силе • Ур. ${g.reqLevel}</div>
         </div>
       </div>
     `;
+
     div.appendChild(btn);
     gearList.appendChild(div);
   });
@@ -548,14 +549,15 @@ function renderShop() {
     }
 
     div.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="font-size:30px;">${renderVisual(p, 34)}</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:40px;line-height:1;">${renderVisual(p, 56)}</div>
         <div>
           <div style="font-weight:700;font-size:13px;">${p.name}</div>
           <div style="font-size:11px;color:#94a3b8;">${p.desc} • Ур. ${p.reqLevel}</div>
         </div>
       </div>
     `;
+
     div.appendChild(btn);
     petList.appendChild(div);
   });
@@ -768,7 +770,7 @@ function updateUI() {
     showcaseEl.dataset.gears = gearsKey;
     showcaseEl.innerHTML = state.ownedGears.map(gid => {
       const g = GEARS.find(item => item.id === gid);
-      return g ? `<div class="gear-badge" title="${g.name}">${renderVisual(g, 22)}</div>` : '';
+      return g ? `<div class="gear-badge" title="${g.name}">${renderVisual(g, 34)}</div>` : '';
     }).join('');
   }
 
@@ -778,9 +780,10 @@ function updateUI() {
     const petKey = petObj ? petObj.id : 'empty';
     if (slotEl.dataset.petId !== petKey) {
       slotEl.dataset.petId = petKey;
-      slotEl.innerHTML = petObj ? renderVisual(petObj, 38) : '';
+      slotEl.innerHTML = petObj ? renderVisual(petObj, 68) : '';
     }
   }
+
 
   try {
     localStorage.setItem('cosmoCatV8Save', JSON.stringify(state));
