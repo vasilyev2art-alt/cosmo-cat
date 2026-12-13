@@ -862,8 +862,6 @@ if (tg) {
   tg.expand();
 }
 
-// 10 стадий эволюции Кота (четные перерождения: 0, 2, 4...)
-// Первые 8 уровней — разогрев (1 стадия), далее смена каждые 4 уровня (9, 13, 17, 21, 25, 29, 33, 37, 41)
 // 10 стадий эволюции Кота (смена облика сразу после победы над боссами 5, 10, 15, 20, 25, 30, 35, 40, 45)
 const CAT_EVOLUTION = [
   { minLevel: 1,  title: 'Кот-Кадет',            icon: '🐱', img: 'img/cat1.webp',  bg: '' },
@@ -920,32 +918,28 @@ const WORM_EVOLUTION = [
   { minLevel: 46, title: 'Абсолют Космоса',      icon: '👑', img: 'img/worm10.webp', bg: '' }
 ];
 
-
-// Основа под снаряжение:
-
-
-// Хардкорное снаряжение (каждый предмет помогает пройти 3-4 уровня, потом нужен следующий)
+// Сбалансированное снаряжение (пробивает барьеры боссов 1–50 уровней)
 const GEARS = [
-  { id: 'g1', name: 'Космо-Дуршлаг',     icon: '🪖', img: 'img/gear1.webp', reqLevel: 3,  bonus: 1.5,  cost: 350 },
-  { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 7,  bonus: 5,    cost: 1900 },
-  { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 12, bonus: 18,   cost: 11000 },
-  { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 17, bonus: 65,   cost: 65000 },
-   { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 20, bonus: 240,  cost: 320000 },
-  { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 28, bonus: 950,  cost: 2400000 },
-  { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 34, bonus: 3800, cost: 16000000 },
-  { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 40, bonus: 15000,cost: 110000000 }
+  { id: 'g1', name: 'Космо-Дуршлаг',     icon: '🪖', img: 'img/gear1.webp', reqLevel: 3,  bonus: 2,      cost: 260 },
+  { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 7,  bonus: 8,      cost: 1400 },
+  { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 12, bonus: 30,     cost: 8500 },
+  { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 17, bonus: 110,    cost: 48000 },
+  { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 20, bonus: 360,    cost: 220000 },
+  { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 26, bonus: 1600,   cost: 1400000 },
+  { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 33, bonus: 8500,   cost: 11000000 },
+  { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 40, bonus: 210000, cost: 85000000 }
 ];
 
-// Хардкорные петы (сдерживают мощный реген боссов и усиливают крит/золото)
+// Сбалансированные петы (сдерживают реген боссов и усиливают крит/золото)
 const PETS = [
-  { id: 'p1', name: 'Мини-Дрон Писк',    icon: '🛸', img: 'img/pet1.webp', reqLevel: 4,  cost: 900,      dps: 4,     desc: 'Авто-урон: 4/с' },
-  { id: 'p2', name: 'Магнит-Енот',       icon: '🦝', img: 'img/pet2.webp', reqLevel: 8,  cost: 4500,     dps: 14,    goldMult: 0.25, desc: 'Урон 14/с • +25% монет' },
-  { id: 'p3', name: 'Клевер-Слизень',    icon: '🍀', img: 'img/pet3.webp', reqLevel: 13, cost: 24000,    dps: 50,    luckBonus: 2500, desc: 'Урон 50/с • Бусты чаще на 2.5с' },
-  { id: 'p4', name: 'Кибер-Хомяк',       icon: '🐹', img: 'img/pet4.webp', reqLevel: 18, cost: 130000,   dps: 180,   critBonus: 7, desc: 'Урон 180/с • +7% крит' },
-  { id: 'p5', name: 'Золотой Манэки',    icon: '🐈', img: 'img/pet5.webp', reqLevel: 23, cost: 750000,   dps: 680,   goldMult: 0.50, desc: 'Урон 680/с • +50% монет' },
-  { id: 'p6', name: 'Огненный Дракончик',icon: '🐲', img: 'img/pet6.webp', reqLevel: 29, cost: 4800000,  dps: 2600,  critBonus: 10, desc: 'Урон 2600/с • +10% крит' },
-  { id: 'p7', name: 'Звездный Феникс',   icon: '🦅', img: 'img/pet7.webp', reqLevel: 35, cost: 32000000, dps: 10500, luckBonus: 3000, desc: 'Урон 10.5К/с • Бусты чаще на 3с' },
-  { id: 'p8', name: 'Космо-Левиафан',    icon: '🐋', img: 'img/pet8.webp', reqLevel: 41, cost: 220000000,dps: 42000, goldMult: 0.85, desc: 'Урон 42К/с • +85% монет' }
+  { id: 'p1', name: 'Мини-Дрон Писк',    icon: '🛸', img: 'img/pet1.webp', reqLevel: 4,  cost: 600,       dps: 6,      desc: 'Авто-урон: 6/с' },
+  { id: 'p2', name: 'Магнит-Енот',       icon: '🦝', img: 'img/pet2.webp', reqLevel: 8,  cost: 3200,      dps: 22,     goldMult: 0.25, desc: 'Урон 22/с • +25% монет' },
+  { id: 'p3', name: 'Клевер-Слизень',    icon: '🍀', img: 'img/pet3.webp', reqLevel: 13, cost: 18000,     dps: 85,     luckBonus: 2500, desc: 'Урон 85/с • Бусты чаще на 2.5с' },
+  { id: 'p4', name: 'Кибер-Хомяк',       icon: '🐹', img: 'img/pet4.webp', reqLevel: 18, cost: 90000,     dps: 340,    critBonus: 7, desc: 'Урон 340/с • +7% крит' },
+  { id: 'p5', name: 'Золотой Манэки',    icon: '🐈', img: 'img/pet5.webp', reqLevel: 23, cost: 520000,    dps: 1400,   goldMult: 0.50, desc: 'Урон 1.4К/с • +50% монет' },
+  { id: 'p6', name: 'Огненный Дракончик',icon: '🐲', img: 'img/pet6.webp', reqLevel: 29, cost: 3400000,   dps: 6500,   critBonus: 10, desc: 'Урон 6.5К/с • +10% крит' },
+  { id: 'p7', name: 'Звездный Феникс',   icon: '🦅', img: 'img/pet7.webp', reqLevel: 35, cost: 22000000,  dps: 32000,  luckBonus: 3000, desc: 'Урон 32К/с • Бусты чаще на 3с' },
+  { id: 'p8', name: 'Космо-Левиафан',    icon: '🐋', img: 'img/pet8.webp', reqLevel: 41, cost: 150000000, dps: 650000, goldMult: 0.85, desc: 'Урон 650К/с • +85% монет' }
 ];
 
 // Цены открытия дополнительных слотов под петов
@@ -987,18 +981,21 @@ let state = {
   vibroEnabled: true
 };
 
-
-
 try {
   const saved = localStorage.getItem('cosmoCatV8Save');
   if (saved) {
     state = { ...state, ...JSON.parse(saved) };
+    // Пересчитываем максимум энергии под актуальный баланс при загрузке сохранения
+    const expectedMax = calcMaxStomach(state.level, state.rebirths);
+    if (state.maxStomach !== expectedMax) {
+      state.maxStomach = expectedMax;
+      state.stomach = Math.min(state.stomach, state.maxStomach);
+    }
     if (state.stomach <= 0) state.stomach = state.maxStomach;
   }
 } catch (e) {
   console.warn('Ошибка чтения сохранения:', e);
 }
-
 
 // Состояние активного сундука и темпа кликов (Комбо)
 let isPaused = false;
@@ -1011,7 +1008,7 @@ let turboTimeout = null;
 function triggerHaptic(type, style = 'light') {
   if (state.vibroEnabled === false) return;
 
-  // 1. Пробуем нативный отклик Telegram WebApp (работает на iOS и большинстве Android)
+  // 1. Нативный отклик Telegram WebApp
   const hf = window.Telegram?.WebApp?.HapticFeedback;
   if (hf) {
     try {
@@ -1020,7 +1017,7 @@ function triggerHaptic(type, style = 'light') {
     } catch (e) {}
   }
 
-  // 2. Резервная вибрация через браузерный Vibration API (спасает на Android, если Telegram глушит Haptic)
+  // 2. Резервная вибрация через браузерный Vibration API (Android)
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try {
       if (type === 'notification') {
@@ -1036,14 +1033,13 @@ function triggerHaptic(type, style = 'light') {
   }
 }
 
-
 // Генератор звуков
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const audioCtx = AudioContextClass ? new AudioContextClass() : null;
 
 function playSound(freqStart, freqEnd, duration = 0.07) {
   if (state.soundEnabled === false || !audioCtx) return;
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = 'triangle';
@@ -1092,7 +1088,7 @@ function startBackgroundMusic() {
   musicTimer = setInterval(playAmbientNote, 620);
 }
 
-// Автозапуск при первом касании экрана (требование мобильных браузеров)
+// Автозапуск при первом касании экрана
 document.addEventListener('pointerdown', () => {
   if (audioCtx && audioCtx.state === 'suspended') {
     audioCtx.resume();
@@ -1100,8 +1096,7 @@ document.addEventListener('pointerdown', () => {
   startBackgroundMusic();
 }, { once: true });
 
-
-// Универсальная отрисовка: если файл ещё не загружен в img/, плавно подставит эмодзи
+// Универсальная отрисовка
 function renderVisual(item, sizePx = 44) {
   if (!item) return '';
   if (item.img) {
@@ -1123,8 +1118,7 @@ function getCurrentHeroStage() {
   return { ...stage, species: current.species };
 }
 
-
-// Кэш доступных кадров удара/крита (чтобы не грузить несуществующие файлы при каждом клике)
+// Кэш доступных кадров удара/крита
 const availableFrames = {};
 let hitAnimTimer = null;
 
@@ -1163,7 +1157,6 @@ function triggerHeroActionFrame(isCrit) {
   const actionImg = visualEl?.querySelector('.hero-action-img');
   if (!actionImg) return;
 
-  // Если обычный удар уже идёт, не дёргаем его заново, прерываем только критом
   if (isActionPlaying && !isCrit) return;
 
   isActionPlaying = true;
@@ -1194,12 +1187,7 @@ function triggerHeroActionFrame(isCrit) {
       }
     }
   }, isCrit ? 380 : 260);
-
 }
-
-
-
-
 
 function getActivePets() {
   return state.equippedPets.map(id => PETS.find(p => p.id === id)).filter(Boolean);
@@ -1218,7 +1206,6 @@ function getRebirthMultiplier() {
 function getRebirthGoldMultiplier() {
   return 1 + (state.rebirths || 0) * 0.15;
 }
-
 
 function getTotalPower() {
   let gearBonus = 0;
@@ -1240,7 +1227,6 @@ function getGoldMultiplier() {
   return mult * getRebirthGoldMultiplier();
 }
 
-
 function getPetDps() {
   let totalDps = 0;
   getActivePets().forEach(p => { if (p.dps) totalDps += p.dps; });
@@ -1249,13 +1235,10 @@ function getPetDps() {
 
 function getRegenPerSec() {
   const isBoss = Boolean(BOSS_LEVELS[state.level]);
-  const rebirthRegenBonus = (state.rebirths || 0) * 0.015;
-  const basePercent = isBoss ? 0.15 : Math.min(0.14, 0.09 + (state.level - 1) * 0.0015);
+  const rebirthRegenBonus = Math.min(0.05, (state.rebirths || 0) * 0.01);
+  const basePercent = isBoss ? 0.12 : Math.min(0.11, 0.075 + (state.level - 1) * 0.001);
   return Math.max(2, Math.round(state.maxStomach * (basePercent + rebirthRegenBonus)));
 }
-
-
-
 function showFloatingText(text, x, y, isCrit = false) {
   const el = document.createElement('div');
   el.className = 'floating-text';
@@ -1273,7 +1256,7 @@ function showFloatingText(text, x, y, isCrit = false) {
 function openLevelChest(completedLevel) {
   const boss = BOSS_LEVELS[completedLevel];
   const bossMult = boss ? boss.rewardMult : 1;
-  const reward = Math.round(28 * Math.pow(1.36, completedLevel - 1) * getGoldMultiplier() * bossMult);
+  const reward = Math.round(40 * Math.pow(1.31, completedLevel - 1) * getGoldMultiplier() * bossMult);
 
   const giftBtn = document.createElement('div');
   giftBtn.className = 'level-gift-boost';
@@ -1307,21 +1290,17 @@ function openLevelChest(completedLevel) {
 
   document.body.appendChild(giftBtn);
 
-  // Висит 6 секунд; если игрок не нажал, награда всё равно зачислится сама
   autoCollectTimer = setTimeout(() => {
     collectGift();
   }, 6000);
 }
 
-
-
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
   const hpMult = boss ? boss.hpMult : 1;
-  const rebirthHpMult = Math.pow(1.28, rebirths || 0);
-  return Math.round(25 * Math.pow(1.34, level - 1) * hpMult * rebirthHpMult);
+  const rebirthHpMult = Math.pow(1.24, rebirths || 0);
+  return Math.round(25 * Math.pow(1.29, level - 1) * hpMult * rebirthHpMult);
 }
-
 
 function checkLevelUp() {
   if (state.stomach <= 0) {
@@ -1337,9 +1316,6 @@ function checkLevelUp() {
     openLevelChest(completedLevel);
   }
 }
-
-
-
 
 function renderShop() {
   document.getElementById('shopCoins').innerText = Math.floor(state.coins).toLocaleString();
@@ -1373,7 +1349,7 @@ function renderShop() {
         <div style="font-size:30px;">${renderVisual(g, 34)}</div>
         <div>
           <div style="font-weight:700;font-size:13px;">${g.name}</div>
-          <div style="font-size:11px;color:#94a3b8;">+${g.bonus} к силе • Ур. ${g.reqLevel}</div>
+          <div style="font-size:11px;color:#94a3b8;">+${g.bonus.toLocaleString()} к силе • Ур. ${g.reqLevel}</div>
         </div>
       </div>
     `;
@@ -1454,16 +1430,13 @@ function renderShop() {
     <div class="rebirth-card">
       <div style="font-weight:800;font-size:15px;color:#fbbf24;">🌟 Перерождение (Звезда #${nextStars})</div>
       <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">
-        Победи <b>Мега-Босса 50 уровня</b> и достигни <b>51 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, бонус <b>x${nextPowerMult}</b> к силе, <b>+${nextGoldBonus}%</b> к монетам и <b>${(nextStars * 250).toLocaleString()} 🪙</b> на старт (ядра станут плотнее на 30%, а их реген вырастет на +2%).
+        Победи <b>Мега-Босса 50 уровня</b> и достигни <b>51 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, бонус <b>x${nextPowerMult}</b> к силе, <b>+${nextGoldBonus}%</b> к монетам и <b>${(nextStars * 250).toLocaleString()} 🪙</b> на старт.
       </div>
-
-
       <button class="rebirth-btn" id="btnDoRebirth" ${canRebirth ? '' : 'disabled'}>
         ${canRebirth ? `🌟 ПЕРЕРОДИТЬСЯ ЗА ЗВЕЗДУ #${nextStars}!` : `🔒 Нужен 51 уровень (сейчас ${state.level})`}
       </button>
     </div>
   `;
-
 
   if (canRebirth) {
     document.getElementById('btnDoRebirth').addEventListener('click', doRebirth);
@@ -1472,7 +1445,6 @@ function renderShop() {
 
 window.doRebirth = function() {
   if (state.level < 51) return;
-
 
   const btn = document.getElementById('btnDoRebirth');
   if (btn && !btn.dataset.confirm) {
@@ -1516,7 +1488,6 @@ window.doRebirth = function() {
     vibroEnabled: savedVibro
   };
 
-
   playSound(450, 950, 0.35);
   document.getElementById('shopModal').classList.remove('open');
   document.getElementById('catVisual').dataset.heroKey = '';
@@ -1529,7 +1500,6 @@ window.doRebirth = function() {
     slotEl.dataset.petId = 'reset';
   }
   updateUI();
-
 };
 
 window.unlockPetSlot = function(slotIndex) {
@@ -1555,6 +1525,8 @@ window.buyGear = function(id) {
   }
 };
 
+window.buyPet = function(id) {
+  const item = PETS.find(p => p.id === id);
 window.buyPet = function(id) {
   const item = PETS.find(p => p.id === id);
   if (item && state.level >= item.reqLevel && state.coins >= item.cost && !state.ownedPets.includes(id)) {
@@ -1612,13 +1584,11 @@ function updateUI() {
     document.getElementById('stomachText').innerText = `${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()}`;
   }
 
-
   const dps = Math.round(getPetDps());
   document.getElementById('regenText').innerText = `Реген: +${getRegenPerSec().toLocaleString()}/с ${dps > 0 ? `| Петы: -${dps.toLocaleString()}/с` : ''}`;
 
   const percent = Math.max(0, (state.stomach / state.maxStomach) * 100);
   fillEl.style.width = percent + '%';
-
 
   document.getElementById('powerCost').innerText = state.powerCost.toLocaleString() + ' 🪙';
   document.getElementById('critCost').innerText = state.critChance >= 55 ? 'MAX' : state.critCost.toLocaleString() + ' 🪙';
@@ -1626,7 +1596,6 @@ function updateUI() {
   document.getElementById('btnUpgradePower').disabled = state.coins < state.powerCost;
   document.getElementById('btnUpgradeCrit').disabled = state.coins < state.critCost || state.critChance >= 55;
 
-  // Обновляем облик героя (Кот или Пёс) и титул только при смене стадии
   const currentHero = getCurrentHeroStage();
   const heroKey = `${currentHero.species}_${currentHero.minLevel}`;
   const catEl = document.getElementById('catVisual');
@@ -1641,7 +1610,6 @@ function updateUI() {
         <img class="hero-action-img" src="${currentHero.img}" style="visibility:hidden;opacity:0;" alt="">
       `;
     } else {
-
       catEl.innerHTML = currentHero.icon;
     }
     preloadActionFrames(currentHero.img);
@@ -1652,11 +1620,8 @@ function updateUI() {
     }
   }
 
-
-  // Очищаем слот на голове, чтобы не перекрывать шлем и лицо персонажа
   document.getElementById('catGear').innerHTML = '';
 
-  // Витрина всех купленных аксессуаров под персонажем
   const showcaseEl = document.getElementById('gearShowcase');
   const gearsKey = state.ownedGears.join(',') || 'none';
   if (showcaseEl.dataset.gears !== gearsKey) {
@@ -1667,8 +1632,6 @@ function updateUI() {
     }).join('');
   }
 
-
-  // Отрисовка до 4 экипированных петов вокруг героя
   for (let i = 0; i < 4; i++) {
     const slotEl = document.getElementById(`petSlot${i}`);
     const petObj = PETS.find(p => p.id === state.equippedPets[i]);
@@ -1687,7 +1650,6 @@ function updateUI() {
 // Клик по центральной зоне
 document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   if (chestState.active || isPaused) return;
-
 
   const now = Date.now();
   if (now - lastTapTime < 650) {
@@ -1708,11 +1670,9 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
     triggerHaptic('impact', 'light');
   }
 
-
   state.stomach -= damage;
-  const baseCoins = Math.max(1, Math.round(Math.sqrt(damage) * 1.05));
+  const baseCoins = Math.max(1, Math.round(Math.pow(damage, 0.85) * 1.4));
   state.coins += Math.round(baseCoins * getGoldMultiplier());
-
 
   const dmgText = damage.toFixed(1);
   showFloatingText(isCrit ? `КРИТ -${dmgText}!` : `-${dmgText}`, e.clientX, e.clientY, isCrit);
@@ -1721,11 +1681,7 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   checkLevelUp();
   updateUI();
 });
-
-
-
-
-// Скрытая система промо/тест-кодов внизу магазина
+// Скрытая система промо/тест-кодов
 function applyCheatCode() {
   const input = document.getElementById('cheatInput');
   const raw = input.value.trim();
@@ -1737,7 +1693,6 @@ function applyCheatCode() {
     state.level = 51;
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
-
     state.coins = 999999999;
     state.basePower = 500;
     state.powerLevel = 250;
@@ -1766,9 +1721,7 @@ function applyCheatCode() {
       state.stomach = state.maxStomach;
       playSound(450, 850, 0.2);
     }
-  }
-
-  else {
+  } else {
     alert('Неверный промокод');
   }
 
@@ -1786,7 +1739,6 @@ document.getElementById('cheatInput').addEventListener('keydown', (e) => {
 setInterval(() => {
   if (isPaused) return;
 
-  // Обратный отсчёт таймера босса (25 секунд)
   if (BOSS_LEVELS[state.level] && state.stomach > 0) {
     bossTimerLeft -= 0.1;
     if (bossTimerLeft <= 0) {
@@ -1814,7 +1766,7 @@ setInterval(() => {
 
   if (petDmg > 0 && state.stomach > 0 && !chestState.active) {
     state.stomach -= petDmg;
-    state.coins += (Math.sqrt(petDmg) * 0.25) * getGoldMultiplier();
+    state.coins += (Math.pow(petDmg, 0.75) * 0.35) * getGoldMultiplier();
     checkLevelUp();
   }
 
@@ -1832,17 +1784,13 @@ setInterval(() => {
 function scheduleNextBoost() {
   let petLuckReduce = 0;
   getActivePets().forEach(p => { if (p.luckBonus) petLuckReduce += p.luckBonus; });
-  // Каждый уровень прокачки "Удачи" ускоряет появление молний и мешков на 0.15 сек
   const statLuckReduce = ((state.critLevel || 1) - 1) * 150;
   const delay = Math.max(7000, 22000 - petLuckReduce - statLuckReduce);
-
-
 
   setTimeout(() => {
     if (!chestState.active && !isPaused) spawnRandomBoost();
     scheduleNextBoost();
   }, delay);
-
 }
 
 function spawnRandomBoost() {
@@ -1867,7 +1815,7 @@ function spawnRandomBoost() {
     triggerHaptic('notification', 'success');
 
     if (isCoinBag) {
-      const prize = Math.round(40 * Math.pow(1.25, state.level - 1) * getGoldMultiplier());
+      const prize = Math.round(55 * Math.pow(1.28, state.level - 1) * getGoldMultiplier());
       state.coins += prize;
       showFloatingText(`+${prize.toLocaleString()} 🪙!`, e.clientX, e.clientY, true);
     } else {
@@ -1885,12 +1833,10 @@ function spawnRandomBoost() {
     updateUI();
   }, { once: true });
 
-
   document.body.appendChild(boostBtn);
   setTimeout(() => { if (boostBtn.parentNode) boostBtn.remove(); }, 3000);
 }
 scheduleNextBoost();
-
 // Кнопки управления и Настройки
 function updateSettingsUI() {
   const musicBtn = document.getElementById('btnToggleMusic');
@@ -1919,7 +1865,6 @@ document.getElementById('btnToggleMusic').addEventListener('click', () => {
   updateSettingsUI();
   updateUI();
 });
-
 
 document.getElementById('btnOpenSettings').addEventListener('click', () => {
   isPaused = true;
@@ -1953,10 +1898,6 @@ document.getElementById('btnOpenShop').addEventListener('click', () => {
 document.getElementById('btnCloseShop').addEventListener('click', () => {
   document.getElementById('shopModal').classList.remove('open');
 });
-
-
-// Подарки за уровни открываются в одно касание через openLevelChest()
-
 
 // Бесконечная покупка Когтей (+0.2 за уровень)
 document.getElementById('btnUpgradePower').addEventListener('click', () => {
@@ -2045,7 +1986,6 @@ document.getElementById('resetBtn').addEventListener('click', function () {
   updateUI();
 });
 
-
 // Предзагрузка картинок для плавной смены эволюций без моргания
 [...CAT_EVOLUTION, ...DOG_EVOLUTION, ...BIRD_EVOLUTION, ...WORM_EVOLUTION].forEach(item => {
   if (item.img) {
@@ -2054,7 +1994,7 @@ document.getElementById('resetBtn').addEventListener('click', function () {
   }
 });
 
-
 updateUI();
+
 
 
