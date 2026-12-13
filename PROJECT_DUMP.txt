@@ -84,6 +84,11 @@
 ./raw_img/cat_crit/1.jpg
 ./raw_img/cat_hit
 ./raw_img/cat_hit/1.jpg
+./raw_img/gear
+./raw_img/gear/8.jpg
+./raw_img/pet
+./raw_img/pet/4.jpg
+./raw_img/pet/8.jpg
 ./raw_img/worm
 ./raw_img/worm/1.jpg
 ./raw_img/worm/10.jpg
