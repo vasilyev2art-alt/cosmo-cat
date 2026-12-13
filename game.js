@@ -109,8 +109,8 @@ let state = {
   coins: 0,
   level: 1,
   rebirths: 0,
-  stomach: 18,
-  maxStomach: 18,
+  stomach: 25,
+  maxStomach: 25,
   basePower: 1.5,
   powerLevel: 1,
   critLevel: 1,
@@ -596,9 +596,12 @@ window.doRebirth = function() {
     return;
   }
 
-   const newRebirths = (state.rebirths || 0) + 1;
-  const startCoins = newRebirths * 100;
-  const startHp = Math.round(24 * (1 + newRebirths * 0.15));
+  const newRebirths = (state.rebirths || 0) + 1;
+  const startCoins = newRebirths * 250;
+  const startHp = calcMaxStomach(1, newRebirths);
+  const savedMusic = state.musicEnabled !== false;
+  const savedSound = state.soundEnabled !== false;
+  const savedVibro = state.vibroEnabled !== false;
 
   state = {
     coins: startCoins,
@@ -616,8 +619,12 @@ window.doRebirth = function() {
     unlockedSlots: 1,
     critChance: 6.0,
     powerCost: 12,
-    critCost: 20
+    critCost: 20,
+    musicEnabled: savedMusic,
+    soundEnabled: savedSound,
+    vibroEnabled: savedVibro
   };
+
 
   playSound(450, 950, 0.35);
   document.getElementById('shopModal').classList.remove('open');
@@ -1108,8 +1115,8 @@ document.getElementById('resetBtn').addEventListener('click', function () {
     coins: 0,
     level: 1,
     rebirths: 0,
-    stomach: 18,
-    maxStomach: 18,
+    stomach: 25,
+    maxStomach: 25,
     basePower: 1.5,
     powerLevel: 1,
     critLevel: 1,
