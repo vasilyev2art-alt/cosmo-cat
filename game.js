@@ -179,6 +179,55 @@ function getCurrentHeroStage() {
 }
 
 
+// Кэш доступных кадров удара/крита (чтобы не грузить несуществующие файлы при каждом клике)
+const availableFrames = {};
+let hitAnimTimer = null;
+
+function preloadActionFrames(baseImg) {
+  if (!baseImg) return;
+  ['_hit', '_crit'].forEach(suffix => {
+    const actionSrc = baseImg.replace(/(\.\w+)$/, `${suffix}$1`);
+    if (availableFrames[actionSrc] !== undefined) return;
+    const probe = new Image();
+    probe.onload = () => { availableFrames[actionSrc] = true; };
+    probe.onerror = () => { availableFrames[actionSrc] = false; };
+    probe.src = actionSrc;
+  });
+}
+
+function triggerHeroActionFrame(isCrit) {
+  const hero = getCurrentHeroStage();
+  if (!hero.img) return;
+
+  const critSrc = hero.img.replace(/(\.\w+)$/, '_crit$1');
+  const hitSrc  = hero.img.replace(/(\.\w+)$/, '_hit$1');
+
+  let targetSrc = null;
+  if (isCrit && availableFrames[critSrc]) {
+    targetSrc = critSrc;
+  } else if (availableFrames[hitSrc]) {
+    targetSrc = hitSrc;
+  }
+
+  if (!targetSrc) return;
+
+  const imgEl = document.querySelector('#catVisual img');
+  if (!imgEl) return;
+
+  imgEl.src = targetSrc;
+  clearTimeout(hitAnimTimer);
+  hitAnimTimer = setTimeout(() => {
+    const currentImgEl = document.querySelector('#catVisual img');
+    const currentHero = getCurrentHeroStage();
+    if (currentImgEl && currentHero.img) {
+      currentImgEl.src = currentHero.img;
+    }
+  }, isCrit ? 220 : 120);
+}
+
+
+
+
 function getActivePets() {
   return state.equippedPets.map(id => PETS.find(p => p.id === id)).filter(Boolean);
 }
@@ -559,11 +608,13 @@ function updateUI() {
   if (catEl.dataset.heroKey !== heroKey) {
     catEl.dataset.heroKey = heroKey;
     catEl.innerHTML = renderVisual(currentHero, 305);
+    preloadActionFrames(currentHero.img);
     document.getElementById('heroTitle').innerText = `${currentHero.icon} ${currentHero.title}`;
     if (currentHero.bg) {
       document.body.style.backgroundImage = `url('${currentHero.bg}')`;
     }
   }
+
 
   // Очищаем слот на голове, чтобы не перекрывать шлем и лицо персонажа
   document.getElementById('catGear').innerHTML = '';
@@ -626,10 +677,12 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
 
   const dmgText = damage.toFixed(1);
   showFloatingText(isCrit ? `КРИТ -${dmgText}!` : `-${dmgText}`, e.clientX, e.clientY, isCrit);
+  triggerHeroActionFrame(isCrit);
 
   checkLevelUp();
   updateUI();
 });
+
 
 
 
