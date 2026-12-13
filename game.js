@@ -669,8 +669,6 @@ window.buyGear = function(id) {
 
 window.buyPet = function(id) {
   const item = PETS.find(p => p.id === id);
-window.buyPet = function(id) {
-  const item = PETS.find(p => p.id === id);
   if (item && state.level >= item.reqLevel && state.coins >= item.cost && !state.ownedPets.includes(id)) {
     state.coins -= item.cost;
     state.ownedPets.push(id);
