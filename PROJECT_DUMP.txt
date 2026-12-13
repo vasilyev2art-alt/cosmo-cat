@@ -35,6 +35,9 @@
 ./img/dog7.webp
 ./img/dog8.webp
 ./img/dog9.webp
+./img/gear8.webp
+./img/pet4.webp
+./img/pet8.webp
 ./img/worm1.webp
 ./img/worm10.webp
 ./img/worm2.webp
@@ -85,6 +88,13 @@
 ./raw_img/cat_hit
 ./raw_img/cat_hit/1.jpg
 ./raw_img/gear
+./raw_img/gear/1.jpg
+./raw_img/gear/2.jpg
+./raw_img/gear/3.jpg
+./raw_img/gear/4.jpg
+./raw_img/gear/5.jpg
+./raw_img/gear/6.jpg
+./raw_img/gear/7.jpg
 ./raw_img/gear/8.jpg
 ./raw_img/pet
 ./raw_img/pet/4.jpg
