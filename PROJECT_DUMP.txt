@@ -505,14 +505,27 @@ body.turbo-mode {
 }
 .pet-slot {
   position: absolute;
-  font-size: 38px;
+  width: 68px;
+  height: 68px;
+  font-size: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
   animation: petFloat 1.6s ease-in-out infinite alternate;
   pointer-events: none;
+  z-index: 4;
 }
-.slot-0 { bottom: 10px; right: -25px; }
-.slot-1 { bottom: 10px; left: -25px; animation-delay: 0.4s; }
-.slot-2 { top: 10px; right: -25px; animation-delay: 0.8s; }
-.slot-3 { top: 10px; left: -25px; animation-delay: 1.2s; }
+.pet-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.slot-0 { bottom: 6px; right: -16px; }
+.slot-1 { bottom: 6px; left: -16px; animation-delay: 0.4s; }
+.slot-2 { top: 6px; right: -16px; animation-delay: 0.8s; }
+.slot-3 { top: 6px; left: -16px; animation-delay: 1.2s; }
+
 
 
 .slots-bar {
@@ -765,22 +778,28 @@ button.upgrade-btn:disabled {
 .gear-showcase {
   display: flex;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   margin-top: 4px;
-  min-height: 26px;
+  min-height: 44px;
   flex-wrap: wrap;
   pointer-events: none;
 }
 .gear-badge {
   background: rgba(56, 189, 248, 0.15);
   border: 1px solid rgba(56, 189, 248, 0.45);
-  border-radius: 8px;
-  padding: 2px 5px;
-  font-size: 16px;
+  border-radius: 10px;
+  padding: 4px 6px;
+  font-size: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.gear-badge img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
 /* Блок Перерождения внизу магазина */
 .rebirth-card {
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 70, 239, 0.2));
