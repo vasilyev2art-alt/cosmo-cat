@@ -106,7 +106,12 @@
 ./raw_img/gear/8.jpg
 ./raw_img/pet
 ./raw_img/pet/1.jpg
+./raw_img/pet/2.jpg
+./raw_img/pet/3.jpg
 ./raw_img/pet/4.jpg
+./raw_img/pet/5.jpg
+./raw_img/pet/6.jpg
+./raw_img/pet/7.jpg
 ./raw_img/pet/8.jpg
 ./raw_img/worm
 ./raw_img/worm/1.jpg
