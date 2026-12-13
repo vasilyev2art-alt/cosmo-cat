@@ -383,10 +383,25 @@ body.turbo-mode {
 }
 
 .cat-visual img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: opacity 0.14s ease-out, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
+
+.cat-visual .hero-base-img {
+  opacity: 1;
+  z-index: 1;
+}
+
+.cat-visual .hero-action-img {
+  opacity: 0;
+  z-index: 2;
+}
+
 /* Аксессуар (каска/корона) прямо над головой */
 .cat-gear {
   position: absolute;
@@ -736,20 +751,28 @@ body.turbo-mode #catVisual {
   75%      { transform: translate(3px, 2px) scale(1.04); }
 }
 
-#catVisual.is-hitting {
-  animation: none !important;
-  transform: scale(1.08) translateY(-4px);
+#catVisual.is-hitting .hero-base-img,
+#catVisual.is-critting .hero-base-img {
+  opacity: 0;
 }
 
-#catVisual.is-critting {
-  animation: critImpact 0.22s ease-out !important;
+#catVisual.is-hitting .hero-action-img {
+  opacity: 1;
+  transform: scale(1.05) translateY(-3px);
+}
+
+#catVisual.is-critting .hero-action-img {
+  opacity: 1;
+  animation: critImpact 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes critImpact {
-  0%   { transform: scale(1.16) rotate(-4deg); }
-  50%  { transform: scale(1.12) rotate(4deg); }
+  0%   { transform: scale(1) rotate(0deg); }
+  30%  { transform: scale(1.13) rotate(-3deg); }
+  65%  { transform: scale(1.08) rotate(2deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
+
 
 
 
