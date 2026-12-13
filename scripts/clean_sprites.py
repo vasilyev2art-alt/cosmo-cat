@@ -55,10 +55,6 @@ def main():
         return
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    for old_file in os.listdir(OUT_DIR):
-        if old_file.endswith(".webp"):
-            os.remove(os.path.join(OUT_DIR, old_file))
-
     
     valid_exts = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".bmp")
 
@@ -83,6 +79,10 @@ def main():
             num_match = re.search(r'(\d+)', filename)
             file_num = int(num_match.group(1)) if num_match else idx
             out_file = os.path.join(OUT_DIR, f"{prefix}{file_num}{action_suffix}.webp")
+
+            if os.path.exists(out_file) and os.path.getmtime(out_file) >= os.path.getmtime(in_file):
+                continue
+
             remove_green_screen(in_file, out_file)
 
 
