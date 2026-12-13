@@ -1,0 +1,40 @@
+name: Pack Project Context
+
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - 'PROJECT_DUMP.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate PROJECT_DUMP.txt
+        run: |
+          echo "=== СТРУКТУРА ФАЙЛОВ ===" > PROJECT_DUMP.txt
+          find . -maxdepth 3 -not -path '*/.*' | sort >> PROJECT_DUMP.txt
+          echo "" >> PROJECT_DUMP.txt
+
+          for file in index.html style.css game.js; do
+            if [ -f "$file" ]; then
+              echo "=========================================" >> PROJECT_DUMP.txt
+              echo "FILE: $file" >> PROJECT_DUMP.txt
+              echo "=========================================" >> PROJECT_DUMP.txt
+              cat "$file" >> PROJECT_DUMP.txt
+              echo -e "\n" >> PROJECT_DUMP.txt
+            fi
+          done
+
+      - name: Commit dump file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add PROJECT_DUMP.txt
+          git diff --staged --quiet || git commit -m "chore: update PROJECT_DUMP.txt"
+          git push
