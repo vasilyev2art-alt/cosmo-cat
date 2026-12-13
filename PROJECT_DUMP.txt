@@ -15,6 +15,7 @@
 ./img/bird9.webp
 ./img/cat1.webp
 ./img/cat10.webp
+./img/cat1_hit.webp
 ./img/cat2.webp
 ./img/cat3.webp
 ./img/cat4.webp
@@ -78,6 +79,8 @@
 ./raw_img/bird/7.jpg
 ./raw_img/bird/8.jpg
 ./raw_img/bird/9.jpg
+./raw_img/cat_crit
+./raw_img/cat_crit/1.jpg
 ./raw_img/cat_hit
 ./raw_img/cat_hit/1.jpg
 ./raw_img/worm
