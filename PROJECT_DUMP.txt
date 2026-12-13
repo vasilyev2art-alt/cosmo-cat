@@ -1113,6 +1113,7 @@ function triggerHeroActionFrame(isCrit) {
   if (isActionPlaying && !isCrit) return;
 
   isActionPlaying = true;
+
   if (actionImg.getAttribute('src') !== targetSrc) {
     actionImg.src = targetSrc;
   }
@@ -1537,7 +1538,10 @@ function updateUI() {
   const heroKey = `${currentHero.species}_${currentHero.minLevel}`;
   const catEl = document.getElementById('catVisual');
   if (catEl.dataset.heroKey !== heroKey) {
+    isActionPlaying = false;
+    catEl.classList.remove('is-hitting', 'is-critting');
     catEl.dataset.heroKey = heroKey;
+
     if (currentHero.img) {
       catEl.innerHTML = `
         <img class="hero-base-img" src="${currentHero.img}" onerror="this.parentElement.innerHTML='${currentHero.icon}'">
