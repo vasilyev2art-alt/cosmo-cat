@@ -690,5 +690,15 @@ body.turbo-mode #catVisual {
   100% { transform: scale(1) rotate(0deg); }
 }
 
+/* Автоматический масштаб интерфейса на ПК (аналог 3x Ctrl +) */
+@media (min-width: 600px) and (min-height: 680px) {
+  body {
+    zoom: 1.32;
+    height: calc(100dvh / 1.32);
+    max-height: calc(100dvh / 1.32);
+  }
+}
+
+
 
 
