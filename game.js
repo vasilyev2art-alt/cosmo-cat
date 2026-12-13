@@ -627,9 +627,16 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   const dmgText = damage.toFixed(1);
   showFloatingText(isCrit ? `КРИТ -${dmgText}!` : `-${dmgText}`, e.clientX, e.clientY, isCrit);
 
+  // Анимация отдачи при тапе
+  const catEl = document.getElementById('catVisual');
+  catEl.classList.add('hit');
+  setTimeout(() => catEl.classList.remove('hit'), 80);
+
   checkLevelUp();
   updateUI();
 });
+
+
 
 // Скрытая система промо/тест-кодов внизу магазина
 function applyCheatCode() {
