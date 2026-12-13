@@ -207,8 +207,8 @@ body.turbo-mode {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: opacity 0.14s ease-out, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .cat-visual .hero-base-img {
@@ -219,7 +219,9 @@ body.turbo-mode {
 .cat-visual .hero-action-img {
   opacity: 0;
   z-index: 2;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 
 /* Аксессуар (каска/корона) прямо над головой */
 .cat-gear {
@@ -463,11 +465,11 @@ button.upgrade-btn:disabled {
 /* Большой парящий подарок за прохождение уровня */
 .level-gift-boost {
   position: fixed;
-  top: 44%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 98px;
-  height: 98px;
+  top: 29%;
+  right: 18px;
+  width: 88px;
+  height: 88px;
+
   font-size: 62px;
   background: radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, rgba(245, 158, 11, 0.22) 100%);
   border: 3px solid #fbbf24;
@@ -485,9 +487,10 @@ button.upgrade-btn:disabled {
   transform: translate(-50%, -50%) scale(0.86);
 }
 @keyframes giftPulse {
-  from { transform: translate(-50%, -50%) scale(0.94) rotate(-4deg); }
-  to   { transform: translate(-50%, -50%) scale(1.08) rotate(4deg); }
+  from { transform: scale(0.94) rotate(-4deg); }
+  to   { transform: scale(1.08) rotate(4deg); }
 }
+
 
 /* Витрина купленных аксессуаров под персонажем */
 .gear-showcase {
@@ -558,20 +561,16 @@ body.turbo-mode #catVisual {
   75%      { transform: translate(3px, 2px) scale(1.04); }
 }
 
-#catVisual.is-hitting .hero-base-img,
-#catVisual.is-critting .hero-base-img {
-  opacity: 0;
-}
-
 #catVisual.is-hitting .hero-action-img {
   opacity: 1;
-  transform: scale(1.05) translateY(-3px);
+  transform: scale(1.06) translateY(-4px);
 }
 
 #catVisual.is-critting .hero-action-img {
   opacity: 1;
-  animation: critImpact 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: critImpact 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 
 @keyframes critImpact {
   0%   { transform: scale(1) rotate(0deg); }
