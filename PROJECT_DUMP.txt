@@ -864,60 +864,62 @@ if (tg) {
 
 // 10 стадий эволюции Кота (четные перерождения: 0, 2, 4...)
 // Первые 8 уровней — разогрев (1 стадия), далее смена каждые 4 уровня (9, 13, 17, 21, 25, 29, 33, 37, 41)
+// 10 стадий эволюции Кота (смена облика сразу после победы над боссами 5, 10, 15, 20, 25, 30, 35, 40, 45)
 const CAT_EVOLUTION = [
   { minLevel: 1,  title: 'Кот-Кадет',            icon: '🐱', img: 'img/cat1.webp',  bg: '' },
-  { minLevel: 9,  title: 'Космо-Стрелок',        icon: '😼', img: 'img/cat2.webp',  bg: '' },
-  { minLevel: 13, title: 'Плазма-Рейнджер',      icon: '🔫', img: 'img/cat3.webp',  bg: '' },
-  { minLevel: 17, title: 'Кибер-Штурмовик',      icon: '🤖', img: 'img/cat4.webp',  bg: '' },
+  { minLevel: 6,  title: 'Космо-Стрелок',        icon: '😼', img: 'img/cat2.webp',  bg: '' },
+  { minLevel: 11, title: 'Плазма-Рейнджер',      icon: '🔫', img: 'img/cat3.webp',  bg: '' },
+  { minLevel: 16, title: 'Кибер-Штурмовик',      icon: '🤖', img: 'img/cat4.webp',  bg: '' },
   { minLevel: 21, title: 'Звездный Капитан',     icon: '🚀', img: 'img/cat5.webp',  bg: '' },
-  { minLevel: 25, title: 'Космо-Паладин',        icon: '🛡️', img: 'img/cat6.webp',  bg: '' },
-  { minLevel: 29, title: 'Галактический Маг',    icon: '🔮', img: 'img/cat7.webp',  bg: '' },
-  { minLevel: 33, title: 'Звездный Адмирал',     icon: '🦁', img: 'img/cat8.webp',  bg: '' },
-  { minLevel: 37, title: 'Космо-Титан',          icon: '🐯', img: 'img/cat9.webp',  bg: '' },
-  { minLevel: 41, title: 'Повелитель Галактики', icon: '👑', img: 'img/cat10.webp', bg: '' }
+  { minLevel: 26, title: 'Космо-Паладин',        icon: '🛡️', img: 'img/cat6.webp',  bg: '' },
+  { minLevel: 31, title: 'Галактический Маг',    icon: '🔮', img: 'img/cat7.webp',  bg: '' },
+  { minLevel: 36, title: 'Звездный Адмирал',     icon: '🦁', img: 'img/cat8.webp',  bg: '' },
+  { minLevel: 41, title: 'Космо-Титан',          icon: '🐯', img: 'img/cat9.webp',  bg: '' },
+  { minLevel: 46, title: 'Повелитель Галактики', icon: '👑', img: 'img/cat10.webp', bg: '' }
 ];
 
-// 10 стадий эволюции Пса (нечетные перерождения: 1, 3, 5...)
+// 10 стадий эволюции Пса (перерождения 1, 5, 9...)
 const DOG_EVOLUTION = [
   { minLevel: 1,  title: 'Пёс-Новобранец',       icon: '🐶', img: 'img/dog1.webp',  bg: '' },
-  { minLevel: 9,  title: 'Космо-Следопыт',       icon: '🐕', img: 'img/dog2.webp',  bg: '' },
-  { minLevel: 13, title: 'Бластер-Гончая',       icon: '🦴', img: 'img/dog3.webp',  bg: '' },
-  { minLevel: 17, title: 'Кибер-Цербер',         icon: '🦾', img: 'img/dog4.webp',  bg: '' },
+  { minLevel: 6,  title: 'Космо-Следопыт',       icon: '🐕', img: 'img/dog2.webp',  bg: '' },
+  { minLevel: 11, title: 'Бластер-Гончая',       icon: '🦴', img: 'img/dog3.webp',  bg: '' },
+  { minLevel: 16, title: 'Кибер-Цербер',         icon: '🦾', img: 'img/dog4.webp',  bg: '' },
   { minLevel: 21, title: 'Звездный Командор',    icon: '🚀', img: 'img/dog5.webp',  bg: '' },
-  { minLevel: 25, title: 'Страж Орбиты',         icon: '🛡️', img: 'img/dog6.webp',  bg: '' },
-  { minLevel: 29, title: 'Астральный Волк',      icon: '🐺', img: 'img/dog7.webp',  bg: '' },
-  { minLevel: 33, title: 'Маршал Флота',         icon: '🎖️', img: 'img/dog8.webp',  bg: '' },
-  { minLevel: 37, title: 'Галактический Титан',  icon: '⚡', img: 'img/dog9.webp',  bg: '' },
-  { minLevel: 41, title: 'Император Вселенной',  icon: '👑', img: 'img/dog10.webp', bg: '' }
+  { minLevel: 26, title: 'Страж Орбиты',         icon: '🛡️', img: 'img/dog6.webp',  bg: '' },
+  { minLevel: 31, title: 'Астральный Волк',      icon: '🐺', img: 'img/dog7.webp',  bg: '' },
+  { minLevel: 36, title: 'Маршал Флота',         icon: '🎖️', img: 'img/dog8.webp',  bg: '' },
+  { minLevel: 41, title: 'Галактический Титан',  icon: '⚡', img: 'img/dog9.webp',  bg: '' },
+  { minLevel: 46, title: 'Император Вселенной',  icon: '👑', img: 'img/dog10.webp', bg: '' }
 ];
 
 // 10 стадий эволюции Птицы (перерождения 2, 6, 10...)
 const BIRD_EVOLUTION = [
   { minLevel: 1,  title: 'Космо-Птенец',         icon: '🐣', img: 'img/bird1.webp',  bg: '' },
-  { minLevel: 9,  title: 'Небесный Разведчик',   icon: '🐦', img: 'img/bird2.webp',  bg: '' },
-  { minLevel: 13, title: 'Плазма-Сокол',         icon: '🦅', img: 'img/bird3.webp',  bg: '' },
-  { minLevel: 17, title: 'Кибер-Ястреб',         icon: '🤖', img: 'img/bird4.webp',  bg: '' },
+  { minLevel: 6,  title: 'Небесный Разведчик',   icon: '🐦', img: 'img/bird2.webp',  bg: '' },
+  { minLevel: 11, title: 'Плазма-Сокол',         icon: '🦅', img: 'img/bird3.webp',  bg: '' },
+  { minLevel: 16, title: 'Кибер-Ястреб',         icon: '🤖', img: 'img/bird4.webp',  bg: '' },
   { minLevel: 21, title: 'Звездный Беркут',      icon: '🚀', img: 'img/bird5.webp',  bg: '' },
-  { minLevel: 25, title: 'Страж Небулы',         icon: '🛡️', img: 'img/bird6.webp',  bg: '' },
-  { minLevel: 29, title: 'Астральный Ворон',     icon: '🔮', img: 'img/bird7.webp',  bg: '' },
-  { minLevel: 33, title: 'Солнечный Грифон',     icon: '🦁', img: 'img/bird8.webp',  bg: '' },
-  { minLevel: 37, title: 'Космо-Феникс',         icon: '🔥', img: 'img/bird9.webp',  bg: '' },
-  { minLevel: 41, title: 'Владыка Небес',        icon: '👑', img: 'img/bird10.webp', bg: '' }
+  { minLevel: 26, title: 'Страж Небулы',         icon: '🛡️', img: 'img/bird6.webp',  bg: '' },
+  { minLevel: 31, title: 'Астральный Ворон',     icon: '🔮', img: 'img/bird7.webp',  bg: '' },
+  { minLevel: 36, title: 'Солнечный Грифон',     icon: '🦁', img: 'img/bird8.webp',  bg: '' },
+  { minLevel: 41, title: 'Космо-Феникс',         icon: '🔥', img: 'img/bird9.webp',  bg: '' },
+  { minLevel: 46, title: 'Владыка Небес',        icon: '👑', img: 'img/bird10.webp', bg: '' }
 ];
 
 // 10 стадий эволюции Червяка (перерождения 3, 7, 11...)
 const WORM_EVOLUTION = [
   { minLevel: 1,  title: 'Космо-Червячок',       icon: '🐛', img: 'img/worm1.webp',  bg: '' },
-  { minLevel: 9,  title: 'Орбитальный Рой',      icon: '🪲', img: 'img/worm2.webp',  bg: '' },
-  { minLevel: 13, title: 'Плазма-Гусеница',      icon: '🔫', img: 'img/worm3.webp',  bg: '' },
-  { minLevel: 17, title: 'Кибер-Питон',          icon: '🤖', img: 'img/worm4.webp',  bg: '' },
+  { minLevel: 6,  title: 'Орбитальный Рой',      icon: '🪲', img: 'img/worm2.webp',  bg: '' },
+  { minLevel: 11, title: 'Плазма-Гусеница',      icon: '🔫', img: 'img/worm3.webp',  bg: '' },
+  { minLevel: 16, title: 'Кибер-Питон',          icon: '🤖', img: 'img/worm4.webp',  bg: '' },
   { minLevel: 21, title: 'Звездный Бурильщик',   icon: '🚀', img: 'img/worm5.webp',  bg: '' },
-  { minLevel: 25, title: 'Пожиратель Астероидов',icon: '☄️', img: 'img/worm6.webp',  bg: '' },
-  { minLevel: 29, title: 'Астральный Левиафан',  icon: '🐉', img: 'img/worm7.webp',  bg: '' },
-  { minLevel: 33, title: 'Хранитель Червоточин', icon: '🌀', img: 'img/worm8.webp',  bg: '' },
-  { minLevel: 37, title: 'Дюнный Титан',         icon: '⚡', img: 'img/worm9.webp',  bg: '' },
-  { minLevel: 41, title: 'Абсолют Космоса',      icon: '👑', img: 'img/worm10.webp', bg: '' }
+  { minLevel: 26, title: 'Пожиратель Астероидов',icon: '☄️', img: 'img/worm6.webp',  bg: '' },
+  { minLevel: 31, title: 'Астральный Левиафан',  icon: '🐉', img: 'img/worm7.webp',  bg: '' },
+  { minLevel: 36, title: 'Хранитель Червоточин', icon: '🌀', img: 'img/worm8.webp',  bg: '' },
+  { minLevel: 41, title: 'Дюнный Титан',         icon: '⚡', img: 'img/worm9.webp',  bg: '' },
+  { minLevel: 46, title: 'Абсолют Космоса',      icon: '👑', img: 'img/worm10.webp', bg: '' }
 ];
+
 
 // Основа под снаряжение:
 
@@ -1249,38 +1251,44 @@ function openLevelChest(completedLevel) {
   const bossMult = boss ? boss.rewardMult : 1;
   const reward = Math.round(28 * Math.pow(1.36, completedLevel - 1) * getGoldMultiplier() * bossMult);
 
-
   const giftBtn = document.createElement('div');
   giftBtn.className = 'level-gift-boost';
   giftBtn.innerText = boss ? '🏆' : '🎁';
   giftBtn.title = `Забрать награду: +${reward.toLocaleString()} 🪙`;
 
   let collected = false;
+  let autoCollectTimer = null;
+
   const collectGift = (clientX, clientY) => {
     if (collected) return;
     collected = true;
+    clearTimeout(autoCollectTimer);
+    giftBtn.style.pointerEvents = 'none';
+    giftBtn.remove();
+
     state.coins += reward;
     playSound(450, 950, 0.25);
     triggerHaptic('notification', 'success');
     const fxX = clientX || window.innerWidth / 2;
     const fxY = clientY || window.innerHeight * 0.44;
     showFloatingText(`+${reward.toLocaleString()} 🪙!`, fxX, fxY, true);
-    giftBtn.remove();
     updateUI();
   };
 
   giftBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
     e.stopPropagation();
     collectGift(e.clientX, e.clientY);
-  });
+  }, { once: true });
 
   document.body.appendChild(giftBtn);
 
   // Висит 6 секунд; если игрок не нажал, награда всё равно зачислится сама
-  setTimeout(() => {
-    if (!collected) collectGift();
+  autoCollectTimer = setTimeout(() => {
+    collectGift();
   }, 6000);
 }
+
 
 
 
@@ -1411,27 +1419,28 @@ function renderShop() {
     petList.appendChild(div);
   });
 
-  // Блок Перерождения (доступен с 44 уровня)
+  // Блок Перерождения (доступен с 51 уровня — после победы над Мега-Боссом)
   const rebirthBox = document.getElementById('rebirthBox');
   const nextStars = (state.rebirths || 0) + 1;
   const nextPowerMult = Math.pow(1.25, nextStars).toFixed(2);
   const nextGoldBonus = nextStars * 15;
   const nextHeroNames = ['Космо-Кота 🐱', 'Космо-Пса 🐶', 'Космо-Птицу 🦅', 'Космо-Червяка 🐛'];
   const nextHeroName = nextHeroNames[nextStars % 4];
-  const canRebirth = state.level >= 44;
+  const canRebirth = state.level >= 51;
   rebirthBox.innerHTML = `
     <div class="rebirth-card">
       <div style="font-weight:800;font-size:15px;color:#fbbf24;">🌟 Перерождение (Звезда #${nextStars})</div>
       <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">
-        Достигни <b>44 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, бонус <b>x${nextPowerMult}</b> к силе, <b>+${nextGoldBonus}%</b> к монетам и <b>${(nextStars * 250).toLocaleString()} 🪙</b> на старт (ядра станут плотнее на 30%, а их реген вырастет на +2%).
+        Победи <b>Мега-Босса 50 уровня</b> и достигни <b>51 уровня</b>, чтобы открыть нового героя — <b>${nextHeroName}</b>! Ты получишь <b>${'⭐'.repeat(nextStars)}</b>, бонус <b>x${nextPowerMult}</b> к силе, <b>+${nextGoldBonus}%</b> к монетам и <b>${(nextStars * 250).toLocaleString()} 🪙</b> на старт (ядра станут плотнее на 30%, а их реген вырастет на +2%).
       </div>
 
 
       <button class="rebirth-btn" id="btnDoRebirth" ${canRebirth ? '' : 'disabled'}>
-        ${canRebirth ? `🌟 ПЕРЕРОДИТЬСЯ ЗА ЗВЕЗДУ #${nextStars}!` : `🔒 Нужен 44 уровень (сейчас ${state.level})`}
+        ${canRebirth ? `🌟 ПЕРЕРОДИТЬСЯ ЗА ЗВЕЗДУ #${nextStars}!` : `🔒 Нужен 51 уровень (сейчас ${state.level})`}
       </button>
     </div>
   `;
+
 
   if (canRebirth) {
     document.getElementById('btnDoRebirth').addEventListener('click', doRebirth);
@@ -1439,7 +1448,8 @@ function renderShop() {
 }
 
 window.doRebirth = function() {
-  if (state.level < 44) return;
+  if (state.level < 51) return;
+
 
   const btn = document.getElementById('btnDoRebirth');
   if (btn && !btn.dataset.confirm) {
@@ -1701,7 +1711,7 @@ function applyCheatCode() {
   const upper = raw.toUpperCase();
 
   if (upper === 'ARTA+GOD') {
-    state.level = 45;
+    state.level = 51;
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
 
@@ -1821,11 +1831,17 @@ function spawnRandomBoost() {
   boostBtn.style.left = Math.max(20, Math.random() * (window.innerWidth - 90)) + 'px';
   boostBtn.style.top = Math.max(100, Math.random() * (window.innerHeight - 160)) + 'px';
 
+  let used = false;
   boostBtn.addEventListener('pointerdown', (e) => {
+    if (used) return;
+    used = true;
+    e.preventDefault();
     e.stopPropagation();
+    boostBtn.style.pointerEvents = 'none';
+    boostBtn.remove();
+
     playSound(500, 900, 0.2);
     triggerHaptic('notification', 'success');
-
 
     if (isCoinBag) {
       const prize = Math.round(40 * Math.pow(1.25, state.level - 1) * getGoldMultiplier());
@@ -1843,9 +1859,9 @@ function spawnRandomBoost() {
         updateUI();
       }, 5000);
     }
-    boostBtn.remove();
     updateUI();
-  });
+  }, { once: true });
+
 
   document.body.appendChild(boostBtn);
   setTimeout(() => { if (boostBtn.parentNode) boostBtn.remove(); }, 3000);
