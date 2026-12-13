@@ -302,9 +302,19 @@ body::before {
   to { transform: translateY(250px); }
 }
 
+body.boss-mode {
+  background: radial-gradient(ellipse at bottom, #3b0d14 0%, #090a0f 100%);
+  animation: bossAlarmGlow 1.1s ease-in-out infinite alternate;
+}
+@keyframes bossAlarmGlow {
+  from { box-shadow: inset 0 0 38px rgba(239, 68, 68, 0.35); }
+  to   { box-shadow: inset 0 0 85px rgba(239, 68, 68, 0.85); }
+}
+
 body.turbo-mode {
   background: radial-gradient(circle at top, #701a75 0%, #1e1b4b 100%);
 }
+
 .header {
   width: 100%;
   z-index: 2;
