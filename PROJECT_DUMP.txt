@@ -1009,10 +1009,33 @@ let turboMultiplier = 1;
 let turboTimeout = null;
 
 function triggerHaptic(type, style = 'light') {
-  if (state.vibroEnabled === false || !tg?.HapticFeedback) return;
-  if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
-  if (type === 'notification') tg.HapticFeedback.notificationOccurred(style);
+  if (state.vibroEnabled === false) return;
+
+  // 1. Пробуем нативный отклик Telegram WebApp (работает на iOS и большинстве Android)
+  const hf = window.Telegram?.WebApp?.HapticFeedback;
+  if (hf) {
+    try {
+      if (type === 'impact') hf.impactOccurred(style);
+      if (type === 'notification') hf.notificationOccurred(style);
+    } catch (e) {}
+  }
+
+  // 2. Резервная вибрация через браузерный Vibration API (спасает на Android, если Telegram глушит Haptic)
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try {
+      if (type === 'notification') {
+        navigator.vibrate(style === 'error' ? [40, 30, 40] : [25, 20, 35]);
+      } else if (style === 'heavy') {
+        navigator.vibrate(35);
+      } else if (style === 'medium') {
+        navigator.vibrate(20);
+      } else {
+        navigator.vibrate(10);
+      }
+    } catch (e) {}
+  }
 }
+
 
 // Генератор звуков
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
