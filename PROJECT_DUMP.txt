@@ -707,47 +707,35 @@ button.upgrade-btn:disabled {
 .close-btn {
   background: #ef4444;
 }
-/* Сундук награды */
-.chest-overlay {
+/* Большой парящий подарок за прохождение уровня */
+.level-gift-boost {
   position: fixed;
-  inset: 0;
-  background: rgba(9, 10, 15, 0.92);
-  z-index: 60;
-  display: none;
-  flex-direction: column;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 98px;
+  height: 98px;
+  font-size: 62px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, rgba(245, 158, 11, 0.22) 100%);
+  border: 3px solid #fbbf24;
+  border-radius: 50%;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-}
-.chest-overlay.open {
-  display: flex;
-}
-.chest-title {
-  font-size: 26px;
-  font-weight: 800;
-  color: #fbbf24;
-  margin-bottom: 8px;
-}
-.chest-sub {
-  font-size: 15px;
-  color: #cbd5e1;
-  margin-bottom: 20px;
-}
-.chest-box {
-  font-size: 120px;
   cursor: pointer;
-  transition: transform 0.08s ease;
-  filter: drop-shadow(0 0 25px rgba(251, 191, 36, 0.7));
+  z-index: 35;
+  box-shadow: 0 0 32px rgba(251, 191, 36, 0.85), inset 0 0 14px rgba(255, 255, 255, 0.4);
+  animation: giftPulse 0.65s ease-in-out infinite alternate;
+  touch-action: manipulation;
 }
-.chest-box:active {
-  transform: scale(0.85) rotate(-6deg);
+.level-gift-boost:active {
+  transform: translate(-50%, -50%) scale(0.86);
 }
-.chest-progress {
-  margin-top: 16px;
-  font-size: 22px;
-  font-weight: 800;
-  color: #38bdf8;
+@keyframes giftPulse {
+  from { transform: translate(-50%, -50%) scale(0.94) rotate(-4deg); }
+  to   { transform: translate(-50%, -50%) scale(1.08) rotate(4deg); }
 }
+
 /* Витрина купленных аксессуаров под персонажем */
 .gear-showcase {
   display: flex;
