@@ -305,18 +305,50 @@ body.turbo-mode {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 4px;
   width: 100%;
-  max-width: 360px;
+  max-width: 370px;
   margin: 0 auto 4px;
 }
 .badge {
   background: rgba(255, 255, 255, 0.12);
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 20px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  border: none;
+  color: #ffffff;
 }
+.settings-gear-btn {
+  padding: 5px 9px;
+  font-size: 15px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  transition: transform 0.2s ease;
+}
+.settings-gear-btn:active {
+  transform: rotate(60deg) scale(0.92);
+}
+.pause-banner {
+  background: rgba(250, 204, 21, 0.15);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fde047;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.toggle-btn {
+  min-width: 68px;
+  background: #16a34a;
+}
+.toggle-btn.off {
+  background: #475569;
+  color: #cbd5e1;
+}
+
 .hero-title {
   font-size: 13px;
   font-weight: 700;
