@@ -115,8 +115,11 @@ let state = {
   unlockedSlots: 1,
   critChance: 6.0,
   powerCost: 12,
-  critCost: 20
+  critCost: 20,
+  soundEnabled: true,
+  vibroEnabled: true
 };
+
 
 try {
   const saved = localStorage.getItem('cosmoCatV8Save');
@@ -130,18 +133,26 @@ try {
 
 
 // Состояние активного сундука и темпа кликов (Комбо)
+let isPaused = false;
 let chestState = { active: false, tapsLeft: 0, maxTaps: 0, reward: 0 };
 let comboStreak = 0;
 let lastTapTime = 0;
 let turboMultiplier = 1;
 let turboTimeout = null;
 
+function triggerHaptic(type, style = 'light') {
+  if (state.vibroEnabled === false || !tg?.HapticFeedback) return;
+  if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
+  if (type === 'notification') tg.HapticFeedback.notificationOccurred(style);
+}
+
 // Генератор звуков
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const audioCtx = AudioContextClass ? new AudioContextClass() : null;
 
 function playSound(freqStart, freqEnd, duration = 0.07) {
-  if (!audioCtx) return;
+  if (state.soundEnabled === false || !audioCtx) return;
+
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -341,10 +352,10 @@ function checkLevelUp() {
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
 
-
     playSound(boss ? 180 : 400, boss ? 110 : 850, boss ? 0.45 : 0.25);
-    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    triggerHaptic('notification', 'success');
     openLevelChest(completedLevel);
+
   }
 }
 
@@ -677,7 +688,8 @@ function updateUI() {
 
 // Клик по центральной зоне
 document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
-  if (chestState.active) return;
+  if (chestState.active || isPaused) return;
+
 
   const now = Date.now();
   if (now - lastTapTime < 650) {
@@ -692,11 +704,12 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   if (isCrit) {
     damage *= 3;
     playSound(300, 650, 0.12);
-    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
+    triggerHaptic('impact', 'heavy');
   } else {
     playSound(200, 350, 0.06);
-    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    triggerHaptic('impact', 'light');
   }
+
 
   state.stomach -= damage;
   const baseCoins = Math.max(1, Math.round(Math.sqrt(damage) * 1.05));
@@ -773,7 +786,9 @@ document.getElementById('cheatInput').addEventListener('keydown', (e) => {
 
 // Постоянный реген шкалы + авто-атака петов + проверка темпа кликов
 setInterval(() => {
+  if (isPaused) return;
   if (comboStreak > 0 && Date.now() - lastTapTime > 700) {
+
     comboStreak = 0;
   }
   if (turboMultiplier === 1) {
@@ -810,9 +825,10 @@ function scheduleNextBoost() {
 
 
   setTimeout(() => {
-    if (!chestState.active) spawnRandomBoost();
+    if (!chestState.active && !isPaused) spawnRandomBoost();
     scheduleNextBoost();
   }, delay);
+
 }
 
 function spawnRandomBoost() {
@@ -854,7 +870,45 @@ function spawnRandomBoost() {
 }
 scheduleNextBoost();
 
-// Кнопки управления
+// Кнопки управления и Настройки
+function updateSettingsUI() {
+  const soundBtn = document.getElementById('btnToggleSound');
+  const vibroBtn = document.getElementById('btnToggleVibro');
+  const isSoundOn = state.soundEnabled !== false;
+  const isVibroOn = state.vibroEnabled !== false;
+
+  soundBtn.innerText = isSoundOn ? 'ВКЛ' : 'ВЫКЛ';
+  soundBtn.classList.toggle('off', !isSoundOn);
+
+  vibroBtn.innerText = isVibroOn ? 'ВКЛ' : 'ВЫКЛ';
+  vibroBtn.classList.toggle('off', !isVibroOn);
+}
+
+document.getElementById('btnOpenSettings').addEventListener('click', () => {
+  isPaused = true;
+  updateSettingsUI();
+  document.getElementById('settingsModal').classList.add('open');
+});
+
+document.getElementById('btnCloseSettings').addEventListener('click', () => {
+  isPaused = false;
+  document.getElementById('settingsModal').classList.remove('open');
+});
+
+document.getElementById('btnToggleSound').addEventListener('click', () => {
+  state.soundEnabled = state.soundEnabled === false ? true : false;
+  if (state.soundEnabled) playSound(400, 650, 0.08);
+  updateSettingsUI();
+  updateUI();
+});
+
+document.getElementById('btnToggleVibro').addEventListener('click', () => {
+  state.vibroEnabled = state.vibroEnabled === false ? true : false;
+  if (state.vibroEnabled) triggerHaptic('impact', 'medium');
+  updateSettingsUI();
+  updateUI();
+});
+
 document.getElementById('btnOpenShop').addEventListener('click', () => {
   renderShop();
   document.getElementById('shopModal').classList.add('open');
@@ -862,6 +916,7 @@ document.getElementById('btnOpenShop').addEventListener('click', () => {
 document.getElementById('btnCloseShop').addEventListener('click', () => {
   document.getElementById('shopModal').classList.remove('open');
 });
+
 
 // Тапы по призовому сундуку
 document.getElementById('chestBtn').addEventListener('pointerdown', (e) => {
