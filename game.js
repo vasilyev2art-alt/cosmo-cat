@@ -394,15 +394,16 @@ function checkLevelUp() {
   if (state.stomach <= 0) {
     const completedLevel = state.level;
     state.level += 1;
+    const isBossNext = Boolean(BOSS_LEVELS[state.level]);
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
 
-    playSound(boss ? 180 : 400, boss ? 110 : 850, boss ? 0.45 : 0.25);
+    playSound(isBossNext ? 180 : 400, isBossNext ? 110 : 850, isBossNext ? 0.45 : 0.25);
     triggerHaptic('notification', 'success');
     openLevelChest(completedLevel);
-
   }
 }
+
 
 
 function renderShop() {
