@@ -72,7 +72,7 @@ const GEARS = [
   { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 7,  bonus: 5,    cost: 1900 },
   { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 12, bonus: 18,   cost: 11000 },
   { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 17, bonus: 65,   cost: 65000 },
-  { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 22, bonus: 240,  cost: 380000 },
+   { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 20, bonus: 240,  cost: 320000 },
   { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 28, bonus: 950,  cost: 2400000 },
   { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 34, bonus: 3800, cost: 16000000 },
   { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 40, bonus: 15000,cost: 110000000 }
@@ -391,10 +391,11 @@ function getPetDps() {
 
 function getRegenPerSec() {
   const isBoss = Boolean(BOSS_LEVELS[state.level]);
-  const rebirthRegenBonus = (state.rebirths || 0) * 0.02;
-  const basePercent = isBoss ? 0.22 : Math.min(0.18, 0.11 + (state.level - 1) * 0.002);
+  const rebirthRegenBonus = (state.rebirths || 0) * 0.015;
+  const basePercent = isBoss ? 0.15 : Math.min(0.14, 0.09 + (state.level - 1) * 0.0015);
   return Math.max(2, Math.round(state.maxStomach * (basePercent + rebirthRegenBonus)));
 }
+
 
 
 function showFloatingText(text, x, y, isCrit = false) {
@@ -456,14 +457,13 @@ function openLevelChest(completedLevel) {
 
 
 
-
-
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
   const hpMult = boss ? boss.hpMult : 1;
-  const rebirthHpMult = Math.pow(1.30, rebirths || 0);
-  return Math.round(25 * Math.pow(1.38, level - 1) * hpMult * rebirthHpMult);
+  const rebirthHpMult = Math.pow(1.28, rebirths || 0);
+  return Math.round(25 * Math.pow(1.34, level - 1) * hpMult * rebirthHpMult);
 }
+
 
 function checkLevelUp() {
   if (state.stomach <= 0) {
