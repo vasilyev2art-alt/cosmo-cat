@@ -270,6 +270,7 @@ function triggerHeroActionFrame(isCrit) {
   if (!targetSrc) return;
 
   const visualEl = document.getElementById('catVisual');
+  const baseImg = visualEl?.querySelector('.hero-base-img');
   const actionImg = visualEl?.querySelector('.hero-action-img');
   if (!actionImg) return;
 
@@ -277,10 +278,13 @@ function triggerHeroActionFrame(isCrit) {
   if (isActionPlaying && !isCrit) return;
 
   isActionPlaying = true;
-
   if (actionImg.getAttribute('src') !== targetSrc) {
     actionImg.src = targetSrc;
   }
+
+  if (baseImg) baseImg.style.visibility = 'hidden';
+  actionImg.style.visibility = 'visible';
+  actionImg.style.opacity = '1';
 
   visualEl.classList.remove('is-hitting', 'is-critting');
   void visualEl.offsetWidth;
@@ -292,8 +296,16 @@ function triggerHeroActionFrame(isCrit) {
     const currentVisualEl = document.getElementById('catVisual');
     if (currentVisualEl) {
       currentVisualEl.classList.remove('is-hitting', 'is-critting');
+      const curBase = currentVisualEl.querySelector('.hero-base-img');
+      const curAction = currentVisualEl.querySelector('.hero-action-img');
+      if (curBase) curBase.style.visibility = 'visible';
+      if (curAction) {
+        curAction.style.visibility = 'hidden';
+        curAction.style.opacity = '0';
+      }
     }
   }, isCrit ? 380 : 260);
+
 }
 
 
@@ -708,10 +720,11 @@ function updateUI() {
 
     if (currentHero.img) {
       catEl.innerHTML = `
-        <img class="hero-base-img" src="${currentHero.img}" onerror="this.parentElement.innerHTML='${currentHero.icon}'">
-        <img class="hero-action-img" src="${currentHero.img}" alt="">
+        <img class="hero-base-img" src="${currentHero.img}" style="visibility:visible;opacity:1;" onerror="this.parentElement.innerHTML='${currentHero.icon}'">
+        <img class="hero-action-img" src="${currentHero.img}" style="visibility:hidden;opacity:0;" alt="">
       `;
     } else {
+
       catEl.innerHTML = currentHero.icon;
     }
     preloadActionFrames(currentHero.img);
