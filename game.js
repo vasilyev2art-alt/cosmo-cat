@@ -195,6 +195,8 @@ function preloadActionFrames(baseImg) {
   });
 }
 
+let isActionPlaying = false;
+
 function triggerHeroActionFrame(isCrit) {
   const hero = getCurrentHeroStage();
   if (!hero.img) return;
@@ -212,28 +214,31 @@ function triggerHeroActionFrame(isCrit) {
   if (!targetSrc) return;
 
   const visualEl = document.getElementById('catVisual');
-  const imgEl = visualEl?.querySelector('img');
-  if (!imgEl) return;
+  const actionImg = visualEl?.querySelector('.hero-action-img');
+  if (!actionImg) return;
 
-  imgEl.src = targetSrc;
+  // Если обычный удар уже идёт, не дёргаем его заново, прерываем только критом
+  if (isActionPlaying && !isCrit) return;
+
+  isActionPlaying = true;
+  if (actionImg.getAttribute('src') !== targetSrc) {
+    actionImg.src = targetSrc;
+  }
+
   visualEl.classList.remove('is-hitting', 'is-critting');
   void visualEl.offsetWidth;
   visualEl.classList.add(isCrit ? 'is-critting' : 'is-hitting');
 
   clearTimeout(hitAnimTimer);
   hitAnimTimer = setTimeout(() => {
+    isActionPlaying = false;
     const currentVisualEl = document.getElementById('catVisual');
-    const currentImgEl = currentVisualEl?.querySelector('img');
-    const currentHero = getCurrentHeroStage();
     if (currentVisualEl) {
       currentVisualEl.classList.remove('is-hitting', 'is-critting');
     }
-    if (currentImgEl && currentHero.img) {
-      currentImgEl.src = currentHero.img;
-    }
-  }, isCrit ? 220 : 120);
-
+  }, isCrit ? 380 : 260);
 }
+
 
 
 
@@ -622,8 +627,16 @@ function updateUI() {
   const catEl = document.getElementById('catVisual');
   if (catEl.dataset.heroKey !== heroKey) {
     catEl.dataset.heroKey = heroKey;
-    catEl.innerHTML = renderVisual(currentHero, 305);
+    if (currentHero.img) {
+      catEl.innerHTML = `
+        <img class="hero-base-img" src="${currentHero.img}" onerror="this.parentElement.innerHTML='${currentHero.icon}'">
+        <img class="hero-action-img" src="${currentHero.img}" alt="">
+      `;
+    } else {
+      catEl.innerHTML = currentHero.icon;
+    }
     preloadActionFrames(currentHero.img);
+
     document.getElementById('heroTitle').innerText = `${currentHero.icon} ${currentHero.title}`;
     if (currentHero.bg) {
       document.body.style.backgroundImage = `url('${currentHero.bg}')`;
