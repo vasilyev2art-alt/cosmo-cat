@@ -733,6 +733,22 @@ body.turbo-mode #catVisual {
   75%      { transform: translate(3px, 2px) scale(1.04); }
 }
 
+#catVisual.is-hitting {
+  animation: none !important;
+  transform: scale(1.08) translateY(-4px);
+}
+
+#catVisual.is-critting {
+  animation: critImpact 0.22s ease-out !important;
+}
+
+@keyframes critImpact {
+  0%   { transform: scale(1.16) rotate(-4deg); }
+  50%  { transform: scale(1.12) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+
 
 
 =========================================
