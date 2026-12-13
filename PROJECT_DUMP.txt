@@ -1201,21 +1201,39 @@ function openLevelChest(completedLevel) {
   const boss = BOSS_LEVELS[completedLevel];
   const bossMult = boss ? boss.rewardMult : 1;
   const reward = Math.round(26 * Math.pow(1.26, completedLevel - 1) * getGoldMultiplier() * bossMult);
-  const tapsNeeded = 3;
 
-  chestState = {
-    active: true,
-    tapsLeft: tapsNeeded,
-    maxTaps: tapsNeeded,
-    reward: reward
+  const giftBtn = document.createElement('div');
+  giftBtn.className = 'level-gift-boost';
+  giftBtn.innerText = boss ? '🏆' : '🎁';
+  giftBtn.title = `Забрать награду: +${reward.toLocaleString()} 🪙`;
+
+  let collected = false;
+  const collectGift = (clientX, clientY) => {
+    if (collected) return;
+    collected = true;
+    state.coins += reward;
+    playSound(450, 950, 0.25);
+    triggerHaptic('notification', 'success');
+    const fxX = clientX || window.innerWidth / 2;
+    const fxY = clientY || window.innerHeight * 0.44;
+    showFloatingText(`+${reward.toLocaleString()} 🪙!`, fxX, fxY, true);
+    giftBtn.remove();
+    updateUI();
   };
-  document.querySelector('.chest-title').innerText = boss
-    ? `🏆 БОСС ПОВЕРЖЕН! (Награда x${bossMult})`
-    : '🎉 Уровень пройден!';
-  document.getElementById('chestHint').innerText = `Тапни ${tapsNeeded} раза, чтобы забрать ${reward.toLocaleString()} 🪙!`;
-  document.getElementById('chestProgress').innerText = `0 / ${tapsNeeded}`;
-  document.getElementById('chestModal').classList.add('open');
+
+  giftBtn.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    collectGift(e.clientX, e.clientY);
+  });
+
+  document.body.appendChild(giftBtn);
+
+  // Висит 6 секунд; если игрок не нажал, награда всё равно зачислится сама
+  setTimeout(() => {
+    if (!collected) collectGift();
+  }, 6000);
 }
+
 
 
 
@@ -1817,26 +1835,8 @@ document.getElementById('btnCloseShop').addEventListener('click', () => {
 });
 
 
-// Тапы по призовому сундуку
-document.getElementById('chestBtn').addEventListener('pointerdown', (e) => {
-  if (!chestState.active) return;
-  chestState.tapsLeft -= 1;
-  const done = chestState.maxTaps - chestState.tapsLeft;
-  document.getElementById('chestProgress').innerText = `${done} / ${chestState.maxTaps}`;
+// Подарки за уровни открываются в одно касание через openLevelChest()
 
-  playSound(280 + done * 35, 520 + done * 35, 0.08);
-  triggerHaptic('impact', 'medium');
-
-  if (chestState.tapsLeft <= 0) {
-    chestState.active = false;
-    state.coins += chestState.reward;
-    document.getElementById('chestModal').classList.remove('open');
-    showFloatingText(`+${chestState.reward.toLocaleString()} 🪙!`, e.clientX, e.clientY, true);
-    triggerHaptic('notification', 'success');
-    updateUI();
-  }
-
-});
 
 // Бесконечная покупка Когтей (+0.2 за уровень)
 document.getElementById('btnUpgradePower').addEventListener('click', () => {
