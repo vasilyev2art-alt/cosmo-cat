@@ -1,6 +1,7 @@
 === СТРУКТУРА ФАЙЛОВ ===
 .
 ./PROJECT_DUMP.txt
+./balance.js
 ./game.js
 ./img
 ./img/bird1.webp
