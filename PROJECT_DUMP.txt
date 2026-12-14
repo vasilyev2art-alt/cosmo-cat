@@ -146,7 +146,7 @@ FILE: index.html
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=55">
+  <link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
 
@@ -164,8 +164,9 @@ FILE: index.html
       <div class="top-bar">
       <div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
-           <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
+                 <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
       <button class="badge flight-btn" id="btnOpenFlight" title="Космо-Полёт">🚀</button>
+      <button class="badge crash-btn" id="btnOpenCrash" title="Космо-Ракета">🎰</button>
       <button class="badge quests-btn" id="btnOpenQuests" title="Задания">🎯 <span class="quest-dot" id="questDot"></span></button>
       <button class="badge settings-gear-btn" id="btnOpenSettings" title="Настройки">⚙️</button>
     </div>
@@ -291,7 +292,7 @@ FILE: index.html
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.55 (Mini game)</b>
+        Версия сборки: <b>v0.0.56 (Mini game rocket)</b>
       </div>
     </div>
   </div>
@@ -356,7 +357,7 @@ FILE: index.html
         <span id="flMagCost">12 💎</span>
       </button>
 
-      <button class="upgrade-btn" id="btnFlightValue">
+           <button class="upgrade-btn" id="btnFlightValue">
         <div>
           <span>🪙 Ценность добычи <b id="flValLvl">Ур. 1</b></span>
           <span class="btn-sub">+25% монет за каждую сферу в полёте</span>
@@ -365,9 +366,35 @@ FILE: index.html
       </button>
     </div>
   </div>
+
+  <!-- Мини-игра: Космо-Ракета -->
+  <div class="modal-overlay flight-overlay" id="crashModal">
+    <div class="modal-header" style="margin-bottom:6px;">
+      <div class="modal-title">🎰 Космо-Ракета</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseCrash">✕ Выйти</button>
+    </div>
+    <div class="flight-hud">
+      <span>Баланс: <b id="crashBalance" style="color:#fbbf24;">0</b> 🪙</span>
+      <span>Макс. приз: <b style="color:#38bdf8;">x10 Джекпот</b></span>
+    </div>
+    <div class="crash-arena">
+      <canvas id="crashCanvas"></canvas>
+      <div class="crash-mult-display" id="crashMultText">x1.00</div>
+      <div class="crash-sub-status" id="crashStatusText">Сделай ставку и нажми «Запустить»!</div>
+    </div>
+    <div class="crash-controls">
+      <div class="crash-bet-row">
+        <input type="number" id="crashBetInput" min="1" placeholder="Ставка в 🪙..." value="50">
+        <button class="crash-chip-btn" data-bet="half">½</button>
+        <button class="crash-chip-btn" data-bet="double">x2</button>
+        <button class="crash-chip-btn" data-bet="max">MAX</button>
+      </div>
+      <button class="rebirth-btn crash-action-btn" id="btnCrashAction">🚀 ЗАПУСТИТЬ РАКЕТУ</button>
+    </div>
+  </div>
   
-  <script src="balance.js?v=55"></script>
-  <script src="game.js?v=55"></script>
+  <script src="balance.js?v=56"></script>
+  <script src="game.js?v=56"></script>
 </body>
 </html>
 
