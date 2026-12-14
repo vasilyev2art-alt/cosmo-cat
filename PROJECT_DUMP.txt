@@ -1533,6 +1533,13 @@ function getPetDps() {
 }
 
 function getRegenPerSec() {
+  const isBoss = Boolean(BOSS_LEVELS[state.level]);
+  const rebirthRegenBonus = Math.min(0.05, (state.rebirths || 0) * 0.01);
+  const stepRegens = { 1: 0.075, 2: 0.085, 3: 0.095, 4: 0.108 };
+  const basePercent = isBoss ? 0.12 : (stepRegens[state.level % 5] || 0.08);
+  return Math.max(2, Math.round(state.maxStomach * (basePercent + rebirthRegenBonus)));
+}
+
 function showFloatingText(text, x, y, isCrit = false) {
   const el = document.createElement('div');
   el.className = 'floating-text';
@@ -2010,14 +2017,7 @@ function applyCheatCode() {
     state.unlockedSlots = 4;
     state.equippedPets = PETS.slice(-4).map(p => p.id);
     playSound(500, 1000, 0.3);
-    alert('GOD MODE АКТИВИРОВАН!');
-  } else if (upper.startsWith('ARTA+') && upper.endsWith('$')) {
-    const numStr = upper.replace('ARTA+', '').replace('$', '');
-    const amount = parseInt(numStr, 10);
-    if (!isNaN(amount) && amount > 0) {
-      state.coins += amount;
-      playSound(450, 850, 0.2);
-    }
+     alert('GOD MODE АКТИВИРОВАН!');
   } else if (upper === 'ARTA+GEAR') {
     state.ownedGears = GEARS.map(g => g.id);
     state.equippedGear = GEARS[GEARS.length - 1].id;
@@ -2290,6 +2290,7 @@ document.getElementById('btnUpgradeCrit').addEventListener('click', () => {
     state.critChance = Math.round((state.critChance + 0.5) * 10) / 10;
     state.critLevel += 1;
     state.critCost = Math.round(state.critCost * 1.38);
+    advanceQuest('upgrades', 1);
     updateUI();
   }
 });
@@ -2339,10 +2340,13 @@ document.getElementById('resetBtn').addEventListener('click', function () {
     critChance: 6.0,
     powerCost: 12,
     critCost: 20,
-    musicEnabled: savedMusic,
+      musicEnabled: savedMusic,
     soundEnabled: savedSound,
-    vibroEnabled: savedVibro
+    vibroEnabled: savedVibro,
+    quests: null
   };
+  levelTimerLeft = getLevelTimeLimit(1);
+  advanceQuest('none', 0);
 
   isPaused = false;
   document.getElementById('settingsModal').classList.remove('open');
