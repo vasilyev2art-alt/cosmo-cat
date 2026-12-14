@@ -1337,7 +1337,14 @@ function getActivePets() {
   return state.equippedPets.map(id => PETS.find(p => p.id === id)).filter(Boolean);
 }
 
-let bossTimerLeft = 25.0;
+function getLevelTimeLimit(level) {
+  if (BOSS_LEVELS[level]) return 25.0;
+  const timers = { 1: 45.0, 2: 40.0, 3: 35.0, 4: 30.0 };
+  return timers[level % 5] || 40.0;
+}
+
+let levelTimerLeft = getLevelTimeLimit(state.level);
+
 
 function getComboMultiplier() {
   return Math.min(1.6, 1 + Math.floor(comboStreak / 6) * 0.15);
@@ -1378,11 +1385,6 @@ function getPetDps() {
 }
 
 function getRegenPerSec() {
-  const isBoss = Boolean(BOSS_LEVELS[state.level]);
-  const rebirthRegenBonus = Math.min(0.05, (state.rebirths || 0) * 0.01);
-  const basePercent = isBoss ? 0.12 : Math.min(0.11, 0.075 + (state.level - 1) * 0.001);
-  return Math.max(2, Math.round(state.maxStomach * (basePercent + rebirthRegenBonus)));
-}
 function showFloatingText(text, x, y, isCrit = false) {
   const el = document.createElement('div');
   el.className = 'floating-text';
@@ -1441,7 +1443,8 @@ function openLevelChest(completedLevel) {
 
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
-  const hpMult = boss ? boss.hpMult : 1;
+  const stepMults = { 1: 1.0, 2: 1.12, 3: 1.25, 4: 1.45 };
+  const hpMult = boss ? boss.hpMult : (stepMults[level % 5] || 1.0);
   const rebirthHpMult = Math.pow(1.24, rebirths || 0);
   return Math.round(25 * Math.pow(1.29, level - 1) * hpMult * rebirthHpMult);
 }
@@ -1451,9 +1454,10 @@ function checkLevelUp() {
     const completedLevel = state.level;
     state.level += 1;
     const isBossNext = Boolean(BOSS_LEVELS[state.level]);
-    if (isBossNext) bossTimerLeft = 25.0;
+    levelTimerLeft = getLevelTimeLimit(state.level);
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
+
 
     playSound(isBossNext ? 160 : 400, isBossNext ? 95 : 850, isBossNext ? 0.55 : 0.25);
     triggerHaptic('notification', 'success');
@@ -1720,12 +1724,15 @@ function updateUI() {
     document.body.classList.add('boss-mode');
     barEl.classList.add('boss-bar');
     fillEl.classList.add('boss-fill');
-    document.getElementById('stomachText').innerHTML = `<span style="color:#f87171;font-weight:800;">${activeBoss.name} • ⏱️ ${bossTimerLeft.toFixed(1)}с</span> (${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()})`;
+    document.getElementById('stomachText').innerHTML = `<span style="color:#f87171;font-weight:800;">${activeBoss.name} • ⏱️ ${levelTimerLeft.toFixed(1)}с</span> (${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()})`;
   } else {
     document.body.classList.remove('boss-mode');
     barEl.classList.remove('boss-bar');
     fillEl.classList.remove('boss-fill');
-    document.getElementById('stomachText').innerText = `${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()}`;
+    const isPreBoss = (state.level % 5) === 4;
+    const timerColor = isPreBoss ? '#fb923c' : '#38bdf8';
+    const stageTag = isPreBoss ? '⚠️ ПРЕДБОСС • ' : '';
+    document.getElementById('stomachText').innerHTML = `<span style="color:${timerColor};font-weight:700;">${stageTag}⏱️ ${levelTimerLeft.toFixed(1)}с</span> • ${Math.ceil(state.stomach).toLocaleString()} / ${state.maxStomach.toLocaleString()}`;
   }
 
   const dps = Math.round(getPetDps());
@@ -1858,6 +1865,49 @@ function applyCheatCode() {
       state.coins += amount;
       playSound(450, 850, 0.2);
     }
+  } else if (upper === 'ARTA+GEAR') {
+    state.ownedGears = GEARS.map(g => g.id);
+    state.equippedGear = GEARS[GEARS.length - 1].id;
+    playSound(450, 850, 0.25);
+    alert('Получено всё снаряжение (8/8)!');
+  } else if (upper === 'ARTA+PETS') {
+    state.ownedPets = PETS.map(p => p.id);
+    state.unlockedSlots = 4;
+    state.equippedPets = PETS.slice(-4).map(p => p.id);
+    playSound(450, 850, 0.25);
+    alert('Открыты все 4 слота и получены все петы (8/8)!');
+  } else if (/^ARTA\+G[1-8]$/.test(upper)) {
+    const gearId = upper.replace('ARTA+', '').toLowerCase();
+    const gear = GEARS.find(g => g.id === gearId);
+    if (gear) {
+      if (!state.ownedGears.includes(gear.id)) state.ownedGears.push(gear.id);
+      state.equippedGear = gear.id;
+      playSound(450, 850, 0.2);
+      alert(`Выдан предмет: ${gear.name}!`);
+    }
+  } else if (/^ARTA\+P[1-8]$/.test(upper)) {
+    const petId = upper.replace('ARTA+', '').toLowerCase();
+    const pet = PETS.find(p => p.id === petId);
+    if (pet) {
+      if (!state.ownedPets.includes(pet.id)) state.ownedPets.push(pet.id);
+      if (!state.equippedPets.includes(pet.id)) {
+        if (state.equippedPets.length < state.unlockedSlots) {
+          state.equippedPets.push(pet.id);
+        } else {
+          state.equippedPets[state.unlockedSlots - 1] = pet.id;
+        }
+      }
+      playSound(450, 850, 0.2);
+      alert(`Выдан пет: ${pet.name}!`);
+    }
+  } else if (upper.startsWith('ARTA+') && upper.endsWith('$')) {
+    const numStr = upper.replace('ARTA+', '').replace('$', '');
+    const amount = parseInt(numStr, 10);
+    if (!isNaN(amount) && amount > 0) {
+      state.coins += amount;
+      playSound(450, 850, 0.2);
+      alert(`Начислено +${amount.toLocaleString()} 🪙!`);
+    }
   } else if (upper.startsWith('ARTA+') && upper.endsWith('LV')) {
     const numStr = upper.replace('ARTA+', '').replace('LV', '');
     const addLv = parseInt(numStr, 10);
@@ -1885,14 +1935,18 @@ document.getElementById('cheatInput').addEventListener('keydown', (e) => {
 setInterval(() => {
   if (isPaused) return;
 
-  if (BOSS_LEVELS[state.level] && state.stomach > 0) {
-    bossTimerLeft -= 0.1;
-    if (bossTimerLeft <= 0) {
-      bossTimerLeft = 25.0;
+  if (state.stomach > 0 && !chestState.active) {
+    levelTimerLeft -= 0.1;
+    if (levelTimerLeft <= 0) {
+      const isBoss = Boolean(BOSS_LEVELS[state.level]);
+      levelTimerLeft = getLevelTimeLimit(state.level);
       state.stomach = state.maxStomach;
       playSound(180, 90, 0.35);
       triggerHaptic('notification', 'error');
-      showFloatingText('⏱️ ВРЕМЯ ВЫШЛО! БОСС ВОССТАНОВИЛСЯ!', window.innerWidth / 2 - 110, window.innerHeight * 0.38, true);
+      const failText = isBoss
+        ? '⏱️ ВРЕМЯ ВЫШЛО! БОСС ВОССТАНОВИЛСЯ!'
+        : '⏱️ ВРЕМЯ ВЫШЛО! ЯДРО ВОССТАНОВИЛОСЬ!';
+      showFloatingText(failText, window.innerWidth / 2 - 110, window.innerHeight * 0.38, true);
     }
   }
 
