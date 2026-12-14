@@ -1366,6 +1366,272 @@ document.getElementById('btnCloseQuests').addEventListener('click', () => {
 });
 advanceQuest('none', 0);
 
+// ============================================================================
+// 🚀 МИНИ-ИГРА: КОСМИЧЕСКИЙ КОРАБЛЬ (ВИД СВЕРХУ)
+// ============================================================================
+const flightState = {
+  running: false,
+  rafId: null,
+  lastTs: 0,
+  elapsed: 0,
+  earned: 0,
+  shipX: 160,
+  targetX: 160,
+  shipY: 380,
+  shipR: 18,
+  obstacles: [],
+  coins: [],
+  stars: [],
+  spawnTimer: 0,
+  coinTimer: 0
+};
+
+function getFlightCoinValue() {
+  return Math.max(5, Math.round(18 * Math.pow(1.25, state.level - 1) * getGoldMultiplier()));
+}
+
+function startFlightGame() {
+  const canvas = document.getElementById('flightCanvas');
+  const wrap = canvas.parentElement;
+  const rect = wrap.getBoundingClientRect();
+  canvas.width = Math.max(260, Math.floor(rect.width));
+  canvas.height = Math.max(320, Math.floor(rect.height));
+
+  flightState.running = true;
+  flightState.lastTs = performance.now();
+  flightState.elapsed = 0;
+  flightState.earned = 0;
+  flightState.shipX = canvas.width / 2;
+  flightState.targetX = canvas.width / 2;
+  flightState.shipY = canvas.height - 62;
+  flightState.obstacles = [];
+  flightState.coins = [];
+  flightState.spawnTimer = 0;
+  flightState.coinTimer = 0;
+  flightState.stars = Array.from({ length: 36 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    s: 1 + Math.random() * 2,
+    v: 60 + Math.random() * 140
+  }));
+
+  document.getElementById('flightResult').classList.remove('open');
+  document.getElementById('flightTime').innerText = '0.0с';
+  document.getElementById('flightReward').innerText = '0';
+
+  cancelAnimationFrame(flightState.rafId);
+  flightState.rafId = requestAnimationFrame(loopFlightGame);
+}
+
+function finishFlightGame(crashed = true) {
+  if (!flightState.running) return;
+  flightState.running = false;
+  cancelAnimationFrame(flightState.rafId);
+
+  const bonusSurvival = Math.round(flightState.elapsed * (getFlightCoinValue() * 0.35));
+  const totalPrize = flightState.earned + bonusSurvival;
+  state.coins += totalPrize;
+  updateUI();
+
+  if (crashed) {
+    playSound(180, 75, 0.35);
+    triggerHaptic('notification', 'error');
+  } else {
+    playSound(450, 900, 0.25);
+    triggerHaptic('notification', 'success');
+  }
+
+  document.getElementById('flightEndTitle').innerText = crashed ? '💥 Столкновение с астероидом!' : '🏁 Полёт завершён!';
+  document.getElementById('flightEndStats').innerHTML = `
+    Продержался: <b>${flightState.elapsed.toFixed(1)} сек</b><br>
+    Зачислено на счёт: <b style="color:#fbbf24;">+${totalPrize.toLocaleString()} 🪙</b>
+  `;
+  document.getElementById('flightResult').classList.add('open');
+}
+
+function loopFlightGame(ts) {
+  if (!flightState.running) return;
+  const dt = Math.min(0.05, (ts - flightState.lastTs) / 1000);
+  flightState.lastTs = ts;
+  flightState.elapsed += dt;
+
+  const canvas = document.getElementById('flightCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Плавное движение корабля к пальцу/курсору
+  flightState.shipX += (flightState.targetX - flightState.shipX) * Math.min(1, dt * 16);
+  flightState.shipX = Math.max(24, Math.min(w - 24, flightState.shipX));
+
+  // Усложнение со временем
+  const speedMult = 1 + flightState.elapsed * 0.045;
+  flightState.spawnTimer -= dt;
+  if (flightState.spawnTimer <= 0) {
+    const r = 14 + Math.random() * 18;
+    flightState.obstacles.push({
+      x: r + Math.random() * (w - r * 2),
+      y: -r - 10,
+      r,
+      vy: (190 + Math.random() * 120) * speedMult,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 4
+    });
+    flightState.spawnTimer = Math.max(0.24, 0.72 - flightState.elapsed * 0.015);
+  }
+
+  flightState.coinTimer -= dt;
+  if (flightState.coinTimer <= 0) {
+    flightState.coins.push({
+      x: 24 + Math.random() * (w - 48),
+      y: -16,
+      r: 13,
+      vy: 175 * speedMult
+    });
+    flightState.coinTimer = 0.85;
+  }
+
+  // Очистка и звёзды
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  flightState.stars.forEach(st => {
+    st.y += st.v * speedMult * dt;
+    if (st.y > h) { st.y = 0; st.x = Math.random() * w; }
+    ctx.fillRect(st.x, st.y, st.s, st.s);
+  });
+
+  // Монеты
+  for (let i = flightState.coins.length - 1; i >= 0; i--) {
+    const c = flightState.coins[i];
+    c.y += c.vy * dt;
+    const dist = Math.hypot(c.x - flightState.shipX, c.y - flightState.shipY);
+    if (dist < c.r + flightState.shipR) {
+      flightState.earned += getFlightCoinValue();
+      playSound(520, 920, 0.08);
+      triggerHaptic('impact', 'light');
+      flightState.coins.splice(i, 1);
+      continue;
+    }
+    if (c.y > h + 30) {
+      flightState.coins.splice(i, 1);
+      continue;
+    }
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#fef08a';
+    ctx.stroke();
+    ctx.fillStyle = '#78350f';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🪙', c.x, c.y + 1);
+  }
+
+  // Астероиды
+  for (let i = flightState.obstacles.length - 1; i >= 0; i--) {
+    const ob = flightState.obstacles[i];
+    ob.y += ob.vy * dt;
+    ob.rot += ob.vrot * dt;
+
+    const dist = Math.hypot(ob.x - flightState.shipX, ob.y - flightState.shipY);
+    if (dist < ob.r * 0.85 + flightState.shipR * 0.85) {
+      finishFlightGame(true);
+      return;
+    }
+    if (ob.y > h + 40) {
+      flightState.obstacles.splice(i, 1);
+      continue;
+    }
+
+    ctx.save();
+    ctx.translate(ob.x, ob.y);
+    ctx.rotate(ob.rot);
+    ctx.beginPath();
+    ctx.arc(0, 0, ob.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#475569';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#f97316';
+    ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(-ob.r * 0.3, -ob.r * 0.2, ob.r * 0.25, 0, Math.PI * 2);
+    ctx.arc(ob.r * 0.25, ob.r * 0.25, ob.r * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Космический корабль (вид сверху)
+  const sx = flightState.shipX;
+  const sy = flightState.shipY;
+
+  // Пламя двигателя
+  ctx.beginPath();
+  ctx.moveTo(sx - 6, sy + 16);
+  ctx.lineTo(sx, sy + 26 + Math.random() * 8);
+  ctx.lineTo(sx + 6, sy + 16);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fill();
+
+  // Корпус корабля
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - 22);
+  ctx.lineTo(sx + 17, sy + 16);
+  ctx.lineTo(sx, sy + 10);
+  ctx.lineTo(sx - 17, sy + 16);
+  ctx.closePath();
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#38bdf8';
+  ctx.stroke();
+
+  // Кабина пилота
+  ctx.beginPath();
+  ctx.ellipse(sx, sy - 2, 5, 9, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#0284c7';
+  ctx.fill();
+
+  // Обновление цифр HUD
+  const liveTotal = flightState.earned + Math.round(flightState.elapsed * (getFlightCoinValue() * 0.35));
+  document.getElementById('flightTime').innerText = flightState.elapsed.toFixed(1) + 'с';
+  document.getElementById('flightReward').innerText = liveTotal.toLocaleString();
+
+  flightState.rafId = requestAnimationFrame(loopFlightGame);
+}
+
+const flightCanvasEl = document.getElementById('flightCanvas');
+function updateShipTargetFromEvent(e) {
+  const rect = flightCanvasEl.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  flightState.targetX = clientX - rect.left;
+}
+flightCanvasEl.addEventListener('pointerdown', updateShipTargetFromEvent);
+flightCanvasEl.addEventListener('pointermove', (e) => {
+  if (e.buttons > 0 || e.pointerType === 'touch') updateShipTargetFromEvent(e);
+});
+
+document.getElementById('btnOpenFlight').addEventListener('click', () => {
+  isPaused = true;
+  document.getElementById('flightModal').classList.add('open');
+  startFlightGame();
+});
+
+document.getElementById('btnRestartFlight').addEventListener('click', () => {
+  startFlightGame();
+});
+
+document.getElementById('btnCloseFlight').addEventListener('click', () => {
+  if (flightState.running) {
+    finishFlightGame(false);
+  }
+  isPaused = false;
+  document.getElementById('flightModal').classList.remove('open');
+});
+
 // Бесконечная покупка Когтей (+0.2 за уровень)
 document.getElementById('btnUpgradePower').addEventListener('click', () => {
   if (state.coins >= state.powerCost) {
