@@ -95,6 +95,42 @@ body.turbo-mode {
 .settings-gear-btn:active {
   transform: rotate(60deg) scale(0.92);
 }
+.quests-btn {
+  position: relative;
+  padding: 5px 9px;
+  font-size: 14px;
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+.quest-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #090a0f;
+  display: none;
+  animation: pulse 0.7s infinite alternate;
+}
+.quest-dot.ready {
+  display: block;
+}
+.quest-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #0f172a;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.quest-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #22c55e);
+  transition: width 0.2s ease;
+}
+
 .pause-banner {
   background: rgba(250, 204, 21, 0.15);
   border: 1px solid rgba(250, 204, 21, 0.45);
