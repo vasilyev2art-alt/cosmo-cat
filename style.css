@@ -747,15 +747,21 @@ body.disco-mode #catVisual {
   100% { transform: translateY(-10px) rotate(6deg) scale(1.08); }
 }
 
-/* Пасхальные трансформации героя (TINY и FLIP поверх большого базового размера) */
+/* Пасхальные трансформации героя (TINY, GIANT и FLIP поверх большого базового размера) */
 body.tiny-mode .cat-wrapper {
   transform: scale(0.45) !important;
+}
+body.giant-mode .cat-wrapper {
+  transform: scale(1.72) !important;
 }
 body.flip-mode .cat-wrapper {
   transform: scale(1.38) rotate(180deg) !important;
 }
 body.tiny-mode.flip-mode .cat-wrapper {
   transform: scale(0.45) rotate(180deg) !important;
+}
+body.giant-mode.flip-mode .cat-wrapper {
+  transform: scale(1.72) rotate(180deg) !important;
 }
 
 /* Режим Матрицы (промокод MATRIX) */
