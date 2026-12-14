@@ -2134,10 +2134,9 @@ function applyCheatCode() {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
     document.body.classList.remove('tiny-mode');
-    const isGiant = document.body.classList.toggle('giant-mode');
-    playSound(isGiant ? 280 : 500, isGiant ? 110 : 300, 0.25);
+    playSound(280, 110, 0.25);
     triggerHaptic('impact', 'heavy');
-    showFloatingText(isGiant ? '🦖 МЕГА-КОТ!' : '🐱 ОБЫЧНЫЙ РАЗМЕР!', window.innerWidth / 2 - 80, window.innerHeight * 0.38, true);
+    showFloatingText('🦖 КОТ УЖЕ НА МАКСИМАЛЬНОЙ МАССЕ!', window.innerWidth / 2 - 125, window.innerHeight * 0.38, true);
   } else if (upper === 'MATRIX' || upper === 'МАТРИЦА') {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
