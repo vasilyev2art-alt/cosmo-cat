@@ -1875,9 +1875,20 @@ document.getElementById('btnFlightValue').addEventListener('click', () => {
 document.getElementById('btnHubLaunchFlight').addEventListener('click', () => {
   document.getElementById('gamesHubModal').classList.remove('open');
   isPaused = true;
+  flightState.running = false;
+  cancelAnimationFrame(flightState.rafId);
+  document.getElementById('flightResult').classList.remove('open');
+  document.getElementById('flightPauseScreen').classList.remove('open');
+  document.getElementById('flightIntroScreen').classList.add('open');
+  updateFlightUpgradesUI();
   document.getElementById('flightModal').classList.add('open');
+});
+
+document.getElementById('btnStartFlightIntro').addEventListener('click', () => {
+  document.getElementById('flightIntroScreen').classList.remove('open');
   startFlightGame();
 });
+
 document.getElementById('btnRestartFlight').addEventListener('click', () => startFlightGame());
 document.getElementById('btnCloseFlight').addEventListener('click', () => {
   if (flightState.running) finishFlightGame(false);
@@ -2105,10 +2116,15 @@ document.getElementById('btnCloseGamesHub').addEventListener('click', () => {
   document.getElementById('gamesHubModal').classList.remove('open');
 });
 
+document.getElementById('btnCloseCrashIntro').addEventListener('click', () => {
+  document.getElementById('crashIntroScreen').classList.remove('open');
+});
+
 document.getElementById('btnHubLaunchCrash').addEventListener('click', () => {
   document.getElementById('gamesHubModal').classList.remove('open');
   isPaused = true;
   updateCrashBalanceUI();
+  document.getElementById('crashIntroScreen').classList.add('open');
   document.getElementById('crashModal').classList.add('open');
   const canvas = document.getElementById('crashCanvas');
   const rect = canvas.parentElement.getBoundingClientRect();
