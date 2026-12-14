@@ -1302,11 +1302,12 @@ let state = {
          musicEnabled: true,
   soundEnabled: true,
   vibroEnabled: true,
-  quests: null, taxPerSec: 0,
+  quests: null,
+  taxPerSec: 0,
+  flFireLvl: 1,
+  flMagLvl: 1,
+  flValLvl: 1
 };
-
-
-
 
 
 try {
