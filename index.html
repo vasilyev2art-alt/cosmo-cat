@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=56">
+  <link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 
@@ -25,9 +25,8 @@
       <div class="top-bar">
       <div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
-                 <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
-      <button class="badge flight-btn" id="btnOpenFlight" title="Космо-Полёт">🚀</button>
-      <button class="badge crash-btn" id="btnOpenCrash" title="Космо-Ракета">🎰</button>
+                    <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
+      <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
       <button class="badge quests-btn" id="btnOpenQuests" title="Задания">🎯 <span class="quest-dot" id="questDot"></span></button>
       <button class="badge settings-gear-btn" id="btnOpenSettings" title="Настройки">⚙️</button>
     </div>
@@ -153,7 +152,7 @@
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.56 (Mini game rocket)</b>
+        Версия сборки: <b>v0.0.57 (Mini game rocket)</b>
       </div>
     </div>
   </div>
@@ -250,12 +249,44 @@
         <button class="crash-chip-btn" data-bet="double">x2</button>
         <button class="crash-chip-btn" data-bet="max">MAX</button>
       </div>
-      <button class="rebirth-btn crash-action-btn" id="btnCrashAction">🚀 ЗАПУСТИТЬ РАКЕТУ</button>
+          <button class="rebirth-btn crash-action-btn" id="btnCrashAction">🚀 ЗАПУСТИТЬ РАКЕТУ</button>
+    </div>
+  </div>
+
+  <!-- Хаб мини-игр -->
+  <div class="modal-overlay" id="gamesHubModal">
+    <div class="modal-header">
+      <div class="modal-title">🎮 Космо-Аркады</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseGamesHub">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Выбери мини-игру, чтобы заработать монеты 🪙 или космические кристаллы 💎!
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:38px;line-height:1;">🚀</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Метеоритный Поток</div>
+          <div style="font-size:11px;color:#94a3b8;">Уклоняйся от астероидов, собирай 🪙 и 💎 для прокачки корабля</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnHubLaunchFlight" style="background:#7c3aed;">Играть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:38px;line-height:1;">🎰</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Ракета</div>
+          <div style="font-size:11px;color:#94a3b8;">Ставь монеты и успей нажать СТОП до взрыва (до x10!)</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnHubLaunchCrash" style="background:#e11d48;">Играть</button>
     </div>
   </div>
   
-  <script src="balance.js?v=56"></script>
-  <script src="game.js?v=56"></script>
+  <script src="balance.js?v=57"></script>
+  <script src="game.js?v=57"></script>
 </body>
 </html>
-
