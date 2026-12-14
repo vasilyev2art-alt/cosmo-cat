@@ -1064,7 +1064,7 @@ body.disco-mode #catVisual {
   100% { transform: translateY(-10px) rotate(6deg) scale(1.08); }
 }
 
-/* Пасхальные трансформации героя (TINY и FLIP) */
+/* Пасхальные трансформации героя (TINY, GIANT и FLIP) */
 body.tiny-mode .cat-wrapper {
   transform: scale(0.38) !important;
 }
@@ -1074,8 +1074,36 @@ body.flip-mode .cat-wrapper {
 body.tiny-mode.flip-mode .cat-wrapper {
   transform: scale(0.38) rotate(180deg) !important;
 }
+body.giant-mode .cat-wrapper {
+  transform: scale(1.42) !important;
+}
+body.giant-mode.flip-mode .cat-wrapper {
+  transform: scale(1.42) rotate(180deg) !important;
+}
+
+/* Режим Матрицы (промокод MATRIX) */
+body.matrix-mode {
+  background: radial-gradient(ellipse at bottom, #052e16 0%, #020617 100%) !important;
+  box-shadow: inset 0 0 70px rgba(34, 197, 94, 0.55) !important;
+}
+body.matrix-mode .cat-visual {
+  filter: drop-shadow(0 0 22px #22c55e) hue-rotate(85deg) saturate(1.8);
+}
+
+/* Космическое землетрясение (промокод EARTHQUAKE) */
+body.quake-mode {
+  animation: screenQuake 0.12s infinite !important;
+}
+@keyframes screenQuake {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-4px, 3px); }
+  50%  { transform: translate(4px, -3px); }
+  75%  { transform: translate(-3px, -2px); }
+  100% { transform: translate(3px, 2px); }
+}
 
 /* Автоматический масштаб интерфейса на ПК (аналог 3x Ctrl +) */
+
 @media (min-width: 600px) and (min-height: 680px) {
   body {
     zoom: 1.32;
