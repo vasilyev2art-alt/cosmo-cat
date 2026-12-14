@@ -143,17 +143,19 @@ FILE: index.html
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Космо-Кот: Энерго-Кликер</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 
   <div class="header">
-    <div class="top-bar">
+      <div class="top-bar">
       <div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
       <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
+      <button class="badge quests-btn" id="btnOpenQuests" title="Задания">🎯 <span class="quest-dot" id="questDot"></span></button>
       <button class="badge settings-gear-btn" id="btnOpenSettings" title="Настройки">⚙️</button>
     </div>
+
 
 
     <div class="hero-title" id="heroTitle">🐱 Кот-Кадет</div>
@@ -274,13 +276,26 @@ FILE: index.html
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v37 (Hardcore)</b>
+        Версия сборки: <b>v38 (Hardcore)</b>
       </div>
     </div>
   </div>
 
-  <script src="game.js?v=37"></script>
+   <!-- Окно Квестов -->
+  <div class="modal-overlay" id="questsModal">
+    <div class="modal-header">
+      <div class="modal-title">🎯 Космо-Задания</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseQuests">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Выполняй поручения штаба и забирай бонусные монеты!
+    </div>
+    <div id="questsList"></div>
+  </div>
+
+  <script src="game.js?v=38"></script>
 </body>
+>
 
 
 
