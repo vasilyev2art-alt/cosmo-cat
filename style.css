@@ -838,6 +838,109 @@ body.quake-mode {
   display: flex;
 }
 
+/* Мини-игра Космо-Ракета */
+.crash-btn {
+  padding: 5px 9px;
+  font-size: 14px;
+  background: rgba(244, 63, 94, 0.22);
+  border: 1px solid rgba(244, 63, 94, 0.55);
+}
+.crash-arena {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 210px;
+  border: 2px solid #f43f5e;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at bottom, #2e1065 0%, #05070d 100%);
+  box-shadow: 0 0 24px rgba(244, 63, 94, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#crashCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.crash-mult-display {
+  position: relative;
+  z-index: 2;
+  font-size: 46px;
+  font-weight: 900;
+  color: #38bdf8;
+  text-shadow: 0 0 22px rgba(56, 189, 248, 0.75);
+  pointer-events: none;
+}
+.crash-mult-display.profit {
+  color: #4ade80;
+  text-shadow: 0 0 24px rgba(74, 222, 128, 0.85);
+}
+.crash-mult-display.crashed {
+  color: #ef4444;
+  text-shadow: 0 0 26px rgba(239, 68, 68, 0.95);
+}
+.crash-sub-status {
+  position: relative;
+  z-index: 2;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.75);
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin-top: 6px;
+  pointer-events: none;
+}
+.crash-controls {
+  width: 100%;
+  max-width: 360px;
+  margin: 10px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.crash-bet-row {
+  display: flex;
+  gap: 6px;
+}
+.crash-bet-row input {
+  flex: 1;
+  min-width: 0;
+  background: #0f172a;
+  border: 1px solid #38bdf8;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #fbbf24;
+  font-size: 15px;
+  font-weight: 800;
+  outline: none;
+  user-select: text;
+}
+.crash-chip-btn {
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.crash-action-btn {
+  margin-top: 0 !important;
+  padding: 13px !important;
+  font-size: 15px !important;
+  background: linear-gradient(90deg, #16a34a, #0284c7) !important;
+}
+.crash-action-btn.stop-mode {
+  background: linear-gradient(90deg, #dc2626, #f59e0b) !important;
+  animation: pulse 0.45s infinite alternate;
+}
+
 /* Автоматический масштаб интерфейса на ПК (аналог 3x Ctrl +) */
 @media (min-width: 600px) and (min-height: 680px) {
   body {
