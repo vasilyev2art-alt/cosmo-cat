@@ -1389,10 +1389,12 @@ const flightState = {
   powerups: [],
   lasers: [],
   stars: [],
-  spawnTimer: 0,
+   spawnTimer: 0,
   coinTimer: 0,
   powerupTimer: 5.5,
-  laserTimer: 2.0
+  laserTimer: 2.0,
+  beamTimer: 0,
+  beamPickupTimer: 16.0
 };
 
 function getFlightLaserCd() {
@@ -1493,6 +1495,8 @@ function startFlightGame() {
   flightState.coinTimer = 0;
   flightState.powerupTimer = 4.5;
   flightState.laserTimer = Math.min(1.5, getFlightLaserCd());
+  flightState.beamTimer = 0;
+  flightState.beamPickupTimer = 14.0 + Math.random() * 8.0;
   flightState.stars = Array.from({ length: 34 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
@@ -1586,10 +1590,17 @@ function loopFlightGame(ts) {
     flightState.coinTimer = 0.58;
   }
 
-  flightState.powerupTimer -= dt;
+   flightState.powerupTimer -= dt;
   if (flightState.powerupTimer <= 0) {
-    flightState.powerups.push({ x: 28 + Math.random() * (w - 56), y: -18, r: 15, vy: 165 * speedMult });
+    flightState.powerups.push({ x: 28 + Math.random() * (w - 56), y: -18, r: 15, vy: 165 * speedMult, isBeam: false });
     flightState.powerupTimer = 6.5;
+  }
+
+  // Редкий бонус прямого Гипер-Луча (раз в 18–26 сек)
+  flightState.beamPickupTimer -= dt;
+  if (flightState.beamPickupTimer <= 0) {
+    flightState.powerups.push({ x: 32 + Math.random() * (w - 64), y: -20, r: 17, vy: 155 * speedMult, isBeam: true });
+    flightState.beamPickupTimer = 18.0 + Math.random() * 8.0;
   }
 
   ctx.clearRect(0, 0, w, h);
@@ -1599,6 +1610,37 @@ function loopFlightGame(ts) {
     if (st.y > h) { st.y = 0; st.x = Math.random() * w; }
     ctx.fillRect(st.x, st.y, st.s, st.s);
   });
+
+   // Активный прямой Гипер-Луч на 15 секунд
+  if (flightState.beamTimer > 0) {
+    flightState.beamTimer = Math.max(0, flightState.beamTimer - dt);
+    const sx = flightState.shipX;
+    const sy = flightState.shipY - 22;
+    const beamHalfWidth = 14;
+
+    // Уничтожаем все астероиды на линии луча
+    for (let j = flightState.obstacles.length - 1; j >= 0; j--) {
+      const ob = flightState.obstacles[j];
+      if (ob.y < sy && Math.abs(ob.x - sx) < ob.r + beamHalfWidth) {
+        flightState.obstacles.splice(j, 1);
+        state.spaceCrystals = (state.spaceCrystals || 0) + 1;
+        updateFlightUpgradesUI();
+        playSound(320, 110, 0.08);
+        triggerHaptic('impact', 'light');
+      }
+    }
+
+    // Отрисовка пульсирующего прямого луча
+    const pulse = Math.sin(ts * 0.03) * 3;
+    ctx.save();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.fillRect(sx - (beamHalfWidth + pulse), 0, (beamHalfWidth + pulse) * 2, sy);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 16;
+    ctx.fillRect(sx - 4, 0, 8, sy);
+    ctx.restore();
+  }
 
   flightState.laserTimer -= dt;
   if (flightState.laserTimer <= 0) {
@@ -1650,9 +1692,16 @@ function loopFlightGame(ts) {
       pw.y += (flightState.shipY - pw.y) * Math.min(1, dt * 9);
     }
     if (dist < pw.r + flightState.shipR) {
-      if (flightState.laserCount < 3) flightState.laserCount += 1;
-      else flightState.earned += getFlightCoinValue() * 2;
-      playSound(450, 1050, 0.16);
+      if (pw.isBeam) {
+        flightState.beamTimer = 15.0;
+        playSound(380, 1200, 0.3);
+      } else if (flightState.laserCount < 3) {
+        flightState.laserCount += 1;
+        playSound(450, 1050, 0.16);
+      } else {
+        flightState.earned += getFlightCoinValue() * 2;
+        playSound(450, 1050, 0.16);
+      }
       triggerHaptic('notification', 'success');
       flightState.powerups.splice(i, 1);
       continue;
@@ -1660,15 +1709,16 @@ function loopFlightGame(ts) {
     if (pw.y > h + 30) { flightState.powerups.splice(i, 1); continue; }
     ctx.beginPath();
     ctx.arc(pw.x, pw.y, pw.r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+    ctx.fillStyle = pw.isBeam ? 'rgba(56, 189, 248, 0.35)' : 'rgba(244, 63, 94, 0.28)';
     ctx.fill();
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#fb7185';
+    ctx.strokeStyle = pw.isBeam ? '#38bdf8' : '#fb7185';
     ctx.stroke();
     ctx.font = 'bold 14px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('⚡', pw.x, pw.y + 1);
+    ctx.fillText(pw.isBeam ? '🔆' : '⚡', pw.x, pw.y + 1);
+
   }
 
   for (let i = flightState.coins.length - 1; i >= 0; i--) {
@@ -1772,7 +1822,8 @@ function loopFlightGame(ts) {
   ctx.fillStyle = chargeRatio > 0.85 ? '#f43f5e' : '#64748b';
   ctx.fill();
 
-  document.getElementById('flightTime').innerText = `${flightState.elapsed.toFixed(1)}с • 🔫${flightState.laserCount}/3`;
+   const beamTag = flightState.beamTimer > 0 ? ` • 🔆${flightState.beamTimer.toFixed(1)}с` : '';
+  document.getElementById('flightTime').innerText = `${flightState.elapsed.toFixed(1)}с • 🔫${flightState.laserCount}/3${beamTag}`;
   document.getElementById('flightReward').innerText = flightState.earned.toLocaleString();
   flightState.rafId = requestAnimationFrame(loopFlightGame);
 }
