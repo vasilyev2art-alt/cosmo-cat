@@ -981,8 +981,9 @@ function applyCheatCode() {
     playSound(520, 780, 0.18);
     triggerHaptic('impact', 'medium');
     alert('🐱 Мяу! Кот оценил твою наглость и выдал +1 🪙 на корм!');
-  } else if (upper === 'MONEY-' || upper === 'ДЕНЬГИ-') {
+   } else if (upper === 'MONEY-' || upper === 'MONEY' || upper === 'ДЕНЬГИ-' || upper === 'ДЕНЬГИ') {
     state.taxPerSec = (state.taxPerSec || 0) + 10;
+
     playSound(240, 120, 0.35);
     triggerHaptic('notification', 'error');
     alert(`💸 Активирован космический налог! Теперь штаб забирает по -${state.taxPerSec} 🪙 в секунду до следующего Перерождения или Сброса!`);
