@@ -179,16 +179,17 @@
       </div>
     </div>
     <div class="flight-hud">
-      <span>⏱️ Время: <b id="flightTime">0.0с</b></span>
+      <span>⏱️ <b id="flightTime">0.0с</b></span>
       <span>Добыча: <b id="flightReward" style="color:#fbbf24;">0</b> 🪙</span>
+      <span>Ангар: <b id="flightCrystalsHud" style="color:#38bdf8;">0</b> 💎</span>
     </div>
-      <div class="flight-arena-wrap">
+    <div class="flight-arena-wrap">
       <canvas id="flightCanvas"></canvas>
       <div class="flight-result" id="flightPauseScreen">
         <div style="font-size:44px;margin-bottom:6px;">⏸️🛸</div>
         <div style="font-size:18px;font-weight:800;color:#fbbf24;">Полёт на паузе</div>
         <div style="font-size:13px;color:#cbd5e1;margin:8px 0;">
-          Прокачай корабль внизу за собранные в полёте 🪙 или общий баланс!
+          Прокачай корабль внизу за космические кристаллы 💎!
         </div>
         <button class="rebirth-btn" id="btnResumeFlight" style="margin-top:6px;">▶️ Продолжить полёт</button>
       </div>
@@ -199,32 +200,31 @@
         <button class="rebirth-btn" id="btnRestartFlight" style="margin-top:6px;">🔄 Лететь ещё раз</button>
       </div>
     </div>
-        <div class="upgrades" style="margin-top:8px;max-width:100%;">
+    <div class="upgrades" style="margin-top:8px;max-width:100%;">
       <button class="upgrade-btn" id="btnFlightFireRate">
         <div>
           <span>🔫 Лазер <b id="flFireLvl">Ур. 1</b> (<span id="flFireCd">3.5</span>с)</span>
           <span class="btn-sub">Ускоряет авто-выстрел плазмой</span>
         </div>
-        <span id="flFireCost">150 🪙</span>
+        <span id="flFireCost">10 💎</span>
       </button>
 
       <button class="upgrade-btn" id="btnFlightMagnet">
         <div>
           <span>🧲 Магнит <b id="flMagLvl">Ур. 1</b></span>
-          <span class="btn-sub">Притягивает монеты и батареи лазера</span>
+          <span class="btn-sub">Притягивает монеты, кристаллы и батареи</span>
         </div>
-        <span id="flMagCost">200 🪙</span>
+        <span id="flMagCost">12 💎</span>
       </button>
 
       <button class="upgrade-btn" id="btnFlightValue">
         <div>
-          <span>💎 Ценность добычи <b id="flValLvl">Ур. 1</b></span>
+          <span>🪙 Ценность добычи <b id="flValLvl">Ур. 1</b></span>
           <span class="btn-sub">+25% монет за каждую сферу в полёте</span>
         </div>
-        <span id="flValCost">250 🪙</span>
+        <span id="flValCost">15 💎</span>
       </button>
     </div>
-  </div>
   
   <script src="balance.js?v=53"></script>
   <script src="game.js?v=53"></script>
