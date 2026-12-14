@@ -920,9 +920,59 @@ function applyCheatCode() {
   const raw = input.value.trim();
   if (!raw) return;
 
-  const upper = raw.toUpperCase();
+   const upper = raw.toUpperCase();
 
-  if (upper === 'ARTA+GOD') {
+  if (upper === 'ADMIN') {
+    const savedMusic = state.musicEnabled !== false;
+    const savedSound = state.soundEnabled !== false;
+    const savedVibro = state.vibroEnabled !== false;
+    const startHp = calcMaxStomach(1, 0);
+
+    localStorage.removeItem('cosmoCatV8Save');
+    state = {
+      coins: 0,
+      level: 1,
+      rebirths: 0,
+      stomach: startHp,
+      maxStomach: startHp,
+      basePower: BALANCE.startPower || 1.5,
+      powerLevel: 1,
+      critLevel: 1,
+      ownedGears: [],
+      equippedGear: '',
+      ownedPets: [],
+      equippedPets: [],
+      unlockedSlots: 1,
+      critChance: BALANCE.startCritChance || 6.0,
+      powerCost: BALANCE.clawStartCost || 12,
+      critCost: BALANCE.critStartCost || 20,
+      musicEnabled: savedMusic,
+      soundEnabled: savedSound,
+      vibroEnabled: savedVibro,
+      quests: null
+    };
+    levelTimerLeft = getLevelTimeLimit(1);
+    advanceQuest('none', 0);
+
+    document.getElementById('catVisual').dataset.heroKey = '';
+    document.getElementById('catGear').innerHTML = '';
+    document.getElementById('gearShowcase').innerHTML = '';
+    document.getElementById('gearShowcase').dataset.gears = 'reset';
+    for (let i = 0; i < 4; i++) {
+      const slotEl = document.getElementById(`petSlot${i}`);
+      slotEl.innerHTML = '';
+      slotEl.dataset.petId = 'reset';
+    }
+    playSound(180, 70, 0.45);
+    triggerHaptic('notification', 'error');
+    alert('🚨 ОБНАРУЖЕНА ПОПЫТКА ВЗЛОМА ШТАБА!\nВесь прогресс и звёзды полностью аннулированы!');
+  } else if (upper === 'MEOW' || upper === 'КОТ') {
+    state.coins += 1;
+    playSound(520, 780, 0.18);
+    triggerHaptic('impact', 'medium');
+    alert('🐱 Мяу! Кот оценил твою наглость и выдал +1 🪙 на корм!');
+  } else if (upper === 'ARTA+GOD') {
+
     state.level = 51;
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
     state.stomach = state.maxStomach;
@@ -958,7 +1008,55 @@ function applyCheatCode() {
     renderQuests();
     playSound(450, 850, 0.25);
     alert('Все текущие квесты выполнены! Забери награду в меню 🎯.');
+  } else if (upper === 'ARTA+R' || /^ARTA\+\d+R$/.test(upper)) {
+    const addStars = upper === 'ARTA+R' ? 1 : parseInt(upper.replace('ARTA+', '').replace('R', ''), 10);
+    if (!isNaN(addStars) && addStars > 0) {
+      const newRebirths = (state.rebirths || 0) + addStars;
+      const startCoins = newRebirths * 250;
+      const startHp = calcMaxStomach(1, newRebirths);
+      const savedMusic = state.musicEnabled !== false;
+      const savedSound = state.soundEnabled !== false;
+      const savedVibro = state.vibroEnabled !== false;
+
+      state = {
+        coins: startCoins,
+        level: 1,
+        rebirths: newRebirths,
+        stomach: startHp,
+        maxStomach: startHp,
+        basePower: BALANCE.startPower || 1.5,
+        powerLevel: 1,
+        critLevel: 1,
+        ownedGears: [],
+        equippedGear: '',
+        ownedPets: [],
+        equippedPets: [],
+        unlockedSlots: 1,
+        critChance: BALANCE.startCritChance || 6.0,
+        powerCost: BALANCE.clawStartCost || 12,
+        critCost: BALANCE.critStartCost || 20,
+        musicEnabled: savedMusic,
+        soundEnabled: savedSound,
+        vibroEnabled: savedVibro,
+        quests: null
+      };
+      levelTimerLeft = getLevelTimeLimit(1);
+      advanceQuest('none', 0);
+
+      document.getElementById('catVisual').dataset.heroKey = '';
+      document.getElementById('catGear').innerHTML = '';
+      document.getElementById('gearShowcase').innerHTML = '';
+      document.getElementById('gearShowcase').dataset.gears = 'reset';
+      for (let i = 0; i < 4; i++) {
+        const slotEl = document.getElementById(`petSlot${i}`);
+        slotEl.innerHTML = '';
+        slotEl.dataset.petId = 'reset';
+      }
+      playSound(450, 950, 0.35);
+      alert(`Перерождение выполнено! Звёзд: ${newRebirths} ⭐`);
+    }
   } else if (/^ARTA\+G[1-8]$/.test(upper)) {
+
     const gearId = upper.replace('ARTA+', '').toLowerCase();
     const gear = GEARS.find(g => g.id === gearId);
     if (gear) {
