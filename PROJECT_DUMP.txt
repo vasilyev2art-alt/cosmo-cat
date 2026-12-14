@@ -146,7 +146,7 @@ FILE: index.html
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=58">
+  <link rel="stylesheet" href="style.css?v=59">
 </head>
 <body>
 
@@ -292,7 +292,7 @@ FILE: index.html
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.58 (Mini game rocket)</b>
+        Версия сборки: <b>v0.0.59 (Mini game rocket)</b>
       </div>
     </div>
   </div>
@@ -323,8 +323,20 @@ FILE: index.html
       <span>Добыча: <b id="flightReward" style="color:#fbbf24;">0</b> 🪙</span>
       <span>Ангар: <b id="flightCrystalsHud" style="color:#38bdf8;">0</b> 💎</span>
     </div>
-    <div class="flight-arena-wrap">
+       <div class="flight-arena-wrap">
       <canvas id="flightCanvas"></canvas>
+      <div class="flight-result open" id="flightIntroScreen">
+        <div style="font-size:38px;margin-bottom:4px;">📖🚀</div>
+        <div style="font-size:18px;font-weight:800;color:#38bdf8;margin-bottom:8px;">КАК ИГРАТЬ</div>
+        <ul class="how-to-list">
+          <li>👆 <b>Веди пальцем</b> (или мышкой) влево и вправо, чтобы уклоняться от астероидов ☄️.</li>
+          <li>🪙 <b>Собирай монеты</b> — они зачислятся на основной счёт после полёта.</li>
+          <li>💎 <b>Собирай кристаллы</b> и сбивай астероиды лазером — за них качается корабль внизу.</li>
+          <li>⚡ <b>Лови батареи</b> (до 3 лазеров веером) и редкий <b>Гипер-Луч</b> 🔆 на 15 сек.</li>
+          <li>⏸️ Нажми <b>Паузу</b> вверху, чтобы спокойно прокачать корабль прямо в полёте.</li>
+        </ul>
+        <button class="rebirth-btn" id="btnStartFlightIntro" style="margin-top:10px;">🚀 ПОЕХАЛИ!</button>
+      </div>
       <div class="flight-result" id="flightPauseScreen">
         <div style="font-size:44px;margin-bottom:6px;">⏸️🛸</div>
         <div style="font-size:18px;font-weight:800;color:#fbbf24;">Полёт на паузе</div>
@@ -377,11 +389,23 @@ FILE: index.html
       <span>Баланс: <b id="crashBalance" style="color:#fbbf24;">0</b> 🪙</span>
       <span>Макс. приз: <b style="color:#38bdf8;">x10 Джекпот</b></span>
     </div>
-    <div class="crash-arena">
+      <div class="crash-arena">
       <canvas id="crashCanvas"></canvas>
+      <div class="flight-result open" id="crashIntroScreen">
+        <div style="font-size:36px;margin-bottom:4px;">📖🎰</div>
+        <div style="font-size:18px;font-weight:800;color:#fbbf24;margin-bottom:8px;">КАК ИГРАТЬ</div>
+        <ul class="how-to-list">
+          <li>💰 <b>Введи ставку</b> в монетах 🪙 внизу (или выбери ½, x2, MAX) и нажми <b>«Запустить»</b>.</li>
+          <li>📈 <b>Следи за множителем:</b> за первые 5 сек он доходит до <b>x1.00</b>, затем каждые 3 сек растёт до <b>x10</b>.</li>
+          <li>🛑 <b>Успей нажать «СТОП»</b>, чтобы забрать ставку × множитель (после <b>x1.00</b> ты уже в плюсе).</li>
+          <li>💥 <b>Осторожно:</b> ракета может взорваться в любой момент (даже до x1.00) — тогда ставка сгорит!</li>
+        </ul>
+        <button class="rebirth-btn" id="btnCloseCrashIntro" style="margin-top:10px;">✅ ПОНЯТНО, К СТАВКАМ!</button>
+      </div>
       <div class="crash-mult-display" id="crashMultText">x1.00</div>
       <div class="crash-sub-status" id="crashStatusText">Сделай ставку и нажми «Запустить»!</div>
     </div>
+
     <div class="crash-controls">
       <div class="crash-bet-row">
         <input type="number" id="crashBetInput" min="1" placeholder="Ставка в 🪙..." value="50">
@@ -426,8 +450,8 @@ FILE: index.html
     </div>
   </div>
   
-  <script src="balance.js?v=58"></script>
-  <script src="game.js?v=58"></script>
+  <script src="balance.js?v=59"></script>
+  <script src="game.js?v=59"></script>
 </body>
 </html>
 
