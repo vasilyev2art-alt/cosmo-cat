@@ -146,7 +146,7 @@ FILE: index.html
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=51">
+  <link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 
@@ -291,7 +291,7 @@ FILE: index.html
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.51 (Mini game)</b>
+        Версия сборки: <b>v0.0.52 (Mini game)</b>
       </div>
     </div>
   </div>
@@ -332,8 +332,8 @@ FILE: index.html
     </div>
   </div>
   
-  <script src="balance.js?v=51"></script>
-  <script src="game.js?v=51"></script>
+  <script src="balance.js?v=52"></script>
+  <script src="game.js?v=52"></script>
 </body>
 </html>
 
