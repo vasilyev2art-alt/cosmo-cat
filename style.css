@@ -941,6 +941,14 @@ body.quake-mode {
   animation: pulse 0.45s infinite alternate;
 }
 
+/* Единая кнопка хаба мини-игр в шапке */
+.games-hub-btn {
+  padding: 5px 9px;
+  font-size: 15px;
+  background: rgba(168, 85, 247, 0.24);
+  border: 1px solid rgba(168, 85, 247, 0.55);
+}
+
 /* Автоматический масштаб интерфейса на ПК (аналог 3x Ctrl +) */
 @media (min-width: 600px) and (min-height: 680px) {
   body {
@@ -949,5 +957,4 @@ body.quake-mode {
     max-height: calc(100dvh / 1.32);
   }
 }
-
 
