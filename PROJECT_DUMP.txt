@@ -2098,14 +2098,38 @@ function applyCheatCode() {
     playSound(isTiny ? 650 : 300, isTiny ? 1100 : 200, 0.22);
     triggerHaptic('impact', 'medium');
     showFloatingText(isTiny ? '🔬 МИНИ-КОТ ВКЛЮЧЁН!' : '🐱 ОБЫЧНЫЙ РАЗМЕР!', window.innerWidth / 2 - 95, window.innerHeight * 0.38, true);
-  } else if (upper === 'FLIP' || upper === 'ПЕРЕВОРОТ') {
+   } else if (upper === 'FLIP' || upper === 'ПЕРЕВОРОТ') {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
     const isFlipped = document.body.classList.toggle('flip-mode');
     playSound(350, 750, 0.22);
     triggerHaptic('impact', 'medium');
     showFloatingText(isFlipped ? '🙃 АНТИГРАВИТАЦИЯ!' : '🐱 ГРАВИТАЦИЯ В НОРМЕ!', window.innerWidth / 2 - 95, window.innerHeight * 0.38, true);
+  } else if (upper === 'GIANT' || upper === 'ГИГАНТ') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    document.body.classList.remove('tiny-mode');
+    const isGiant = document.body.classList.toggle('giant-mode');
+    playSound(isGiant ? 280 : 500, isGiant ? 110 : 300, 0.25);
+    triggerHaptic('impact', 'heavy');
+    showFloatingText(isGiant ? '🦖 МЕГА-КОТ!' : '🐱 ОБЫЧНЫЙ РАЗМЕР!', window.innerWidth / 2 - 80, window.innerHeight * 0.38, true);
+  } else if (upper === 'MATRIX' || upper === 'МАТРИЦА') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    const isMatrix = document.body.classList.toggle('matrix-mode');
+    playSound(600, 300, 0.25);
+    triggerHaptic('impact', 'medium');
+    showFloatingText(isMatrix ? '📟 ДОБРО ПОЖАЛОВАТЬ В МАТРИЦУ' : '🌌 ОБЫЧНЫЙ КОСМОС', window.innerWidth / 2 - 115, window.innerHeight * 0.38, true);
+  } else if (upper === 'EARTHQUAKE' || upper === 'ТРЯСКА') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    document.body.classList.add('quake-mode');
+    playSound(140, 65, 0.5);
+    triggerHaptic('notification', 'error');
+    showFloatingText('🌋 МЕТЕОРИТНЫЙ ШТОРМ!', window.innerWidth / 2 - 95, window.innerHeight * 0.38, true);
+    setTimeout(() => document.body.classList.remove('quake-mode'), 5000);
   } else if (upper === 'ARTA+GOD') {
+
 
 
     state.level = 51;
