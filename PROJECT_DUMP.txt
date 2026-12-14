@@ -1882,10 +1882,11 @@ function updateUI() {
 
     if (currentHero.img) {
       catEl.innerHTML = `
-        <img class="hero-base-img" src="${currentHero.img}" style="visibility:visible;opacity:1;" onerror="this.parentElement.innerHTML='${currentHero.icon}'">
-        <img class="hero-action-img" src="${currentHero.img}" style="visibility:hidden;opacity:0;" alt="">
+        <img class="hero-base-img" src="${currentHero.img}" decoding="sync" fetchpriority="high" style="visibility:visible;opacity:1;" onerror="this.parentElement.innerHTML='${currentHero.icon}'">
+        <img class="hero-action-img" src="${currentHero.img}" decoding="sync" style="visibility:hidden;opacity:0;" alt="">
       `;
     } else {
+
       catEl.innerHTML = currentHero.icon;
     }
     preloadActionFrames(currentHero.img);
@@ -2335,15 +2336,26 @@ document.getElementById('resetBtn').addEventListener('click', function () {
   updateUI();
 });
 
-// Предзагрузка картинок для плавной смены эволюций без моргания
-[...CAT_EVOLUTION, ...DOG_EVOLUTION, ...BIRD_EVOLUTION, ...WORM_EVOLUTION].forEach(item => {
-  if (item.img) {
-    const pre = new Image();
-    pre.src = item.img;
-  }
-});
+// Умная предзагрузка только актуального героя и следующей эволюции (не забивает сеть)
+function preloadRelevantAssets() {
+  const cycle = (state.rebirths || 0) % 4;
+  const lists = [CAT_EVOLUTION, DOG_EVOLUTION, BIRD_EVOLUTION, WORM_EVOLUTION];
+  const currentList = lists[cycle];
+  const idx = currentList.findIndex((c, i) =>
+    state.level >= c.minLevel && (!currentList[i + 1] || state.level < currentList[i + 1].minLevel)
+  );
+  const toLoad = [currentList[Math.max(0, idx)], currentList[idx + 1]].filter(Boolean);
+  toLoad.forEach(item => {
+    if (item.img) {
+      const pre = new Image();
+      pre.src = item.img;
+    }
+  });
+}
 
 updateUI();
+preloadRelevantAssets();
+
 
 
 
