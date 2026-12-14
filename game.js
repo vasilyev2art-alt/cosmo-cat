@@ -1379,11 +1379,13 @@ const flightState = {
   targetX: 160,
   shipY: 380,
   shipR: 18,
-  obstacles: [],
+    obstacles: [],
   coins: [],
+  lasers: [],
   stars: [],
   spawnTimer: 0,
-  coinTimer: 0
+  coinTimer: 0,
+  laserTimer: 2.0
 };
 
 function getFlightCoinValue() {
@@ -1406,8 +1408,10 @@ function startFlightGame() {
   flightState.shipY = canvas.height - 62;
   flightState.obstacles = [];
   flightState.coins = [];
+  flightState.lasers = [];
   flightState.spawnTimer = 0;
   flightState.coinTimer = 0;
+  flightState.laserTimer = 2.0;
   flightState.stars = Array.from({ length: 36 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
@@ -1491,7 +1495,7 @@ function loopFlightGame(ts) {
     flightState.coinTimer = 0.85;
   }
 
-  // Очистка и звёзды
+   // Очистка и звёзды
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   flightState.stars.forEach(st => {
@@ -1500,7 +1504,49 @@ function loopFlightGame(ts) {
     ctx.fillRect(st.x, st.y, st.s, st.s);
   });
 
+  // Авто-выстрел плазменным лазером раз в 3.5 секунды
+  flightState.laserTimer -= dt;
+  if (flightState.laserTimer <= 0) {
+    flightState.lasers.push({ x: flightState.shipX, y: flightState.shipY - 24, vy: 560 });
+    flightState.laserTimer = 3.5;
+    playSound(680, 260, 0.09);
+  }
+
+  // Полёт и попадание лазеров
+  for (let i = flightState.lasers.length - 1; i >= 0; i--) {
+    const lz = flightState.lasers[i];
+    lz.y -= lz.vy * dt;
+    if (lz.y < -30) {
+      flightState.lasers.splice(i, 1);
+      continue;
+    }
+
+    let hit = false;
+    for (let j = flightState.obstacles.length - 1; j >= 0; j--) {
+      const ob = flightState.obstacles[j];
+      if (Math.hypot(lz.x - ob.x, lz.y - ob.y) < ob.r + 8) {
+        flightState.obstacles.splice(j, 1);
+        flightState.earned += Math.max(2, Math.round(getFlightCoinValue() * 0.5));
+        playSound(240, 90, 0.14);
+        triggerHaptic('impact', 'medium');
+        hit = true;
+        break;
+      }
+    }
+    if (hit) {
+      flightState.lasers.splice(i, 1);
+      continue;
+    }
+
+    ctx.fillStyle = '#f43f5e';
+    ctx.shadowColor = '#fb7185';
+    ctx.shadowBlur = 10;
+    ctx.fillRect(lz.x - 2.5, lz.y - 16, 5, 22);
+    ctx.shadowBlur = 0;
+  }
+
   // Монеты
+
   for (let i = flightState.coins.length - 1; i >= 0; i--) {
     const c = flightState.coins[i];
     c.y += c.vy * dt;
@@ -1595,7 +1641,15 @@ function loopFlightGame(ts) {
   ctx.fillStyle = '#0284c7';
   ctx.fill();
 
+  // Индикатор готовности лазера на носу корабля
+  const chargeRatio = Math.max(0, Math.min(1, 1 - flightState.laserTimer / 3.5));
+  ctx.beginPath();
+  ctx.arc(sx, sy - 19, 3.2, 0, Math.PI * 2);
+  ctx.fillStyle = chargeRatio > 0.85 ? '#f43f5e' : '#64748b';
+  ctx.fill();
+
   // Обновление цифр HUD
+
   const liveTotal = flightState.earned + Math.round(flightState.elapsed * (getFlightCoinValue() * 0.35));
   document.getElementById('flightTime').innerText = flightState.elapsed.toFixed(1) + 'с';
   document.getElementById('flightReward').innerText = liveTotal.toLocaleString();
