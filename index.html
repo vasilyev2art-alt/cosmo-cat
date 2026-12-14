@@ -302,12 +302,59 @@
     <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:38px;line-height:1;">🎰</div>
+            <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:38px;line-height:1;">🎰</div>
         <div>
           <div style="font-weight:800;font-size:14px;">Космо-Ракета</div>
           <div style="font-size:11px;color:#94a3b8;">Ставь монеты и успей нажать СТОП до взрыва (до x10!)</div>
         </div>
       </div>
       <button class="shop-buy-btn" id="btnHubLaunchCrash" style="background:#e11d48;">Играть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:38px;line-height:1;">🛸</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Прыжок</div>
+          <div style="font-size:11px;color:#94a3b8;">Прыгай по платформам всё выше, лови ранцы 🚀 и собирай монеты 🪙</div>
+        </div>
+      </div>
+            <button class="shop-buy-btn" id="btnHubLaunchJump" style="background:#0284c7;">Играть</button>
+    </div>
+  </div>
+
+  <!-- Мини-игра: Космо-Прыжок (Doodle Jump в космосе) -->
+  <div class="modal-overlay flight-overlay" id="jumpModal">
+    <div class="modal-header" style="margin-bottom:6px;">
+      <div class="modal-title">🛸 Космо-Прыжок</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseJump">✕ Выйти</button>
+    </div>
+    <div class="flight-hud">
+      <span>Высота: <b id="jumpHeightHud" style="color:#38bdf8;">0 м</b></span>
+      <span>Добыча: <b id="jumpRewardHud" style="color:#fbbf24;">0</b> 🪙</span>
+    </div>
+    <div class="flight-arena-wrap" style="border-color:#0ea5e9;">
+      <canvas id="jumpCanvas"></canvas>
+      <div class="flight-result open" id="jumpIntroScreen">
+        <div style="font-size:38px;margin-bottom:4px;">📖🛸</div>
+        <div style="font-size:18px;font-weight:800;color:#38bdf8;margin-bottom:8px;">КАК ИГРАТЬ</div>
+        <ul class="how-to-list">
+          <li>👆 <b>Веди пальцем</b> (или мышкой) влево-вправо — персонаж прыгает автоматически.</li>
+          <li>🟩 <b>Зелёные и синие платформы</b> — надёжные (синие двигаются в стороны).</li>
+          <li>🟫 <b>Коричневые плиты</b> — хрупкие, ломаются под ногами при первом прыжке.</li>
+          <li>SPRING <b>Пружины</b> и 🚀 <b>Ранцы</b> высоко подбрасывают вверх!</li>
+          <li>🪙 <b>Собирай монеты</b> на пути — чем выше высота, тем больше итоговый бонус.</li>
+        </ul>
+        <button class="rebirth-btn" id="btnStartJumpIntro" style="margin-top:10px;">🚀 НАЧАТЬ ПРЫЖКИ!</button>
+      </div>
+      <div class="flight-result" id="jumpResult">
+        <div style="font-size:44px;margin-bottom:6px;">🌌🐱</div>
+        <div style="font-size:18px;font-weight:800;color:#38bdf8;">Ты упал в открытый космос!</div>
+        <div style="font-size:13px;color:#cbd5e1;margin:8px 0;" id="jumpEndStats"></div>
+        <button class="rebirth-btn" id="btnRestartJump" style="margin-top:6px;">🔄 Прыгать ещё раз</button>
+      </div>
     </div>
   </div>
   
