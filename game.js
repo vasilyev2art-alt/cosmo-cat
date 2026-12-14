@@ -970,12 +970,21 @@ function applyCheatCode() {
     state.equippedGear = GEARS[GEARS.length - 1].id;
     playSound(450, 850, 0.25);
     alert('Получено всё снаряжение (8/8)!');
-  } else if (upper === 'ARTA+PETS') {
+    } else if (upper === 'ARTA+PETS') {
     state.ownedPets = PETS.map(p => p.id);
     state.unlockedSlots = 4;
     state.equippedPets = PETS.slice(-4).map(p => p.id);
     playSound(450, 850, 0.25);
     alert('Открыты все 4 слота и получены все петы (8/8)!');
+  } else if (upper === 'ARTA+Q') {
+    ensureQuests();
+    state.quests.forEach(q => {
+      q.progress = q.target;
+    });
+    advanceQuest('none', 0);
+    renderQuests();
+    playSound(450, 850, 0.25);
+    alert('Все текущие квесты выполнены! Забери награду в меню 🎯.');
   } else if (/^ARTA\+G[1-8]$/.test(upper)) {
     const gearId = upper.replace('ARTA+', '').toLowerCase();
     const gear = GEARS.find(g => g.id === gearId);
