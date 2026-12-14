@@ -1190,17 +1190,18 @@ try {
 }
 
 const QUEST_TEMPLATES = [
-  { type: 'taps',     icon: '👆', title: 'Серия ударов',      desc: n => `Сделай ${n} тапов по ядру`,     baseTarget: 35,  step: 25, rewardMult: 1.4 },
-  { type: 'crits',    icon: '💥', title: 'Снайпер космоса',   desc: n => `Нанеси ${n} крит. ударов`,     baseTarget: 5,   step: 4,  rewardMult: 1.8 },
-  { type: 'upgrades', icon: '⚡', title: 'Инженер флота',     desc: n => `Улучши Когти или Удачу ${n} р.`, baseTarget: 3,   step: 2,  rewardMult: 1.6 },
-  { type: 'levels',   icon: '🚀', title: 'Покоритель орбит',  desc: n => `Пройди ${n} уровней`,          baseTarget: 2,   step: 1,  rewardMult: 2.2 },
-  { type: 'boosts',   icon: '🎁', title: 'Охотник за удачей', desc: n => `Поймай ${n} случайных буста`,  baseTarget: 1,   step: 1,  rewardMult: 2.0 }
+  { type: 'taps',     icon: '👆', title: 'Серия ударов',      desc: n => `Сделай ${n} тапов по ядру`,     baseTarget: 60,  step: 45, rewardMult: 0.9 },
+  { type: 'crits',    icon: '💥', title: 'Снайпер космоса',   desc: n => `Нанеси ${n} крит. ударов`,     baseTarget: 10,  step: 8,  rewardMult: 1.1 },
+  { type: 'upgrades', icon: '⚡', title: 'Инженер флота',     desc: n => `Улучши Когти или Удачу ${n} р.`, baseTarget: 5,   step: 3,  rewardMult: 1.0 },
+  { type: 'levels',   icon: '🚀', title: 'Покоритель орбит',  desc: n => `Пройди ${n} уровней`,          baseTarget: 3,   step: 2,  rewardMult: 1.3 },
+  { type: 'boosts',   icon: '🎁', title: 'Охотник за удачей', desc: n => `Поймай ${n} случайных буста`,  baseTarget: 2,   step: 1,  rewardMult: 1.2 }
 ];
 
 function generateQuest(slotIndex, tier = 0) {
   const tpl = QUEST_TEMPLATES[(slotIndex + tier) % QUEST_TEMPLATES.length];
   const target = tpl.baseTarget + tier * tpl.step;
-  const reward = Math.round(50 * Math.pow(1.31, state.level - 1) * tpl.rewardMult * getGoldMultiplier());
+  const reward = Math.round(40 * Math.pow(1.23, state.level - 1) * tpl.rewardMult * getGoldMultiplier());
+
   return {
     slot: slotIndex,
     tier,
@@ -1481,9 +1482,9 @@ function getActivePets() {
 }
 
 function getLevelTimeLimit(level) {
-  if (BOSS_LEVELS[level]) return 25.0;
-  const timers = { 1: 45.0, 2: 40.0, 3: 35.0, 4: 30.0 };
-  return timers[level % 5] || 40.0;
+  if (BOSS_LEVELS[level]) return 20.0;
+  const timers = { 1: 35.0, 2: 30.0, 3: 27.0, 4: 24.0 };
+  return timers[level % 5] || 30.0;
 }
 
 let levelTimerLeft = getLevelTimeLimit(state.level);
@@ -1529,9 +1530,9 @@ function getPetDps() {
 
 function getRegenPerSec() {
   const isBoss = Boolean(BOSS_LEVELS[state.level]);
-  const rebirthRegenBonus = Math.min(0.05, (state.rebirths || 0) * 0.01);
-  const stepRegens = { 1: 0.075, 2: 0.085, 3: 0.095, 4: 0.108 };
-  const basePercent = isBoss ? 0.12 : (stepRegens[state.level % 5] || 0.08);
+  const rebirthRegenBonus = Math.min(0.06, (state.rebirths || 0) * 0.012);
+  const stepRegens = { 1: 0.09, 2: 0.105, 3: 0.12, 4: 0.135 };
+  const basePercent = isBoss ? 0.155 : (stepRegens[state.level % 5] || 0.10);
   return Math.max(2, Math.round(state.maxStomach * (basePercent + rebirthRegenBonus)));
 }
 
@@ -1552,7 +1553,8 @@ function showFloatingText(text, x, y, isCrit = false) {
 function openLevelChest(completedLevel) {
   const boss = BOSS_LEVELS[completedLevel];
   const bossMult = boss ? boss.rewardMult : 1;
-  const reward = Math.round(40 * Math.pow(1.31, completedLevel - 1) * getGoldMultiplier() * bossMult);
+   const reward = Math.round(35 * Math.pow(1.24, completedLevel - 1) * getGoldMultiplier() * bossMult);
+
 
   const giftBtn = document.createElement('div');
   giftBtn.className = 'level-gift-boost';
@@ -1595,10 +1597,10 @@ function openLevelChest(completedLevel) {
 
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
-  const stepMults = { 1: 1.0, 2: 1.12, 3: 1.25, 4: 1.45 };
+  const stepMults = { 1: 1.0, 2: 1.18, 3: 1.38, 4: 1.65 };
   const hpMult = boss ? boss.hpMult : (stepMults[level % 5] || 1.0);
-  const rebirthHpMult = Math.pow(1.24, rebirths || 0);
-  return Math.round(25 * Math.pow(1.29, level - 1) * hpMult * rebirthHpMult);
+  const rebirthHpMult = Math.pow(1.28, rebirths || 0);
+  return Math.round(30 * Math.pow(1.42, level - 1) * hpMult * rebirthHpMult);
 }
 
 function checkLevelUp() {
@@ -1978,8 +1980,8 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
     triggerHaptic('impact', 'light');
   }
 
-  state.stomach -= damage;
-  const baseCoins = Math.max(1, Math.round(Math.pow(damage, 0.85) * 1.4));
+   state.stomach -= damage;
+  const baseCoins = Math.max(1, Math.round(Math.pow(damage, 0.72) * 1.15));
   state.coins += Math.round(baseCoins * getGoldMultiplier());
 
   const dmgText = damage.toFixed(1);
