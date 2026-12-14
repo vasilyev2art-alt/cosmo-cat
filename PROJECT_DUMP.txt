@@ -438,10 +438,7 @@ FILE: index.html
       <button class="shop-buy-btn" id="btnHubLaunchFlight" style="background:#7c3aed;">Играть</button>
     </div>
 
-    <div class="shop-item">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div style="font-size:38px;line-height:1;">🎰</div>
-            <div class="shop-item">
+       <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:38px;line-height:1;">🎰</div>
         <div>
@@ -483,8 +480,9 @@ FILE: index.html
           <li>👆 <b>Веди пальцем</b> (или мышкой) влево-вправо — персонаж прыгает автоматически.</li>
           <li>🟩 <b>Зелёные и синие платформы</b> — надёжные (синие двигаются в стороны).</li>
           <li>🟫 <b>Коричневые плиты</b> — хрупкие, ломаются под ногами при первом прыжке.</li>
-          <li>SPRING <b>Пружины</b> и 🚀 <b>Ранцы</b> высоко подбрасывают вверх!</li>
+          <li>🟨 <b>Жёлтые пружины</b> и 🚀 <b>Ранцы</b> высоко подбрасывают вверх!</li>
           <li>🪙 <b>Собирай монеты</b> на пути — чем выше высота, тем больше итоговый бонус.</li>
+
         </ul>
         <button class="rebirth-btn" id="btnStartJumpIntro" style="margin-top:10px;">🚀 НАЧАТЬ ПРЫЖКИ!</button>
       </div>
