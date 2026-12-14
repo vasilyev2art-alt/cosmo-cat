@@ -746,6 +746,17 @@ body.disco-mode #catVisual {
   100% { transform: translateY(-10px) rotate(6deg) scale(1.08); }
 }
 
+/* Пасхальные трансформации героя (TINY и FLIP) */
+body.tiny-mode .cat-wrapper {
+  transform: scale(0.38) !important;
+}
+body.flip-mode .cat-wrapper {
+  transform: rotate(180deg) !important;
+}
+body.tiny-mode.flip-mode .cat-wrapper {
+  transform: scale(0.38) rotate(180deg) !important;
+}
+
 /* Автоматический масштаб интерфейса на ПК (аналог 3x Ctrl +) */
 @media (min-width: 600px) and (min-height: 680px) {
   body {
