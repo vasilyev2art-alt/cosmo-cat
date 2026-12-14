@@ -434,9 +434,9 @@ function getActivePets() {
 }
 
 function getLevelTimeLimit(level) {
-  if (BOSS_LEVELS[level]) return 20.0;
-  const timers = { 1: 35.0, 2: 30.0, 3: 27.0, 4: 24.0 };
-  return timers[level % 5] || 30.0;
+  if (BOSS_LEVELS[level]) return 23.0;
+  const timers = { 1: 40.0, 2: 35.0, 3: 31.0, 4: 27.0 };
+  return timers[level % 5] || 34.0;
 }
 
 let levelTimerLeft = getLevelTimeLimit(state.level);
@@ -482,9 +482,9 @@ function getPetDps() {
 
 function getRegenPerSec() {
   const isBoss = Boolean(BOSS_LEVELS[state.level]);
-  const rebirthRegenBonus = Math.min(0.06, (state.rebirths || 0) * 0.012);
-  const stepRegens = { 1: 0.09, 2: 0.105, 3: 0.12, 4: 0.135 };
-  const basePercent = isBoss ? 0.155 : (stepRegens[state.level % 5] || 0.10);
+  const rebirthRegenBonus = Math.min(0.05, (state.rebirths || 0) * 0.01);
+  const stepRegens = { 1: 0.08, 2: 0.092, 3: 0.105, 4: 0.12 };
+  const basePercent = isBoss ? 0.135 : (stepRegens[state.level % 5] || 0.09);
   return Math.max(2, Math.round(state.maxStomach * (basePercent + rebirthRegenBonus)));
 }
 
@@ -505,7 +505,7 @@ function showFloatingText(text, x, y, isCrit = false) {
 function openLevelChest(completedLevel) {
   const boss = BOSS_LEVELS[completedLevel];
   const bossMult = boss ? boss.rewardMult : 1;
-   const reward = Math.round(35 * Math.pow(1.24, completedLevel - 1) * getGoldMultiplier() * bossMult);
+   const reward = Math.round(38 * Math.pow(1.27, completedLevel - 1) * getGoldMultiplier() * bossMult);
 
 
   const giftBtn = document.createElement('div');
@@ -549,11 +549,12 @@ function openLevelChest(completedLevel) {
 
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
-  const stepMults = { 1: 1.0, 2: 1.18, 3: 1.38, 4: 1.65 };
+  const stepMults = { 1: 1.0, 2: 1.14, 3: 1.28, 4: 1.48 };
   const hpMult = boss ? boss.hpMult : (stepMults[level % 5] || 1.0);
-  const rebirthHpMult = Math.pow(1.28, rebirths || 0);
-  return Math.round(30 * Math.pow(1.42, level - 1) * hpMult * rebirthHpMult);
+  const rebirthHpMult = Math.pow(1.25, rebirths || 0);
+  return Math.round(28 * Math.pow(1.35, level - 1) * hpMult * rebirthHpMult);
 }
+
 
 function checkLevelUp() {
   if (state.stomach <= 0) {
@@ -932,8 +933,8 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
     triggerHaptic('impact', 'light');
   }
 
-   state.stomach -= damage;
-  const baseCoins = Math.max(1, Math.round(Math.pow(damage, 0.72) * 1.15));
+     state.stomach -= damage;
+  const baseCoins = Math.max(1, Math.round(Math.pow(damage, 0.78) * 1.25));
   state.coins += Math.round(baseCoins * getGoldMultiplier());
 
   const dmgText = damage.toFixed(1);
