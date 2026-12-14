@@ -457,51 +457,57 @@ function showFloatingText(text, x, y, isCrit = false) {
   setTimeout(() => el.remove(), 700);
 }
 
+let activeLevelGift = null;
+
 function openLevelChest(completedLevel) {
   const boss = BOSS_LEVELS[completedLevel];
   const bossMult = boss ? boss.rewardMult : 1;
   const reward = Math.round(BALANCE.chestBaseReward * Math.pow(BALANCE.chestGrowthPerLevel, completedLevel - 1) * getGoldMultiplier() * bossMult);
 
-
+  if (activeLevelGift && activeLevelGift.el.parentNode) {
+    activeLevelGift.reward += reward;
+    if (boss) activeLevelGift.el.innerText = '🏆';
+    activeLevelGift.el.title = `Забрать награду: +${activeLevelGift.reward.toLocaleString()} 🪙`;
+    clearTimeout(activeLevelGift.timer);
+    activeLevelGift.timer = setTimeout(() => activeLevelGift.collect(), 6000);
+    return;
+  }
 
   const giftBtn = document.createElement('div');
   giftBtn.className = 'level-gift-boost';
   giftBtn.innerText = boss ? '🏆' : '🎁';
   giftBtn.title = `Забрать награду: +${reward.toLocaleString()} 🪙`;
-  giftBtn.style.top = (25 + Math.random() * 14) + '%';
-  giftBtn.style.right = (14 + Math.random() * 36) + 'px';
 
-  let collected = false;
-  let autoCollectTimer = null;
+  const giftObj = { el: giftBtn, reward, timer: null, collected: false };
 
-  const collectGift = (clientX, clientY) => {
-    if (collected) return;
-    collected = true;
-    clearTimeout(autoCollectTimer);
+  giftObj.collect = (clientX, clientY) => {
+    if (giftObj.collected) return;
+    giftObj.collected = true;
+    clearTimeout(giftObj.timer);
+    if (activeLevelGift === giftObj) activeLevelGift = null;
     giftBtn.style.pointerEvents = 'none';
     giftBtn.remove();
 
-    state.coins += reward;
+    state.coins += giftObj.reward;
     playSound(450, 950, 0.25);
     triggerHaptic('notification', 'success');
     const fxX = clientX || window.innerWidth / 2;
     const fxY = clientY || window.innerHeight * 0.44;
-    showFloatingText(`+${reward.toLocaleString()} 🪙!`, fxX, fxY, true);
+    showFloatingText(`+${giftObj.reward.toLocaleString()} 🪙!`, fxX, fxY, true);
     updateUI();
   };
 
   giftBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    collectGift(e.clientX, e.clientY);
+    giftObj.collect(e.clientX, e.clientY);
   }, { once: true });
 
   document.body.appendChild(giftBtn);
-
-  autoCollectTimer = setTimeout(() => {
-    collectGift();
-  }, 6000);
+  giftObj.timer = setTimeout(() => giftObj.collect(), 6000);
+  activeLevelGift = giftObj;
 }
+
 
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
@@ -697,12 +703,17 @@ window.doRebirth = function() {
     critChance: 6.0,
     powerCost: 12,
     critCost: 20,
+    critCost: 20,
     musicEnabled: savedMusic,
     soundEnabled: savedSound,
-    vibroEnabled: savedVibro
+    vibroEnabled: savedVibro,
+    quests: null
   };
+  levelTimerLeft = getLevelTimeLimit(1);
+  advanceQuest('none', 0);
 
   playSound(450, 950, 0.35);
+
   document.getElementById('shopModal').classList.remove('open');
   document.getElementById('catVisual').dataset.heroKey = '';
   document.getElementById('catGear').innerHTML = '';
@@ -881,7 +892,8 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   const isCrit = Math.random() * 100 < getTotalCrit();
   if (isCrit) {
     advanceQuest('crits', 1);
-    damage *= 3;
+    damage *= BALANCE.critDamageMult;
+
     playSound(300, 650, 0.12);
     triggerHaptic('impact', 'heavy');
   } else {
@@ -1054,7 +1066,8 @@ function scheduleNextBoost() {
   let petLuckReduce = 0;
   getActivePets().forEach(p => { if (p.luckBonus) petLuckReduce += p.luckBonus; });
   const statLuckReduce = ((state.critLevel || 1) - 1) * 150;
-  const delay = Math.max(7000, 22000 - petLuckReduce - statLuckReduce);
+  const delay = Math.max(BALANCE.boostMinDelayMs, BALANCE.boostBaseDelayMs - petLuckReduce - statLuckReduce);
+
 
   setTimeout(() => {
     if (!chestState.active && !isPaused) spawnRandomBoost();
@@ -1085,21 +1098,22 @@ function spawnRandomBoost() {
     triggerHaptic('notification', 'success');
 
     if (isCoinBag) {
-      const prize = Math.round(55 * Math.pow(1.28, state.level - 1) * getGoldMultiplier());
+      const prize = Math.round(BALANCE.bagBaseReward * Math.pow(BALANCE.bagGrowthPerLevel, state.level - 1) * getGoldMultiplier());
       state.coins += prize;
       showFloatingText(`+${prize.toLocaleString()} 🪙!`, e.clientX, e.clientY, true);
     } else {
-      turboMultiplier = 3;
+      turboMultiplier = BALANCE.turboMultiplier;
       document.body.classList.add('turbo-mode');
-      document.getElementById('statusText').innerText = '🚀 ТУРБО-РЕЖИМ x3 НА 5 СЕКУНД!';
+      document.getElementById('statusText').innerText = `🚀 ТУРБО-РЕЖИМ x${BALANCE.turboMultiplier} НА ${BALANCE.turboDurationMs / 1000} СЕКУНД!`;
       clearTimeout(turboTimeout);
       turboTimeout = setTimeout(() => {
         turboMultiplier = 1;
         document.body.classList.remove('turbo-mode');
         document.getElementById('statusText').innerText = '🔥 Шкала сопротивляется! Тапай!';
         updateUI();
-      }, 5000);
+      }, BALANCE.turboDurationMs);
     }
+
     updateUI();
   }, { once: true });
 
