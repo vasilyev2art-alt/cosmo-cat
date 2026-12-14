@@ -120,8 +120,10 @@ let state = {
   critCost: 20,
   musicEnabled: true,
   soundEnabled: true,
-  vibroEnabled: true
+  vibroEnabled: true,
+  quests: null
 };
+
 
 try {
   const saved = localStorage.getItem('cosmoCatV8Save');
@@ -133,10 +135,105 @@ try {
       state.maxStomach = expectedMax;
       state.stomach = Math.min(state.stomach, state.maxStomach);
     }
-    if (state.stomach <= 0) state.stomach = state.maxStomach;
+     if (state.stomach <= 0) state.stomach = state.maxStomach;
   }
 } catch (e) {
   console.warn('Ошибка чтения сохранения:', e);
+}
+
+const QUEST_TEMPLATES = [
+  { type: 'taps',     icon: '👆', title: 'Серия ударов',      desc: n => `Сделай ${n} тапов по ядру`,     baseTarget: 35,  step: 25, rewardMult: 1.4 },
+  { type: 'crits',    icon: '💥', title: 'Снайпер космоса',   desc: n => `Нанеси ${n} крит. ударов`,     baseTarget: 5,   step: 4,  rewardMult: 1.8 },
+  { type: 'upgrades', icon: '⚡', title: 'Инженер флота',     desc: n => `Улучши Когти или Удачу ${n} р.`, baseTarget: 3,   step: 2,  rewardMult: 1.6 },
+  { type: 'levels',   icon: '🚀', title: 'Покоритель орбит',  desc: n => `Пройди ${n} уровней`,          baseTarget: 2,   step: 1,  rewardMult: 2.2 },
+  { type: 'boosts',   icon: '🎁', title: 'Охотник за удачей', desc: n => `Поймай ${n} случайных буста`,  baseTarget: 1,   step: 1,  rewardMult: 2.0 }
+];
+
+function generateQuest(slotIndex, tier = 0) {
+  const tpl = QUEST_TEMPLATES[(slotIndex + tier) % QUEST_TEMPLATES.length];
+  const target = tpl.baseTarget + tier * tpl.step;
+  const reward = Math.round(50 * Math.pow(1.31, state.level - 1) * tpl.rewardMult * getGoldMultiplier());
+  return {
+    slot: slotIndex,
+    tier,
+    type: tpl.type,
+    icon: tpl.icon,
+    title: tpl.title,
+    desc: tpl.desc(target),
+    progress: 0,
+    target,
+    reward
+  };
+}
+
+function ensureQuests() {
+  if (!Array.isArray(state.quests) || state.quests.length < 3) {
+    state.quests = [generateQuest(0, 0), generateQuest(1, 0), generateQuest(2, 0)];
+  }
+}
+
+function advanceQuest(type, amount = 1) {
+  ensureQuests();
+  let hasReady = false;
+  state.quests.forEach(q => {
+    if (q.type === type && q.progress < q.target) {
+      q.progress = Math.min(q.target, q.progress + amount);
+    }
+    if (q.progress >= q.target) hasReady = true;
+  });
+  const dot = document.getElementById('questDot');
+  if (dot) dot.classList.toggle('ready', hasReady);
+}
+
+function renderQuests() {
+  ensureQuests();
+  const list = document.getElementById('questsList');
+  list.innerHTML = '';
+
+  state.quests.forEach((q, idx) => {
+    const isDone = q.progress >= q.target;
+    const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+    const div = document.createElement('div');
+    div.className = `shop-item ${isDone ? 'owned' : ''}`;
+
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+    if (isDone) {
+      btn.style.background = '#16a34a';
+      btn.innerText = `+${q.reward.toLocaleString()} 🪙`;
+      btn.addEventListener('click', () => claimQuest(idx));
+    } else {
+      btn.disabled = true;
+      btn.innerText = `${q.progress}/${q.target}`;
+    }
+
+    div.innerHTML = `
+      <div style="flex:1;padding-right:10px;">
+        <div style="font-weight:700;font-size:13px;">${q.icon} ${q.title}</div>
+        <div style="font-size:11px;color:#94a3b8;">${q.desc}</div>
+        <div class="quest-progress-bar">
+          <div class="quest-progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+    `;
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+function claimQuest(slotIndex) {
+  const q = state.quests[slotIndex];
+  if (!q || q.progress < q.target) return;
+
+  state.coins += q.reward;
+  playSound(450, 950, 0.25);
+  triggerHaptic('notification', 'success');
+  showFloatingText(`+${q.reward.toLocaleString()} 🪙!`, window.innerWidth / 2, window.innerHeight * 0.4, true);
+
+  state.quests[slotIndex] = generateQuest(slotIndex, q.tier + 1);
+  advanceQuest('none', 0);
+  updateUI();
+  renderQuests();
 }
 
 // Состояние активного сундука и темпа кликов (Комбо)
@@ -406,6 +503,8 @@ function openLevelChest(completedLevel) {
   giftBtn.className = 'level-gift-boost';
   giftBtn.innerText = boss ? '🏆' : '🎁';
   giftBtn.title = `Забрать награду: +${reward.toLocaleString()} 🪙`;
+  giftBtn.style.top = (25 + Math.random() * 14) + '%';
+  giftBtn.style.right = (14 + Math.random() * 36) + 'px';
 
   let collected = false;
   let autoCollectTimer = null;
@@ -451,6 +550,7 @@ function checkLevelUp() {
   if (state.stomach <= 0) {
     const completedLevel = state.level;
     state.level += 1;
+    advanceQuest('levels', 1);
     const isBossNext = Boolean(BOSS_LEVELS[state.level]);
     levelTimerLeft = getLevelTimeLimit(state.level);
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
@@ -810,9 +910,11 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   }
   lastTapTime = now;
 
+   advanceQuest('taps', 1);
   let damage = getTotalPower();
   const isCrit = Math.random() * 100 < getTotalCrit();
   if (isCrit) {
+    advanceQuest('crits', 1);
     damage *= 3;
     playSound(300, 650, 0.12);
     triggerHaptic('impact', 'heavy');
@@ -1009,6 +1111,7 @@ function spawnRandomBoost() {
     boostBtn.style.pointerEvents = 'none';
     boostBtn.remove();
 
+     advanceQuest('boosts', 1);
     playSound(500, 900, 0.2);
     triggerHaptic('notification', 'success');
 
@@ -1097,13 +1200,23 @@ document.getElementById('btnCloseShop').addEventListener('click', () => {
   document.getElementById('shopModal').classList.remove('open');
 });
 
+document.getElementById('btnOpenQuests').addEventListener('click', () => {
+  renderQuests();
+  document.getElementById('questsModal').classList.add('open');
+});
+document.getElementById('btnCloseQuests').addEventListener('click', () => {
+  document.getElementById('questsModal').classList.remove('open');
+});
+advanceQuest('none', 0);
+
 // Бесконечная покупка Когтей (+0.2 за уровень)
 document.getElementById('btnUpgradePower').addEventListener('click', () => {
   if (state.coins >= state.powerCost) {
     state.coins -= state.powerCost;
     state.basePower = Math.round((state.basePower + 0.2) * 10) / 10;
-    state.powerLevel += 1;
+       state.powerLevel += 1;
     state.powerCost = Math.round(state.powerCost * 1.32);
+    advanceQuest('upgrades', 1);
     updateUI();
   }
 });
