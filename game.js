@@ -1372,6 +1372,7 @@ advanceQuest('none', 0);
 // ============================================================================
 const flightState = {
   running: false,
+  paused: false,
   rafId: null,
   lastTs: 0,
   elapsed: 0,
@@ -1413,24 +1414,63 @@ function getFlightUpgradeCosts() {
   };
 }
 
+function getTotalFlightBudget() {
+  return Math.floor(state.coins) + (flightState.running ? flightState.earned : 0);
+}
+
+function spendFlightCoins(amount) {
+  if (flightState.running && flightState.earned > 0) {
+    const fromEarned = Math.min(flightState.earned, amount);
+    flightState.earned -= fromEarned;
+    amount -= fromEarned;
+    document.getElementById('flightReward').innerText = flightState.earned.toLocaleString();
+  }
+  if (amount > 0) {
+    state.coins = Math.max(0, state.coins - amount);
+  }
+}
+
+function toggleFlightPause(forceState = null) {
+  if (!flightState.running) return;
+  flightState.paused = forceState !== null ? forceState : !flightState.paused;
+
+  const pauseBtn = document.getElementById('btnPauseFlight');
+  const pauseScreen = document.getElementById('flightPauseScreen');
+
+  if (flightState.paused) {
+    cancelAnimationFrame(flightState.rafId);
+    pauseBtn.innerText = '▶️ Пуск';
+    pauseBtn.style.background = '#16a34a';
+    pauseScreen.classList.add('open');
+    updateFlightUpgradesUI();
+  } else {
+    pauseBtn.innerText = '⏸️ Пауза';
+    pauseBtn.style.background = '#f59e0b';
+    pauseScreen.classList.remove('open');
+    flightState.lastTs = performance.now();
+    flightState.rafId = requestAnimationFrame(loopFlightGame);
+  }
+}
+
 function updateFlightUpgradesUI() {
   const costs = getFlightUpgradeCosts();
   const fireLvl = state.flFireLvl || 1;
   const magLvl = state.flMagLvl || 1;
   const valLvl = state.flValLvl || 1;
+  const budget = getTotalFlightBudget();
 
   document.getElementById('flFireLvl').innerText = `Ур. ${fireLvl}`;
   document.getElementById('flFireCd').innerText = getFlightLaserCd().toFixed(2);
   document.getElementById('flFireCost').innerText = fireLvl >= 11 ? 'MAX' : `${costs.fire.toLocaleString()} 🪙`;
-  document.getElementById('btnFlightFireRate').disabled = fireLvl >= 11 || state.coins < costs.fire;
+  document.getElementById('btnFlightFireRate').disabled = fireLvl >= 11 || budget < costs.fire;
 
   document.getElementById('flMagLvl').innerText = `Ур. ${magLvl}`;
   document.getElementById('flMagCost').innerText = magLvl >= 10 ? 'MAX' : `${costs.mag.toLocaleString()} 🪙`;
-  document.getElementById('btnFlightMagnet').disabled = magLvl >= 10 || state.coins < costs.mag;
+  document.getElementById('btnFlightMagnet').disabled = magLvl >= 10 || budget < costs.mag;
 
   document.getElementById('flValLvl').innerText = `Ур. ${valLvl}`;
   document.getElementById('flValCost').innerText = `${costs.val.toLocaleString()} 🪙`;
-  document.getElementById('btnFlightValue').disabled = state.coins < costs.val;
+  document.getElementById('btnFlightValue').disabled = budget < costs.val;
 }
 
 function startFlightGame() {
@@ -1439,7 +1479,8 @@ function startFlightGame() {
   canvas.width = Math.max(260, Math.floor(rect.width));
   canvas.height = Math.max(260, Math.floor(rect.height));
 
-  flightState.running = true;
+   flightState.running = true;
+  flightState.paused = false;
   flightState.lastTs = performance.now();
   flightState.elapsed = 0;
   flightState.earned = 0;
@@ -1462,7 +1503,11 @@ function startFlightGame() {
     v: 60 + Math.random() * 140
   }));
 
-  document.getElementById('flightResult').classList.remove('open');
+   document.getElementById('flightResult').classList.remove('open');
+  document.getElementById('flightPauseScreen').classList.remove('open');
+  const pauseBtn = document.getElementById('btnPauseFlight');
+  pauseBtn.innerText = '⏸️ Пауза';
+  pauseBtn.style.background = '#f59e0b';
   document.getElementById('flightTime').innerText = '0.0с';
   document.getElementById('flightReward').innerText = '0';
   updateFlightUpgradesUI();
@@ -1500,7 +1545,7 @@ function finishFlightGame(crashed = true) {
 // 🚀 МИНИ-ИГРА: ЧАСТЬ 2 (Игровой цикл, отрисовка и кнопки управления)
 // ============================================================================
 function loopFlightGame(ts) {
-  if (!flightState.running) return;
+  if (!flightState.running || flightState.paused) return;
   const dt = Math.min(0.05, (ts - flightState.lastTs) / 1000);
   flightState.lastTs = ts;
   flightState.elapsed += dt;
@@ -1732,10 +1777,13 @@ flightCanvasEl.addEventListener('pointermove', (e) => {
   if (e.buttons > 0 || e.pointerType === 'touch') updateShipTargetFromEvent(e);
 });
 
+document.getElementById('btnPauseFlight').addEventListener('click', () => toggleFlightPause());
+document.getElementById('btnResumeFlight').addEventListener('click', () => toggleFlightPause(false));
+
 document.getElementById('btnFlightFireRate').addEventListener('click', () => {
   const costs = getFlightUpgradeCosts();
-  if ((state.flFireLvl || 1) < 11 && state.coins >= costs.fire) {
-    state.coins -= costs.fire;
+  if ((state.flFireLvl || 1) < 11 && getTotalFlightBudget() >= costs.fire) {
+    spendFlightCoins(costs.fire);
     state.flFireLvl = (state.flFireLvl || 1) + 1;
     playSound(450, 850, 0.15);
     updateUI();
@@ -1744,8 +1792,8 @@ document.getElementById('btnFlightFireRate').addEventListener('click', () => {
 });
 document.getElementById('btnFlightMagnet').addEventListener('click', () => {
   const costs = getFlightUpgradeCosts();
-  if ((state.flMagLvl || 1) < 10 && state.coins >= costs.mag) {
-    state.coins -= costs.mag;
+  if ((state.flMagLvl || 1) < 10 && getTotalFlightBudget() >= costs.mag) {
+    spendFlightCoins(costs.mag);
     state.flMagLvl = (state.flMagLvl || 1) + 1;
     playSound(450, 850, 0.15);
     updateUI();
@@ -1754,8 +1802,8 @@ document.getElementById('btnFlightMagnet').addEventListener('click', () => {
 });
 document.getElementById('btnFlightValue').addEventListener('click', () => {
   const costs = getFlightUpgradeCosts();
-  if (state.coins >= costs.val) {
-    state.coins -= costs.val;
+  if (getTotalFlightBudget() >= costs.val) {
+    spendFlightCoins(costs.val);
     state.flValLvl = (state.flValLvl || 1) + 1;
     playSound(450, 850, 0.15);
     updateUI();
