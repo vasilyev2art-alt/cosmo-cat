@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=52">
+  <link rel="stylesheet" href="style.css?v=53">
 </head>
 <body>
 
@@ -152,7 +152,7 @@
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.52 (Mini game)</b>
+        Версия сборки: <b>v0.0.53 (Mini game)</b>
       </div>
     </div>
   </div>
@@ -171,16 +171,27 @@
 
   <!-- Мини-игра: Метеоритный полёт (вид сверху) -->
   <div class="modal-overlay flight-overlay" id="flightModal">
-    <div class="modal-header" style="margin-bottom:6px;">
+       <div class="modal-header" style="margin-bottom:6px;">
       <div class="modal-title">🚀 Метеоритный Поток</div>
-      <button class="shop-buy-btn close-btn" id="btnCloseFlight">✕ Выйти</button>
+      <div style="display:flex;gap:6px;">
+        <button class="shop-buy-btn" id="btnPauseFlight" style="background:#f59e0b;">⏸️ Пауза</button>
+        <button class="shop-buy-btn close-btn" id="btnCloseFlight">✕ Выйти</button>
+      </div>
     </div>
     <div class="flight-hud">
       <span>⏱️ Время: <b id="flightTime">0.0с</b></span>
       <span>Добыча: <b id="flightReward" style="color:#fbbf24;">0</b> 🪙</span>
     </div>
-    <div class="flight-arena-wrap">
+      <div class="flight-arena-wrap">
       <canvas id="flightCanvas"></canvas>
+      <div class="flight-result" id="flightPauseScreen">
+        <div style="font-size:44px;margin-bottom:6px;">⏸️🛸</div>
+        <div style="font-size:18px;font-weight:800;color:#fbbf24;">Полёт на паузе</div>
+        <div style="font-size:13px;color:#cbd5e1;margin:8px 0;">
+          Прокачай корабль внизу за собранные в полёте 🪙 или общий баланс!
+        </div>
+        <button class="rebirth-btn" id="btnResumeFlight" style="margin-top:6px;">▶️ Продолжить полёт</button>
+      </div>
       <div class="flight-result" id="flightResult">
         <div style="font-size:44px;margin-bottom:6px;">💥🚀</div>
         <div style="font-size:18px;font-weight:800;color:#f87171;" id="flightEndTitle">Столкновение с астероидом!</div>
@@ -215,7 +226,7 @@
     </div>
   </div>
   
-  <script src="balance.js?v=52"></script>
-  <script src="game.js?v=52"></script>
+  <script src="balance.js?v=53"></script>
+  <script src="game.js?v=53"></script>
 </body>
 </html>
