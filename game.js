@@ -1872,7 +1872,8 @@ document.getElementById('btnFlightValue').addEventListener('click', () => {
     updateFlightUpgradesUI();
   }
 });
-document.getElementById('btnOpenFlight').addEventListener('click', () => {
+document.getElementById('btnHubLaunchFlight').addEventListener('click', () => {
+  document.getElementById('gamesHubModal').classList.remove('open');
   isPaused = true;
   document.getElementById('flightModal').classList.add('open');
   startFlightGame();
@@ -2094,7 +2095,18 @@ document.querySelectorAll('.crash-chip-btn').forEach(btn => {
   });
 });
 
-document.getElementById('btnOpenCrash').addEventListener('click', () => {
+document.getElementById('btnOpenGamesHub').addEventListener('click', () => {
+  isPaused = true;
+  document.getElementById('gamesHubModal').classList.add('open');
+});
+
+document.getElementById('btnCloseGamesHub').addEventListener('click', () => {
+  isPaused = false;
+  document.getElementById('gamesHubModal').classList.remove('open');
+});
+
+document.getElementById('btnHubLaunchCrash').addEventListener('click', () => {
+  document.getElementById('gamesHubModal').classList.remove('open');
   isPaused = true;
   updateCrashBalanceUI();
   document.getElementById('crashModal').classList.add('open');
