@@ -1013,13 +1013,17 @@ function applyCheatCode() {
     playSound(350, 750, 0.22);
     triggerHaptic('impact', 'medium');
     showFloatingText(isFlipped ? '🙃 АНТИГРАВИТАЦИЯ!' : '🐱 ГРАВИТАЦИЯ В НОРМЕ!', window.innerWidth / 2 - 95, window.innerHeight * 0.38, true);
-  } else if (upper === 'GIANT' || upper === 'ГИГАНТ') {
+   } else if (upper === 'GIANT' || upper === 'ГИГАНТ') {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
     document.body.classList.remove('tiny-mode');
-    playSound(280, 110, 0.25);
+    document.body.classList.add('giant-mode');
+    playSound(280, 110, 0.3);
     triggerHaptic('impact', 'heavy');
-    showFloatingText('🦖 КОТ УЖЕ НА МАКСИМАЛЬНОЙ МАССЕ!', window.innerWidth / 2 - 125, window.innerHeight * 0.38, true);
+    showFloatingText('🦖 СВЕРХГИГАНТ НА 10 СЕК!', window.innerWidth / 2 - 105, window.innerHeight * 0.38, true);
+    setTimeout(() => {
+      document.body.classList.remove('giant-mode');
+    }, 10000);
   } else if (upper === 'MATRIX' || upper === 'МАТРИЦА') {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
