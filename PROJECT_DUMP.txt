@@ -2630,8 +2630,7 @@ function finishFlightGame(crashed = true) {
   flightState.running = false;
   cancelAnimationFrame(flightState.rafId);
 
-  const bonusSurvival = Math.round(flightState.elapsed * (getFlightCoinValue() * 0.35));
-  const totalPrize = flightState.earned + bonusSurvival;
+   const totalPrize = flightState.earned;
   state.coins += totalPrize;
   updateUI();
 
@@ -2846,11 +2845,9 @@ function loopFlightGame(ts) {
   ctx.fillStyle = chargeRatio > 0.85 ? '#f43f5e' : '#64748b';
   ctx.fill();
 
-  // Обновление цифр HUD
-
-  const liveTotal = flightState.earned + Math.round(flightState.elapsed * (getFlightCoinValue() * 0.35));
+    // Обновление цифр HUD
   document.getElementById('flightTime').innerText = flightState.elapsed.toFixed(1) + 'с';
-  document.getElementById('flightReward').innerText = liveTotal.toLocaleString();
+  document.getElementById('flightReward').innerText = flightState.earned.toLocaleString();
 
   flightState.rafId = requestAnimationFrame(loopFlightGame);
 }
