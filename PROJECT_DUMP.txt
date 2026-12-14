@@ -1164,7 +1164,8 @@ let state = {
   musicEnabled: true,
   soundEnabled: true,
   vibroEnabled: true,
-  quests: null
+  quests: null,
+  taxPerSec: 0
 };
 
 
@@ -1865,6 +1866,15 @@ window.togglePet = function(id) {
 
 function updateUI() {
   document.getElementById('coins').innerText = Math.floor(state.coins).toLocaleString();
+  const taxBadge = document.getElementById('taxBadge');
+  if (taxBadge) {
+    if (state.taxPerSec > 0) {
+      taxBadge.style.display = 'inline';
+      taxBadge.innerText = `(-${state.taxPerSec} 🪙/с налог)`;
+    } else {
+      taxBadge.style.display = 'none';
+    }
+  }
   document.getElementById('levelNum').innerText = state.level;
   document.getElementById('starsBadge').innerText = state.rebirths > 0 ? '⭐'.repeat(state.rebirths) : '';
   document.getElementById('powerNum').innerText = getTotalPower().toFixed(1);
@@ -2048,11 +2058,27 @@ function applyCheatCode() {
     playSound(180, 70, 0.45);
     triggerHaptic('notification', 'error');
     alert('🚨 ОБНАРУЖЕНА ПОПЫТКА ВЗЛОМА ШТАБА!\nВесь прогресс и звёзды полностью аннулированы!');
-  } else if (upper === 'MEOW' || upper === 'КОТ') {
+     } else if (upper === 'MEOW' || upper === 'КОТ') {
     state.coins += 1;
     playSound(520, 780, 0.18);
     triggerHaptic('impact', 'medium');
     alert('🐱 Мяу! Кот оценил твою наглость и выдал +1 🪙 на корм!');
+  } else if (upper === 'MONEY-' || upper === 'ДЕНЬГИ-') {
+    state.taxPerSec = (state.taxPerSec || 0) + 10;
+    playSound(240, 120, 0.35);
+    triggerHaptic('notification', 'error');
+    alert(`💸 Активирован космический налог! Теперь штаб забирает по -${state.taxPerSec} 🪙 в секунду до следующего Перерождения или Сброса!`);
+  } else if (upper === 'DISCO' || upper === 'ДИСКО') {
+
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    document.body.classList.add('disco-mode');
+    playSound(400, 900, 0.3);
+    triggerHaptic('notification', 'success');
+    showFloatingText('🕺 КОСМО-ДИСКО НА 10 СЕК!', window.innerWidth / 2 - 110, window.innerHeight * 0.35, true);
+    setTimeout(() => {
+      document.body.classList.remove('disco-mode');
+    }, 10000);
   } else if (upper === 'ARTA+GOD') {
 
     state.level = 51;
@@ -2223,8 +2249,13 @@ setInterval(() => {
       : 'Тапай по центру экрана, чтобы разогнать множитель!';
   }
 
+   if (state.taxPerSec > 0 && state.coins > 0) {
+    state.coins = Math.max(0, state.coins - (state.taxPerSec / 10));
+  }
+
   const fillEl = document.getElementById('stomachFill');
   const petDmg = getPetDps() / 10;
+
 
   if (petDmg > 0 && state.stomach > 0 && !chestState.active) {
     state.stomach -= petDmg;
