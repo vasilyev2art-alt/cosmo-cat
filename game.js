@@ -60,46 +60,7 @@ const WORM_EVOLUTION = [
   { minLevel: 46, title: 'Абсолют Космоса',      icon: '👑', img: 'img/worm10.webp', bg: '' }
 ];
 
-// Сбалансированное снаряжение (пробивает барьеры боссов 1–50 уровней)
-const GEARS = [
-  { id: 'g1', name: 'Космо-Дуршлаг',     icon: '🪖', img: 'img/gear1.webp', reqLevel: 3,  bonus: 2,      cost: 260 },
-  { id: 'g2', name: 'Лазер-Очки',        icon: '🕶️', img: 'img/gear2.webp', reqLevel: 7,  bonus: 8,      cost: 1400 },
-  { id: 'g3', name: 'Плазма-Перчатки',   icon: '🧤', img: 'img/gear3.webp', reqLevel: 12, bonus: 30,     cost: 8500 },
-  { id: 'g4', name: 'Реактивный Ранец',  icon: '🎒', img: 'img/gear4.webp', reqLevel: 17, bonus: 110,    cost: 48000 },
-  { id: 'g5', name: 'Броня Звездолета',  icon: '🛡️', img: 'img/gear5.webp', reqLevel: 20, bonus: 360,    cost: 220000 },
-  { id: 'g6', name: 'Корона Мур-Кинга',  icon: '👑', img: 'img/gear6.webp', reqLevel: 26, bonus: 1600,   cost: 1400000 },
-  { id: 'g7', name: 'Квантовый Нимб',    icon: '💫', img: 'img/gear7.webp', reqLevel: 33, bonus: 8500,   cost: 11000000 },
-  { id: 'g8', name: 'Перчатка Галактики',icon: '🌌', img: 'img/gear8.webp', reqLevel: 40, bonus: 210000, cost: 85000000 }
-];
 
-// Сбалансированные петы (сдерживают реген боссов и усиливают крит/золото)
-const PETS = [
-  { id: 'p1', name: 'Мини-Дрон Писк',    icon: '🛸', img: 'img/pet1.webp', reqLevel: 4,  cost: 600,       dps: 6,      desc: 'Авто-урон: 6/с' },
-  { id: 'p2', name: 'Магнит-Енот',       icon: '🦝', img: 'img/pet2.webp', reqLevel: 8,  cost: 3200,      dps: 22,     goldMult: 0.25, desc: 'Урон 22/с • +25% монет' },
-  { id: 'p3', name: 'Клевер-Слизень',    icon: '🍀', img: 'img/pet3.webp', reqLevel: 13, cost: 18000,     dps: 85,     luckBonus: 2500, desc: 'Урон 85/с • Бусты чаще на 2.5с' },
-  { id: 'p4', name: 'Кибер-Хомяк',       icon: '🐹', img: 'img/pet4.webp', reqLevel: 18, cost: 90000,     dps: 340,    critBonus: 7, desc: 'Урон 340/с • +7% крит' },
-  { id: 'p5', name: 'Золотой Манэки',    icon: '🐈', img: 'img/pet5.webp', reqLevel: 23, cost: 520000,    dps: 1400,   goldMult: 0.50, desc: 'Урон 1.4К/с • +50% монет' },
-  { id: 'p6', name: 'Огненный Дракончик',icon: '🐲', img: 'img/pet6.webp', reqLevel: 29, cost: 3400000,   dps: 6500,   critBonus: 10, desc: 'Урон 6.5К/с • +10% крит' },
-  { id: 'p7', name: 'Звездный Феникс',   icon: '🦅', img: 'img/pet7.webp', reqLevel: 35, cost: 22000000,  dps: 32000,  luckBonus: 3000, desc: 'Урон 32К/с • Бусты чаще на 3с' },
-  { id: 'p8', name: 'Космо-Левиафан',    icon: '🐋', img: 'img/pet8.webp', reqLevel: 41, cost: 150000000, dps: 650000, goldMult: 0.85, desc: 'Урон 650К/с • +85% монет' }
-];
-
-// Цены открытия дополнительных слотов под петов
-const SLOT_COSTS = new Array(0, 3500, 45000, 650000);
-
-// Боссы каждые 5 уровней (повышенный реген + таймер 25 сек + красная тревога)
-const BOSS_LEVELS = {
-  5:  { name: '🚨 СТРАЖ: Железный Дрон',     hpMult: 2.6, rewardMult: 4 },
-  10: { name: '🚨 БОСС: Плазменный Пёс',     hpMult: 2.8, rewardMult: 5 },
-  15: { name: '🚨 БОСС: Кибер-Ястреб',       hpMult: 3.0, rewardMult: 5 },
-  20: { name: '👹 БОСС: Пожиратель Звёзд',   hpMult: 3.2, rewardMult: 6 },
-  25: { name: '🚨 БОСС: Страж Небулы',       hpMult: 3.2, rewardMult: 6 },
-  30: { name: '👾 БОСС: Квантовый Голиаф',   hpMult: 3.4, rewardMult: 7 },
-  35: { name: '🚨 БОСС: Солнечный Грифон',   hpMult: 3.4, rewardMult: 7 },
-  40: { name: '🐉 БОСС: Космо-Дракон Бездны',hpMult: 3.6, rewardMult: 8 },
-  45: { name: '🚨 БОСС: Хранитель Бездны',   hpMult: 3.8, rewardMult: 8 },
-  50: { name: '👑 МЕГА-БОСС: Владыка Хаоса', hpMult: 4.2, rewardMult: 10 }
-};
 
 let state = {
   coins: 0,
@@ -141,13 +102,7 @@ try {
   console.warn('Ошибка чтения сохранения:', e);
 }
 
-const QUEST_TEMPLATES = [
-  { type: 'taps',     icon: '👆', title: 'Серия ударов',      desc: n => `Сделай ${n} тапов по ядру`,     baseTarget: 60,  step: 45, rewardMult: 0.9 },
-  { type: 'crits',    icon: '💥', title: 'Снайпер космоса',   desc: n => `Нанеси ${n} крит. ударов`,     baseTarget: 10,  step: 8,  rewardMult: 1.1 },
-  { type: 'upgrades', icon: '⚡', title: 'Инженер флота',     desc: n => `Улучши Когти или Удачу ${n} р.`, baseTarget: 5,   step: 3,  rewardMult: 1.0 },
-  { type: 'levels',   icon: '🚀', title: 'Покоритель орбит',  desc: n => `Пройди ${n} уровней`,          baseTarget: 3,   step: 2,  rewardMult: 1.3 },
-  { type: 'boosts',   icon: '🎁', title: 'Охотник за удачей', desc: n => `Поймай ${n} случайных буста`,  baseTarget: 2,   step: 1,  rewardMult: 1.2 }
-];
+
 
 function generateQuest(slotIndex, tier = 0) {
   const tpl = QUEST_TEMPLATES[(slotIndex + tier) % QUEST_TEMPLATES.length];
@@ -434,10 +389,10 @@ function getActivePets() {
 }
 
 function getLevelTimeLimit(level) {
-  if (BOSS_LEVELS[level]) return 23.0;
-  const timers = { 1: 40.0, 2: 35.0, 3: 31.0, 4: 27.0 };
-  return timers[level % 5] || 34.0;
+  if (BOSS_LEVELS[level]) return BALANCE.bossTimeLimit;
+  return BALANCE.stepTimeLimits[level % 5] || 34.0;
 }
+
 
 let levelTimerLeft = getLevelTimeLimit(state.level);
 
@@ -482,11 +437,11 @@ function getPetDps() {
 
 function getRegenPerSec() {
   const isBoss = Boolean(BOSS_LEVELS[state.level]);
-  const rebirthRegenBonus = Math.min(0.05, (state.rebirths || 0) * 0.01);
-  const stepRegens = { 1: 0.08, 2: 0.092, 3: 0.105, 4: 0.12 };
-  const basePercent = isBoss ? 0.135 : (stepRegens[state.level % 5] || 0.09);
+  const rebirthRegenBonus = Math.min(BALANCE.rebirthRegenMax, (state.rebirths || 0) * BALANCE.rebirthRegenStep);
+  const basePercent = isBoss ? BALANCE.bossRegenPercent : (BALANCE.stepRegenPercents[state.level % 5] || 0.09);
   return Math.max(2, Math.round(state.maxStomach * (basePercent + rebirthRegenBonus)));
 }
+
 
 function showFloatingText(text, x, y, isCrit = false) {
   const el = document.createElement('div');
@@ -505,7 +460,8 @@ function showFloatingText(text, x, y, isCrit = false) {
 function openLevelChest(completedLevel) {
   const boss = BOSS_LEVELS[completedLevel];
   const bossMult = boss ? boss.rewardMult : 1;
-   const reward = Math.round(38 * Math.pow(1.27, completedLevel - 1) * getGoldMultiplier() * bossMult);
+  const reward = Math.round(BALANCE.chestBaseReward * Math.pow(BALANCE.chestGrowthPerLevel, completedLevel - 1) * getGoldMultiplier() * bossMult);
+
 
 
   const giftBtn = document.createElement('div');
@@ -549,11 +505,11 @@ function openLevelChest(completedLevel) {
 
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
-  const stepMults = { 1: 1.0, 2: 1.14, 3: 1.28, 4: 1.48 };
-  const hpMult = boss ? boss.hpMult : (stepMults[level % 5] || 1.0);
-  const rebirthHpMult = Math.pow(1.25, rebirths || 0);
-  return Math.round(28 * Math.pow(1.35, level - 1) * hpMult * rebirthHpMult);
+  const hpMult = boss ? boss.hpMult : (BALANCE.stepHpMults[level % 5] || 1.0);
+  const rebirthHpMult = Math.pow(BALANCE.rebirthHpMult, rebirths || 0);
+  return Math.round(BALANCE.baseHp * Math.pow(BALANCE.hpGrowthPerLevel, level - 1) * hpMult * rebirthHpMult);
 }
+
 
 
 function checkLevelUp() {
@@ -933,9 +889,10 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
     triggerHaptic('impact', 'light');
   }
 
-     state.stomach -= damage;
-  const baseCoins = Math.max(1, Math.round(Math.pow(damage, 0.78) * 1.25));
+  state.stomach -= damage;
+  const baseCoins = Math.max(1, Math.round(Math.pow(damage, BALANCE.tapCoinPower) * BALANCE.tapCoinMult));
   state.coins += Math.round(baseCoins * getGoldMultiplier());
+
 
   const dmgText = damage.toFixed(1);
   showFloatingText(isCrit ? `КРИТ -${dmgText}!` : `-${dmgText}`, e.clientX, e.clientY, isCrit);
@@ -1225,9 +1182,9 @@ advanceQuest('none', 0);
 document.getElementById('btnUpgradePower').addEventListener('click', () => {
   if (state.coins >= state.powerCost) {
     state.coins -= state.powerCost;
-    state.basePower = Math.round((state.basePower + 0.2) * 10) / 10;
-       state.powerLevel += 1;
-    state.powerCost = Math.round(state.powerCost * 1.32);
+    state.basePower = Math.round((state.basePower + BALANCE.clawPowerStep) * 10) / 10;
+    state.powerLevel += 1;
+    state.powerCost = Math.round(state.powerCost * BALANCE.clawCostGrowth);
     advanceQuest('upgrades', 1);
     updateUI();
   }
@@ -1235,15 +1192,16 @@ document.getElementById('btnUpgradePower').addEventListener('click', () => {
 
 // Покупка Удачи (+0.5% к криту за уровень)
 document.getElementById('btnUpgradeCrit').addEventListener('click', () => {
-  if (state.coins >= state.critCost && state.critChance < 55) {
+  if (state.coins >= state.critCost && state.critChance < BALANCE.critMaxBase) {
     state.coins -= state.critCost;
-    state.critChance = Math.round((state.critChance + 0.5) * 10) / 10;
+    state.critChance = Math.round((state.critChance + BALANCE.critChanceStep) * 10) / 10;
     state.critLevel += 1;
-    state.critCost = Math.round(state.critCost * 1.38);
+    state.critCost = Math.round(state.critCost * BALANCE.critCostGrowth);
     advanceQuest('upgrades', 1);
     updateUI();
   }
 });
+
 
 let resetConfirmTimer = null;
 document.getElementById('resetBtn').addEventListener('click', function () {
