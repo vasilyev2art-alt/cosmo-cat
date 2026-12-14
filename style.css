@@ -50,7 +50,7 @@ body::before {
 }
 
 body.boss-mode {
-  background: radial-gradient(ellipse at bottom, #3b0d14 0%, #090a0f 100%);
+  background: radial-gradient(ellipse at bottom, #3b0d14 0%, #090a0f 100%) !important;
   animation: bossAlarmGlow 1.1s ease-in-out infinite alternate;
 }
 @keyframes bossAlarmGlow {
@@ -59,7 +59,8 @@ body.boss-mode {
 }
 
 body.turbo-mode {
-  background: radial-gradient(circle at top, #701a75 0%, #1e1b4b 100%);
+  background: radial-gradient(circle at top, #701a75 0%, #1e1b4b 100%) !important;
+  box-shadow: inset 0 0 65px rgba(217, 70, 239, 0.65);
 }
 
 .header {
