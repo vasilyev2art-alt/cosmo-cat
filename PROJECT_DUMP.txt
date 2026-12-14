@@ -2641,26 +2641,18 @@ function getFlightCoinValue() {
 
 function getFlightUpgradeCosts() {
   return {
-    fire: Math.round(150 * Math.pow(1.65, (state.flFireLvl || 1) - 1)),
-    mag:  Math.round(200 * Math.pow(1.65, (state.flMagLvl || 1) - 1)),
-    val:  Math.round(250 * Math.pow(1.75, (state.flValLvl || 1) - 1))
+    fire: Math.round(10 * Math.pow(1.45, (state.flFireLvl || 1) - 1)),
+    mag:  Math.round(12 * Math.pow(1.45, (state.flMagLvl || 1) - 1)),
+    val:  Math.round(15 * Math.pow(1.50, (state.flValLvl || 1) - 1))
   };
 }
 
 function getTotalFlightBudget() {
-  return Math.floor(state.coins) + (flightState.running ? flightState.earned : 0);
+  return Math.floor(state.spaceCrystals || 0);
 }
 
 function spendFlightCoins(amount) {
-  if (flightState.running && flightState.earned > 0) {
-    const fromEarned = Math.min(flightState.earned, amount);
-    flightState.earned -= fromEarned;
-    amount -= fromEarned;
-    document.getElementById('flightReward').innerText = flightState.earned.toLocaleString();
-  }
-  if (amount > 0) {
-    state.coins = Math.max(0, state.coins - amount);
-  }
+  state.spaceCrystals = Math.max(0, (state.spaceCrystals || 0) - amount);
 }
 
 function toggleFlightPause(forceState = null) {
@@ -2692,17 +2684,20 @@ function updateFlightUpgradesUI() {
   const valLvl = state.flValLvl || 1;
   const budget = getTotalFlightBudget();
 
+  const hudCr = document.getElementById('flightCrystalsHud');
+  if (hudCr) hudCr.innerText = budget.toLocaleString();
+
   document.getElementById('flFireLvl').innerText = `Ур. ${fireLvl}`;
   document.getElementById('flFireCd').innerText = getFlightLaserCd().toFixed(2);
-  document.getElementById('flFireCost').innerText = fireLvl >= 11 ? 'MAX' : `${costs.fire.toLocaleString()} 🪙`;
+  document.getElementById('flFireCost').innerText = fireLvl >= 11 ? 'MAX' : `${costs.fire.toLocaleString()} 💎`;
   document.getElementById('btnFlightFireRate').disabled = fireLvl >= 11 || budget < costs.fire;
 
   document.getElementById('flMagLvl').innerText = `Ур. ${magLvl}`;
-  document.getElementById('flMagCost').innerText = magLvl >= 10 ? 'MAX' : `${costs.mag.toLocaleString()} 🪙`;
+  document.getElementById('flMagCost').innerText = magLvl >= 10 ? 'MAX' : `${costs.mag.toLocaleString()} 💎`;
   document.getElementById('btnFlightMagnet').disabled = magLvl >= 10 || budget < costs.mag;
 
   document.getElementById('flValLvl').innerText = `Ур. ${valLvl}`;
-  document.getElementById('flValCost').innerText = `${costs.val.toLocaleString()} 🪙`;
+  document.getElementById('flValCost').innerText = `${costs.val.toLocaleString()} 💎`;
   document.getElementById('btnFlightValue').disabled = budget < costs.val;
 }
 
@@ -2809,10 +2804,17 @@ function loopFlightGame(ts) {
     flightState.spawnTimer = Math.max(0.24, 0.72 - flightState.elapsed * 0.015);
   }
 
-  flightState.coinTimer -= dt;
+   flightState.coinTimer -= dt;
   if (flightState.coinTimer <= 0) {
-    flightState.coins.push({ x: 24 + Math.random() * (w - 48), y: -16, r: 13, vy: 175 * speedMult });
-    flightState.coinTimer = 0.62;
+    const isCrystal = Math.random() < 0.32;
+    flightState.coins.push({
+      x: 24 + Math.random() * (w - 48),
+      y: -16,
+      r: 13,
+      vy: 175 * speedMult,
+      isCrystal
+    });
+    flightState.coinTimer = 0.58;
   }
 
   flightState.powerupTimer -= dt;
@@ -2857,7 +2859,8 @@ function loopFlightGame(ts) {
       const ob = flightState.obstacles[j];
       if (Math.hypot(lz.x - ob.x, lz.y - ob.y) < ob.r + 8) {
         flightState.obstacles.splice(j, 1);
-        flightState.earned += Math.max(2, Math.round(getFlightCoinValue() * 0.5));
+        state.spaceCrystals = (state.spaceCrystals || 0) + 1;
+        updateFlightUpgradesUI();
         playSound(240, 90, 0.14);
         triggerHaptic('impact', 'medium');
         hit = true;
@@ -2907,9 +2910,15 @@ function loopFlightGame(ts) {
       c.x += (flightState.shipX - c.x) * Math.min(1, dt * 10);
       c.y += (flightState.shipY - c.y) * Math.min(1, dt * 10);
     }
-    if (dist < c.r + flightState.shipR) {
-      flightState.earned += getFlightCoinValue();
-      playSound(520, 920, 0.08);
+     if (dist < c.r + flightState.shipR) {
+      if (c.isCrystal) {
+        state.spaceCrystals = (state.spaceCrystals || 0) + 2;
+        updateFlightUpgradesUI();
+        playSound(640, 1120, 0.1);
+      } else {
+        flightState.earned += getFlightCoinValue();
+        playSound(520, 920, 0.08);
+      }
       triggerHaptic('impact', 'light');
       flightState.coins.splice(i, 1);
       continue;
@@ -2917,15 +2926,15 @@ function loopFlightGame(ts) {
     if (c.y > h + 30) { flightState.coins.splice(i, 1); continue; }
     ctx.beginPath();
     ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = c.isCrystal ? '#0284c7' : '#fbbf24';
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = '#fef08a';
+    ctx.strokeStyle = c.isCrystal ? '#7dd3fc' : '#fef08a';
     ctx.stroke();
     ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🪙', c.x, c.y + 1);
+    ctx.fillText(c.isCrystal ? '💎' : '🪙', c.x, c.y + 1);
   }
 
   for (let i = flightState.obstacles.length - 1; i >= 0; i--) {
