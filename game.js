@@ -76,15 +76,17 @@ let state = {
   ownedPets: [],
   equippedPets: [],
   unlockedSlots: 1,
-  critChance: 6.0,
-  powerCost: 12,
-  critCost: 20,
-  musicEnabled: true,
+    critChance: 6.0,
+    powerCost: 12,
+    critCost: 20,
+         musicEnabled: true,
   soundEnabled: true,
   vibroEnabled: true,
-  quests: null,
-  taxPerSec: 0
+  quests: null, taxPerSec: 0,
 };
+
+
+
 
 
 try {
@@ -708,7 +710,7 @@ window.doRebirth = function() {
     musicEnabled: savedMusic,
     soundEnabled: savedSound,
     vibroEnabled: savedVibro,
-    quests: null
+    quests: null, taxPerSec: 0, taxPerSec: 0
   };
   levelTimerLeft = getLevelTimeLimit(1);
   advanceQuest('none', 0);
@@ -959,7 +961,7 @@ function applyCheatCode() {
       musicEnabled: savedMusic,
       soundEnabled: savedSound,
       vibroEnabled: savedVibro,
-      quests: null
+      quests: null, taxPerSec: 0
     };
     levelTimerLeft = getLevelTimeLimit(1);
     advanceQuest('none', 0);
@@ -1103,7 +1105,7 @@ function applyCheatCode() {
         musicEnabled: savedMusic,
         soundEnabled: savedSound,
         vibroEnabled: savedVibro,
-        quests: null
+        quests: null, taxPerSec: 0
       };
       levelTimerLeft = getLevelTimeLimit(1);
       advanceQuest('none', 0);
@@ -1434,7 +1436,7 @@ document.getElementById('resetBtn').addEventListener('click', function () {
       musicEnabled: savedMusic,
     soundEnabled: savedSound,
     vibroEnabled: savedVibro,
-    quests: null
+    quests: null, taxPerSec: 0
   };
   levelTimerLeft = getLevelTimeLimit(1);
   advanceQuest('none', 0);
