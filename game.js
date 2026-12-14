@@ -987,8 +987,7 @@ function applyCheatCode() {
     playSound(240, 120, 0.35);
     triggerHaptic('notification', 'error');
     alert(`💸 Активирован космический налог! Теперь штаб забирает по -${state.taxPerSec} 🪙 в секунду до следующего Перерождения или Сброса!`);
-  } else if (upper === 'DISCO' || upper === 'ДИСКО') {
-
+   } else if (upper === 'DISCO' || upper === 'ДИСКО') {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
     document.body.classList.add('disco-mode');
@@ -998,7 +997,22 @@ function applyCheatCode() {
     setTimeout(() => {
       document.body.classList.remove('disco-mode');
     }, 10000);
+  } else if (upper === 'TINY' || upper === 'МИНИ') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    const isTiny = document.body.classList.toggle('tiny-mode');
+    playSound(isTiny ? 650 : 300, isTiny ? 1100 : 200, 0.22);
+    triggerHaptic('impact', 'medium');
+    showFloatingText(isTiny ? '🔬 МИНИ-КОТ ВКЛЮЧЁН!' : '🐱 ОБЫЧНЫЙ РАЗМЕР!', window.innerWidth / 2 - 95, window.innerHeight * 0.38, true);
+  } else if (upper === 'FLIP' || upper === 'ПЕРЕВОРОТ') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    const isFlipped = document.body.classList.toggle('flip-mode');
+    playSound(350, 750, 0.22);
+    triggerHaptic('impact', 'medium');
+    showFloatingText(isFlipped ? '🙃 АНТИГРАВИТАЦИЯ!' : '🐱 ГРАВИТАЦИЯ В НОРМЕ!', window.innerWidth / 2 - 95, window.innerHeight * 0.38, true);
   } else if (upper === 'ARTA+GOD') {
+
 
     state.level = 51;
     state.maxStomach = calcMaxStomach(state.level, state.rebirths);
