@@ -84,10 +84,12 @@ let state = {
   vibroEnabled: true,
   quests: null,
   taxPerSec: 0,
+   spaceCrystals: 0,
   flFireLvl: 1,
   flMagLvl: 1,
   flValLvl: 1
 };
+
 
 
 try {
