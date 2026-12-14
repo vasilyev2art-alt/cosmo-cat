@@ -2364,8 +2364,31 @@ function preloadRelevantAssets() {
   });
 }
 
+function hideBootLoader() {
+  const loader = document.getElementById('bootLoader');
+  const bar = document.getElementById('bootBar');
+  if (!loader || loader.dataset.done) return;
+  loader.dataset.done = '1';
+  if (bar) bar.style.width = '100%';
+  setTimeout(() => {
+    loader.style.opacity = '0';
+    loader.style.pointerEvents = 'none';
+    setTimeout(() => loader.remove(), 260);
+  }, 120);
+}
+
 updateUI();
 preloadRelevantAssets();
+
+const firstHeroImg = document.querySelector('#catVisual .hero-base-img');
+if (firstHeroImg && !firstHeroImg.complete) {
+  firstHeroImg.addEventListener('load', hideBootLoader, { once: true });
+  firstHeroImg.addEventListener('error', hideBootLoader, { once: true });
+  setTimeout(hideBootLoader, 1500);
+} else {
+  hideBootLoader();
+}
+
 
 
 
