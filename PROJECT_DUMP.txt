@@ -4,6 +4,7 @@
 ./balance.js
 ./game.js
 ./img
+./img/bag.webp
 ./img/bird1.webp
 ./img/bird10.webp
 ./img/bird2.webp
@@ -44,6 +45,8 @@
 ./img/gear6.webp
 ./img/gear7.webp
 ./img/gear8.webp
+./img/gift.webp
+./img/lightning.webp
 ./img/pet1.webp
 ./img/pet2.webp
 ./img/pet3.webp
