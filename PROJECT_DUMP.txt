@@ -64,6 +64,8 @@
 ./img/worm9.webp
 ./index.html
 ./minigames
+./minigames/crash
+./minigames/crash/crash.js
 ./minigames/flight
 ./minigames/flight/flight.js
 ./raw_img
