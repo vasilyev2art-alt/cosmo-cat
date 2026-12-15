@@ -690,6 +690,18 @@ function loopFlightGame(ts) {
   flightState.lastTs = ts;
   flightState.elapsed += dt;
 
+  // Освобождаем пленённого питомца из экспедиции, если продержался 60 секунд
+  if (flightState.elapsed >= 60.0 && state.expeditions) {
+    Object.entries(state.expeditions).forEach(([zId, exp]) => {
+      if (exp && exp.captured) {
+        delete state.expeditions[zId];
+        spawnExplosionFx(flightState.shipX, flightState.shipY - 30, '#4ade80', 1.6);
+        playSound(520, 1180, 0.35);
+        triggerHaptic('notification', 'success');
+      }
+    });
+  }
+
   const canvas = document.getElementById('flightCanvas');
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
