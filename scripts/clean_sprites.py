@@ -49,29 +49,64 @@ def remove_green_screen(img_path, out_path):
         bottom = min(h, bbox[3] + PADDING)
         result = result.crop((left, top, right, bottom))
 
-    is_small_item = os.path.basename(out_path).startswith(("gear", "pet"))
+    norm_out = out_path.replace("\\", "/")
+    is_small_item = os.path.basename(out_path).startswith(("gear", "pet")) or norm_out.startswith("minigames/")
     max_side = MAX_ITEM_SIZE if is_small_item else MAX_HERO_SIZE
     if max(result.size) > max_side:
         result.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     result.save(out_path, "WEBP", quality=90, method=6)
     print(f"Готово ({result.size[0]}x{result.size[1]}): {img_path} -> {out_path}")
 
 
+MINIGAME_FOLDERS = ("flight", "crash", "jump")
+
+
+def process_minigame_dir(src_dir, dst_dir, valid_exts):
+    if not os.path.isdir(src_dir):
+        return
+    files = sorted(
+        [f for f in os.listdir(src_dir) if f.lower().endswith(valid_exts)],
+        key=natural_key
+    )
+    for filename in files:
+        in_file = os.path.join(src_dir, filename)
+        base_name = os.path.splitext(filename)[0]
+        out_file = os.path.join(dst_dir, f"{base_name}.webp")
+        if os.path.exists(out_file) and os.path.getmtime(out_file) >= os.path.getmtime(in_file):
+            continue
+        remove_green_screen(in_file, out_file)
+
+
 def main():
+    valid_exts = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".bmp")
+
+    # 1. Проверяем зеркальные папки minigames/<имя>/raw_img -> minigames/<имя>/img
+    if os.path.isdir("minigames"):
+        for game_name in sorted(os.listdir("minigames"), key=natural_key):
+            mg_raw = os.path.join("minigames", game_name, "raw_img")
+            mg_out = os.path.join("minigames", game_name, "img")
+            process_minigame_dir(mg_raw, mg_out, valid_exts)
+
     if not os.path.exists(RAW_DIR):
         return
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    
-    valid_exts = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".bmp")
 
     for category in sorted(os.listdir(RAW_DIR), key=natural_key):
         cat_path = os.path.join(RAW_DIR, category)
         if not os.path.isdir(cat_path):
             continue
 
+        # 2. Если папка в raw_img называется flight / crash / jump — сохраняем в minigames/<имя>/img с исходными именами
+        if category.lower() in MINIGAME_FOLDERS:
+            mg_out = os.path.join("minigames", category.lower(), "img")
+            process_minigame_dir(cat_path, mg_out, valid_exts)
+            continue
+
+        # 3. Обычные категории основного кликера (Cat, Dog, gear, pet и т.д.)
         files = sorted(
             [f for f in os.listdir(cat_path) if f.lower().endswith(valid_exts)],
             key=natural_key
@@ -93,6 +128,7 @@ def main():
                 continue
 
             remove_green_screen(in_file, out_file)
+
 
 
 if __name__ == "__main__":
