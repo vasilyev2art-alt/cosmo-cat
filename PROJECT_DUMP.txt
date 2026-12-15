@@ -146,7 +146,7 @@ FILE: index.html
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=60">
+  <link rel="stylesheet" href="style.css?v=61">
 </head>
 <body>
 
@@ -292,7 +292,7 @@ FILE: index.html
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.60 (Mini game jumper)</b>
+        Версия сборки: <b>v0.0.61 (Mini games)</b>
       </div>
     </div>
   </div>
@@ -332,7 +332,7 @@ FILE: index.html
           <li>👆 <b>Веди пальцем</b> (или мышкой) влево и вправо, чтобы уклоняться от астероидов ☄️.</li>
           <li>🪙 <b>Собирай монеты</b> — они зачислятся на основной счёт после полёта.</li>
           <li>💎 <b>Собирай кристаллы</b> и сбивай астероиды лазером — за них качается корабль внизу.</li>
-          <li>⚡ <b>Лови батареи</b> (до 3 лазеров веером) и редкий <b>Гипер-Луч</b> 🔆 на 15 сек.</li>
+                   <li>⚡ <b>Лови батареи</b> (до 3 лазеров веером) и редкий <b>Гипер-Луч</b> 🔆 на 7.5 сек.</li>
           <li>⏸️ Нажми <b>Паузу</b> вверху, чтобы спокойно прокачать корабль прямо в полёте.</li>
         </ul>
         <button class="rebirth-btn" id="btnStartFlightIntro" style="margin-top:10px;">🚀 ПОЕХАЛИ!</button>
@@ -495,8 +495,8 @@ FILE: index.html
     </div>
   </div>
   
-  <script src="balance.js?v=60"></script>
-  <script src="game.js?v=60"></script>
+  <script src="balance.js?v=61"></script>
+  <script src="game.js?v=61"></script>
 </body>
 </html>
 
