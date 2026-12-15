@@ -93,6 +93,14 @@
 ./raw_img/Dog/dog7.jpg
 ./raw_img/Dog/dog8.jpg
 ./raw_img/Dog/dog9.jpg
+./raw_img/FLIGHT
+./raw_img/FLIGHT/meteor1.jpg
+./raw_img/FLIGHT/meteor2.jpg
+./raw_img/FLIGHT/meteor3.jpg
+./raw_img/FLIGHT/meteor4.jpg
+./raw_img/FLIGHT/meteor5.jpg
+./raw_img/FLIGHT/meteor6.jpg
+./raw_img/FLIGHT/ship.jpg
 ./raw_img/bird
 ./raw_img/bird/1.jpg
 ./raw_img/bird/10.jpg
