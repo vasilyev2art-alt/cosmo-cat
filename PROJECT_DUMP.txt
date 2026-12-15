@@ -188,10 +188,9 @@ FILE: index.html
       <div class="top-bar">
       <div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
-                    <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
-           <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
-           <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
-      <button class="badge quests-btn" id="btnOpenMoreHub" title="Ещё">📂 Ещё <span class="quest-dot" id="moreHubDot"></span></button>
+      <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
+      <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
+      <button class="badge quests-btn" id="btnOpenMoreHub" title="Ещё">📂 <span class="quest-dot" id="moreHubDot"></span></button>
       <button class="badge settings-gear-btn" id="btnOpenSettings" title="Настройки">⚙️</button>
     </div>
 
