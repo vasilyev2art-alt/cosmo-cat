@@ -88,12 +88,14 @@ let state = {
   flFireLvl: 1,
   flMagLvl: 1,
   flValLvl: 1,
-   totalTaps: 0,
+    totalTaps: 0,
   claimedAchievements: [],
   claimedAdventDays: [],
-  usedPromos: []
+  usedPromos: [],
+  lastOnlineTs: Date.now(),
+  lastFreeSpinTs: 0,
+  expeditions: {}
 };
-
 
 
 try {
@@ -899,7 +901,7 @@ function updateUI() {
     }
   }
 
-
+  state.lastOnlineTs = Date.now();
 
   try {
     localStorage.setItem('cosmoCatV8Save', JSON.stringify(state));
@@ -1136,6 +1138,26 @@ function applyCheatCode() {
     updateAchievementsDot();
     playSound(450, 950, 0.25);
     alert('🏆 Начислено +100 000 тапов в прогресс достижений!');
+  } else if (upper === 'ARTA+EXP') {
+    if (state.expeditions) {
+      Object.values(state.expeditions).forEach(exp => {
+        if (exp) exp.endTs = Date.now() - 1000;
+      });
+    }
+    updateExpeditionsDot();
+    playSound(450, 950, 0.25);
+    alert('🪐 Все активные экспедиции мгновенно завершены! Забери награду в меню 🪐.');
+   } else if (upper === 'ARTA+SPIN') {
+    state.lastFreeSpinTs = 0;
+    updateWheelUI();
+    playSound(450, 950, 0.25);
+    alert('🎡 Таймер бесплатного вращения Космо-Рулетки сброшен!');
+  } else if (upper === 'ARTA+AFK') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    state.lastOnlineTs = Date.now() - 6 * 3600 * 1000;
+    checkOfflineEarnings();
+    playSound(450, 950, 0.25);
   } else if (upper === 'ARTA+GOD') {
 
 
@@ -1805,6 +1827,306 @@ document.getElementById('btnOpenAdvent').addEventListener('click', () => {
 document.getElementById('btnCloseAdvent').addEventListener('click', () => {
   document.getElementById('adventModal').classList.remove('open');
 });
+
+// ============================================================================
+// 🛸 #2. ОФФЛАЙН-ДОХОД (AFK-ПАТРУЛЬ АКТИВНЫХ ПЕТОВ)
+// ============================================================================
+let pendingOfflineCoins = 0;
+
+function checkOfflineEarnings() {
+  const now = Date.now();
+  const last = Number(state.lastOnlineTs || now);
+  const diffSec = Math.floor((now - last) / 1000);
+
+  if (diffSec < 300) return;
+  const cappedSec = Math.min(diffSec, 6 * 3600);
+  const dps = getPetDps();
+  const baseRate = dps > 0 ? dps * 0.45 : state.level * 1.8;
+  pendingOfflineCoins = Math.max(15, Math.round(baseRate * cappedSec * getGoldMultiplier()));
+
+  const hrs = Math.floor(cappedSec / 3600);
+  const mins = Math.floor((cappedSec % 3600) / 60);
+  document.getElementById('offlineDesc').innerText =
+    `Отряд охранял станцию ${hrs > 0 ? hrs + ' ч ' : ''}${mins} мин и добыл:`;
+  document.getElementById('offlineRewardText').innerText = `+${pendingOfflineCoins.toLocaleString()} 🪙`;
+  document.getElementById('offlineModal').classList.add('open');
+}
+
+document.getElementById('btnClaimOffline').addEventListener('click', () => {
+  if (pendingOfflineCoins > 0) {
+    state.coins += pendingOfflineCoins;
+    playSound(450, 960, 0.25);
+    triggerHaptic('notification', 'success');
+    showFloatingText(`+${pendingOfflineCoins.toLocaleString()} 🪙!`, window.innerWidth / 2, window.innerHeight * 0.4, true);
+    pendingOfflineCoins = 0;
+  }
+  state.lastOnlineTs = Date.now();
+  document.getElementById('offlineModal').classList.remove('open');
+  updateUI();
+});
+
+// ============================================================================
+// 🎡 #3. ЕЖЕДНЕВНАЯ КОСМО-РУЛЕТКА
+// ============================================================================
+const WHEEL_SECTORS = [
+  { label: '500 🪙',   color: '#1e3a8a', type: 'coins',    mult: 12 },
+  { label: '5 💎',     color: '#0e7490', type: 'crystals', amount: 5 },
+  { label: 'ТУРБО x3', color: '#701a75', type: 'turbo',    sec: 25 },
+  { label: '1500 🪙',  color: '#15803d', type: 'coins',    mult: 35 },
+  { label: '15 💎',    color: '#0369a1', type: 'crystals', amount: 15 },
+  { label: 'ДЖЕКПОТ',  color: '#b45309', type: 'jackpot',  mult: 80 }
+];
+let wheelAngle = 0;
+let isWheelSpinning = false;
+
+function drawWheel() {
+  const canvas = document.getElementById('wheelCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 130, cy = 130, r = 124;
+  const step = (Math.PI * 2) / WHEEL_SECTORS.length;
+
+  ctx.clearRect(0, 0, 260, 260);
+  WHEEL_SECTORS.forEach((sec, i) => {
+    const start = wheelAngle + i * step - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, start + step);
+    ctx.closePath();
+    ctx.fillStyle = sec.color;
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + step / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(sec.label, r - 14, 4);
+    ctx.restore();
+  });
+}
+
+function updateWheelUI() {
+  const now = Date.now();
+  const cdMs = 24 * 3600 * 1000;
+  const leftMs = Math.max(0, (state.lastFreeSpinTs || 0) + cdMs - now);
+  const freeBtn = document.getElementById('btnSpinFree');
+  const crBtn = document.getElementById('btnSpinCrystals');
+  const dot = document.getElementById('wheelDot');
+
+  if (dot) dot.classList.toggle('ready', leftMs === 0);
+  if (freeBtn) {
+    freeBtn.disabled = isWheelSpinning || leftMs > 0;
+    if (leftMs > 0) {
+      const h = Math.floor(leftMs / 3600000);
+      const m = Math.floor((leftMs % 3600000) / 60000);
+      freeBtn.innerText = `⏳ Бесплатно через ${h}ч ${m}м`;
+    } else {
+      freeBtn.innerText = '🎁 КРУТИТЬ БЕСПЛАТНО';
+    }
+  }
+  if (crBtn) crBtn.disabled = isWheelSpinning || (state.spaceCrystals || 0) < 15;
+}
+
+function spinWheel(isFree) {
+  if (isWheelSpinning) return;
+  if (isFree) {
+    if (Date.now() - (state.lastFreeSpinTs || 0) < 24 * 3600 * 1000) return;
+    state.lastFreeSpinTs = Date.now();
+  } else {
+    if ((state.spaceCrystals || 0) < 15) return;
+    state.spaceCrystals -= 15;
+  }
+
+  isWheelSpinning = true;
+  updateWheelUI();
+  document.getElementById('wheelResultMsg').innerText = 'Вращаем барабан... 🍀';
+
+  const winIdx = Math.floor(Math.random() * WHEEL_SECTORS.length);
+  const step = (Math.PI * 2) / WHEEL_SECTORS.length;
+  const targetStop = (Math.PI * 2) - (winIdx + 0.5) * step;
+  const totalSpin = Math.PI * 2 * 6 + ((targetStop - (wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
+  const startAngle = wheelAngle;
+  const startTs = performance.now();
+  const duration = 3200;
+
+  function animWheel(ts) {
+    const t = Math.min(1, (ts - startTs) / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    wheelAngle = startAngle + totalSpin * ease;
+    drawWheel();
+    if (t < 1) {
+      requestAnimationFrame(animWheel);
+    } else {
+      isWheelSpinning = false;
+      const prize = WHEEL_SECTORS[winIdx];
+      const baseScale = Math.round(35 * Math.pow(1.22, state.level - 1) * getGoldMultiplier());
+      let msg = '';
+
+      if (prize.type === 'coins') {
+        const gain = baseScale * prize.mult;
+        state.coins += gain;
+        msg = `🎉 Выигрыш: +${gain.toLocaleString()} 🪙!`;
+      } else if (prize.type === 'crystals') {
+        state.spaceCrystals = (state.spaceCrystals || 0) + prize.amount;
+        msg = `💎 Выигрыш: +${prize.amount} кристаллов!`;
+      } else if (prize.type === 'jackpot') {
+        const gain = baseScale * prize.mult;
+        state.coins += gain;
+        state.spaceCrystals = (state.spaceCrystals || 0) + 25;
+        msg = `👑 ДЖЕКПОТ! +${gain.toLocaleString()} 🪙 и +25 💎!`;
+      } else if (prize.type === 'turbo') {
+        turboMultiplier = 3;
+        document.body.classList.add('turbo-mode');
+        clearTimeout(turboTimeout);
+        turboTimeout = setTimeout(() => {
+          turboMultiplier = 1;
+          document.body.classList.remove('turbo-mode');
+          updateUI();
+        }, prize.sec * 1000);
+        msg = `🚀 ТУРБО x3 НА ${prize.sec} СЕКУНД!`;
+      }
+
+      document.getElementById('wheelResultMsg').innerText = msg;
+      playSound(450, 1020, 0.3);
+      triggerHaptic('notification', 'success');
+      updateUI();
+      updateWheelUI();
+    }
+  }
+  requestAnimationFrame(animWheel);
+}
+
+document.getElementById('btnOpenWheel').addEventListener('click', () => {
+  drawWheel();
+  updateWheelUI();
+  document.getElementById('wheelModal').classList.add('open');
+});
+document.getElementById('btnCloseWheel').addEventListener('click', () => {
+  document.getElementById('wheelModal').classList.remove('open');
+});
+document.getElementById('btnSpinFree').addEventListener('click', () => spinWheel(true));
+document.getElementById('btnSpinCrystals').addEventListener('click', () => spinWheel(false));
+
+// ============================================================================
+// 🪐 #5. КОСМИЧЕСКИЕ ЭКСПЕДИЦИИ ДЛЯ СВОБОДНЫХ ПЕТОВ
+// ============================================================================
+const EXPEDITION_ZONES = [
+  { id: 'moon',   name: 'Луна-7 (Разведка)', durationSec: 1800,  coinMult: 25,  crystals: 6,  icon: '🌘' },
+  { id: 'mars',   name: 'Красный Каньон',    durationSec: 5400,  coinMult: 75,  crystals: 16, icon: '🔴' },
+  { id: 'nebula', name: 'Туманность Ориона', durationSec: 14400, coinMult: 200, crystals: 40, icon: '🌌' }
+];
+
+function updateExpeditionsDot() {
+  if (!state.expeditions) state.expeditions = {};
+  const now = Date.now();
+  const hasDone = Object.values(state.expeditions).some(exp => exp && now >= exp.endTs);
+  const dot = document.getElementById('expDot');
+  if (dot) dot.classList.toggle('ready', hasDone);
+}
+
+function renderExpeditions() {
+  if (!state.expeditions) state.expeditions = {};
+  const list = document.getElementById('expeditionsList');
+  list.innerHTML = '';
+  const now = Date.now();
+
+  const busyPetIds = Object.values(state.expeditions).map(e => e && e.petId).filter(Boolean);
+  const freePets = state.ownedPets
+    .filter(id => !state.equippedPets.includes(id) && !busyPetIds.includes(id))
+    .map(id => PETS.find(p => p.id === id))
+    .filter(Boolean);
+
+  EXPEDITION_ZONES.forEach(zone => {
+    const active = state.expeditions[zone.id];
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    const estCoins = Math.round(50 * Math.pow(1.22, state.level - 1) * zone.coinMult * getGoldMultiplier());
+
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+
+    if (active) {
+      const pet = PETS.find(p => p.id === active.petId);
+      const leftSec = Math.max(0, Math.ceil((active.endTs - now) / 1000));
+      if (leftSec === 0) {
+        btn.style.background = '#16a34a';
+        btn.innerText = 'Забрать!';
+        btn.addEventListener('click', () => {
+          state.coins += active.coins;
+          state.spaceCrystals = (state.spaceCrystals || 0) + active.crystals;
+          delete state.expeditions[zone.id];
+          playSound(450, 980, 0.25);
+          triggerHaptic('notification', 'success');
+          updateUI();
+          updateExpeditionsDot();
+          renderExpeditions();
+        });
+      } else {
+        const m = Math.floor(leftSec / 60);
+        const s = String(leftSec % 60).padStart(2, '0');
+        btn.disabled = true;
+        btn.innerText = `⏳ ${m}:${s}`;
+      }
+      div.innerHTML = `
+        <div>
+          <div style="font-weight:800;font-size:13px;">${zone.icon} ${zone.name}</div>
+          <div style="font-size:11px;color:#38bdf8;">В походе: ${pet ? pet.name : 'Пет'} • Приз: ${active.coins.toLocaleString()} 🪙 +${active.crystals} 💎</div>
+        </div>
+      `;
+    } else {
+      if (freePets.length > 0) {
+        btn.style.background = '#0284c7';
+        btn.innerText = 'Отправить';
+        btn.addEventListener('click', () => {
+          const chosenPet = freePets[0];
+          state.expeditions[zone.id] = {
+            petId: chosenPet.id,
+            endTs: Date.now() + zone.durationSec * 1000,
+            coins: estCoins,
+            crystals: zone.crystals
+          };
+          playSound(380, 740, 0.18);
+          updateUI();
+          renderExpeditions();
+        });
+      } else {
+        btn.disabled = true;
+        btn.innerText = 'Нет петов';
+      }
+      div.innerHTML = `
+        <div>
+          <div style="font-weight:800;font-size:13px;">${zone.icon} ${zone.name} (${zone.durationSec / 60} мин)</div>
+          <div style="font-size:11px;color:#94a3b8;">Награда: ~${estCoins.toLocaleString()} 🪙 и +${zone.crystals} 💎</div>
+        </div>
+      `;
+    }
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenExpeditions').addEventListener('click', () => {
+  renderExpeditions();
+  document.getElementById('expeditionsModal').classList.add('open');
+});
+document.getElementById('btnCloseExpeditions').addEventListener('click', () => {
+  document.getElementById('expeditionsModal').classList.remove('open');
+});
+
+setInterval(() => {
+  updateWheelUI();
+  updateExpeditionsDot();
+  if (document.getElementById('expeditionsModal')?.classList.contains('open')) renderExpeditions();
+}, 1000);
+
+checkOfflineEarnings();
+updateWheelUI();
+updateExpeditionsDot();
 
 updateUI();
 preloadRelevantAssets();
