@@ -3903,6 +3903,59 @@ checkOfflineEarnings();
 updateWheelUI();
 updateExpeditionsDot();
 
+// ============================================================================
+// 📂 ЕДИНОЕ МЕНЮ «ЕЩЁ» И ОБЩИЙ ИНДИКАТОР НАГРАД
+// ============================================================================
+function updateMoreHubIndicators() {
+  const now = Date.now();
+  const hasWheel = (now - (state.lastFreeSpinTs || 0)) >= 24 * 3600 * 1000;
+  const hasExp = Object.values(state.expeditions || {}).some(e => e && now >= e.endTs);
+  const hasQuest = Array.isArray(state.quests) && state.quests.some(q => q.progress >= q.target);
+  const taps = state.totalTaps || 0;
+  const claimedAch = state.claimedAchievements || [];
+  const hasAch = TAP_ACHIEVEMENTS.some(a => taps >= a.target && !claimedAch.includes(a.id));
+  const curDay = getCurrentDecemberDay();
+  const claimedAdv = state.claimedAdventDays || [];
+  const hasAdv = state.adventForceAll
+    ? Array.from({ length: 31 }, (_, i) => i + 1).some(d => !claimedAdv.includes(d))
+    : !claimedAdv.includes(curDay);
+
+  const anyReady = hasWheel || hasExp || hasQuest || hasAch || hasAdv;
+  const mainDot = document.getElementById('moreHubDot');
+  if (mainDot) mainDot.classList.toggle('ready', anyReady);
+
+  const badges = [
+    ['wheelSubBadge', hasWheel],
+    ['expSubBadge', hasExp],
+    ['questSubBadge', hasQuest],
+    ['achSubBadge', hasAch],
+    ['adventSubBadge', hasAdv]
+  ];
+  badges.forEach(([id, active]) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = active ? '• 🎁!' : '';
+  });
+}
+
+document.getElementById('btnOpenMoreHub').addEventListener('click', () => {
+  updateMoreHubIndicators();
+  document.getElementById('moreHubModal').classList.add('open');
+});
+document.getElementById('btnCloseMoreHub').addEventListener('click', () => {
+  document.getElementById('moreHubModal').classList.remove('open');
+});
+
+['btnOpenWheel', 'btnOpenExpeditions', 'btnOpenQuests', 'btnOpenAchievements', 'btnOpenAdvent'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', () => {
+    document.getElementById('moreHubModal').classList.remove('open');
+  });
+});
+
+setInterval(updateMoreHubIndicators, 1000);
+updateMoreHubIndicators();
+
+
+
 updateUI();
 preloadRelevantAssets();
 
