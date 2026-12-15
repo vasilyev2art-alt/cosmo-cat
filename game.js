@@ -1725,10 +1725,9 @@ function getAdventDayReward(day) {
 function updateAdventDot() {
   const curDay = getCurrentDecemberDay();
   const claimed = state.claimedAdventDays || [];
-  let hasReady = false;
-  for (let d = 1; d <= curDay; d++) {
-    if (!claimed.includes(d)) { hasReady = true; break; }
-  }
+  const hasReady = state.adventForceAll
+    ? Array.from({ length: 31 }, (_, i) => i + 1).some(d => !claimed.includes(d))
+    : !claimed.includes(curDay);
   const dot = document.getElementById('adventDot');
   if (dot) dot.classList.toggle('ready', hasReady);
 }
@@ -1759,15 +1758,18 @@ function renderAdventCalendar() {
 
   for (let day = 1; day <= 31; day++) {
     const isClaimed = claimed.includes(day);
-    const isAvailable = day <= curDay && !isClaimed;
+    const isAvailable = !isClaimed && (state.adventForceAll ? true : day === curDay);
+    const isMissed = !isClaimed && !isAvailable && day < curDay;
     const reward = getAdventDayReward(day);
 
     const cell = document.createElement('div');
     cell.className = `advent-cell ${day === 31 ? 'day-31' : ''} ${isClaimed ? 'claimed' : (isAvailable ? 'available' : 'locked')}`;
 
+    const statusIcon = isClaimed ? '✅' : (isAvailable ? reward.icon : (isMissed ? '❌' : '🔒'));
+
     cell.innerHTML = `
       <div style="font-size:11px;font-weight:800;color:#94a3b8;">${day} дек</div>
-      <div style="font-size:22px;line-height:1.1;">${isClaimed ? '✅' : (isAvailable ? reward.icon : '🔒')}</div>
+      <div style="font-size:22px;line-height:1.1;">${statusIcon}</div>
       <div style="font-size:10px;font-weight:700;color:#fbbf24;">${reward.coins.toLocaleString()} 🪙</div>
       <div style="font-size:10px;font-weight:700;color:#38bdf8;">+${reward.crystals} 💎</div>
     `;
