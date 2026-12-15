@@ -1673,6 +1673,29 @@ body.quake-mode {
 .shop-item.ach-legendary { border-color: #f59e0b; box-shadow: 0 0 12px rgba(245, 158, 11, 0.25); }
 .shop-item.ach-mythic    { border-color: #e11d48; box-shadow: 0 0 15px rgba(225, 29, 72, 0.35); }
 
+/* Космо-Рулетка */
+.wheel-stage {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin: 8px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wheel-pointer {
+  position: absolute;
+  top: -12px;
+  font-size: 26px;
+  z-index: 5;
+  filter: drop-shadow(0 2px 4px #000);
+}
+#wheelCanvas {
+  border-radius: 50%;
+  border: 4px solid #fbbf24;
+  box-shadow: 0 0 25px rgba(251, 191, 36, 0.45);
+}
+
 /* Автоматический масштаб интерфейса на ПК (аналог 3x Ctrl +) */
 @media (min-width: 600px) and (min-height: 680px) {
   body {
