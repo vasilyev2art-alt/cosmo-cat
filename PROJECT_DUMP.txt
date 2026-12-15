@@ -68,6 +68,7 @@
 ./minigames/crash/crash.js
 ./minigames/flight
 ./minigames/flight/flight.js
+./minigames/flight/img
 ./minigames/jump
 ./minigames/jump/jump.js
 ./raw_img
@@ -112,6 +113,10 @@
 ./raw_img/bird/7.jpg
 ./raw_img/bird/8.jpg
 ./raw_img/bird/9.jpg
+./raw_img/boosts
+./raw_img/boosts/bag.jpg
+./raw_img/boosts/gift.jpg
+./raw_img/boosts/lightning.jpg
 ./raw_img/cat_crit
 ./raw_img/cat_crit/1.jpg
 ./raw_img/cat_hit
