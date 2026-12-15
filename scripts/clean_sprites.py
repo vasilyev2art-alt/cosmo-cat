@@ -49,8 +49,8 @@ def remove_green_screen(img_path, out_path):
         bottom = min(h, bbox[3] + PADDING)
         result = result.crop((left, top, right, bottom))
 
-    norm_out = out_path.replace("\\", "/")
-    is_small_item = os.path.basename(out_path).startswith(("gear", "pet")) or norm_out.startswith("minigames/")
+        norm_out = out_path.replace("\\", "/")
+    is_small_item = os.path.basename(out_path).startswith(("gear", "pet", "bag", "gift", "lightning")) or norm_out.startswith("minigames/")
     max_side = MAX_ITEM_SIZE if is_small_item else MAX_HERO_SIZE
     if max(result.size) > max_side:
         result.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
@@ -62,6 +62,7 @@ def remove_green_screen(img_path, out_path):
 
 
 MINIGAME_FOLDERS = ("flight", "crash", "jump")
+DIRECT_ROOT_FOLDERS = ("boosts",)
 
 
 def process_minigame_dir(src_dir, dst_dir, valid_exts):
@@ -100,10 +101,15 @@ def main():
         if not os.path.isdir(cat_path):
             continue
 
-        # 2. Если папка в raw_img называется flight / crash / jump — сохраняем в minigames/<имя>/img с исходными именами
+              # 2. Если папка в raw_img называется flight / crash / jump — сохраняем в minigames/<имя>/img с исходными именами
         if category.lower() in MINIGAME_FOLDERS:
             mg_out = os.path.join("minigames", category.lower(), "img")
             process_minigame_dir(cat_path, mg_out, valid_exts)
+            continue
+
+        # 2.1. Папка boosts -> сохраняем в img/ с исходными именами (bag.webp, gift.webp, lightning.webp)
+        if category.lower() in DIRECT_ROOT_FOLDERS:
+            process_minigame_dir(cat_path, OUT_DIR, valid_exts)
             continue
 
         # 3. Обычные категории основного кликера (Cat, Dog, gear, pet и т.д.)
