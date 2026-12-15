@@ -2123,7 +2123,9 @@ function openLevelChest(completedLevel) {
 
   const giftBtn = document.createElement('div');
   giftBtn.className = 'level-gift-boost';
-  giftBtn.innerText = boss ? '🏆' : '🎁';
+  giftBtn.innerHTML = boss
+    ? '🏆'
+    : `<img src="img/gift.webp" alt="🎁" onerror="this.outerHTML='🎁'">`;
   giftBtn.title = `Забрать награду: +${reward.toLocaleString()} 🪙`;
 
   const giftObj = { el: giftBtn, reward, timer: null, collected: false };
@@ -2995,7 +2997,9 @@ function spawnRandomBoost() {
   const boostBtn = document.createElement('div');
   boostBtn.className = 'random-boost';
   const isCoinBag = Math.random() < 0.4;
-  boostBtn.innerText = isCoinBag ? '💰' : '⚡';
+  boostBtn.innerHTML = isCoinBag
+    ? `<img src="img/bag.webp" alt="💰" onerror="this.outerHTML='💰'">`
+    : `<img src="img/lightning.webp" alt="⚡" onerror="this.outerHTML='⚡'">`;
 
   boostBtn.style.left = Math.max(20, Math.random() * (window.innerWidth - 90)) + 'px';
   boostBtn.style.top = Math.max(100, Math.random() * (window.innerHeight - 160)) + 'px';
