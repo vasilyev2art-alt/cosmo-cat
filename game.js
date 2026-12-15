@@ -1182,9 +1182,10 @@ function applyCheatCode() {
       const savedMusic = state.musicEnabled !== false;
       const savedSound = state.soundEnabled !== false;
       const savedVibro = state.vibroEnabled !== false;
-      const savedTaps = state.totalTaps || 0;
+           const savedTaps = state.totalTaps || 0;
       const savedAch = state.claimedAchievements || [];
       const savedAdvent = state.claimedAdventDays || [];
+      const savedPromos = state.usedPromos || [];
 
       state = {
         coins: startCoins,
@@ -1210,7 +1211,8 @@ function applyCheatCode() {
         taxPerSec: 0,
         totalTaps: savedTaps,
         claimedAchievements: savedAch,
-        claimedAdventDays: savedAdvent
+        claimedAdventDays: savedAdvent,
+        usedPromos: savedPromos
       };
       levelTimerLeft = getLevelTimeLimit(1);
       advanceQuest('none', 0);
@@ -1480,8 +1482,6 @@ document.getElementById('btnCloseGamesHub').addEventListener('click', () => {
   isPaused = false;
   document.getElementById('gamesHubModal').classList.remove('open');
 });
-
-// Бесконечная покупка Когтей (+0.2 за уровень)
 
 
 // Бесконечная покупка Когтей (+0.2 за уровень)
