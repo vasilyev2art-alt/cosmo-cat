@@ -28,11 +28,8 @@
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
                     <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
            <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
-      <button class="badge quests-btn" id="btnOpenWheel" title="Космо-Рулетка">🎡 <span class="quest-dot" id="wheelDot"></span></button>
-      <button class="badge quests-btn" id="btnOpenExpeditions" title="Экспедиции петов">🪐 <span class="quest-dot" id="expDot"></span></button>
-      <button class="badge quests-btn" id="btnOpenAdvent" title="Адвент-календарь">🎄 <span class="quest-dot" id="adventDot"></span></button>
-      <button class="badge quests-btn" id="btnOpenAchievements" title="Достижения">🏆 <span class="quest-dot" id="achDot"></span></button>
-      <button class="badge quests-btn" id="btnOpenQuests" title="Задания">🎯 <span class="quest-dot" id="questDot"></span></button>
+           <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
+      <button class="badge quests-btn" id="btnOpenMoreHub" title="Ещё">📂 Ещё <span class="quest-dot" id="moreHubDot"></span></button>
       <button class="badge settings-gear-btn" id="btnOpenSettings" title="Настройки">⚙️</button>
     </div>
 
@@ -326,6 +323,73 @@
             <button class="shop-buy-btn" id="btnHubLaunchJump" style="background:#0284c7;">Играть</button>
     </div>
   </div>
+
+    <!-- Меню «Ещё» (Активности и награды) -->
+  <div class="modal-overlay" id="moreHubModal">
+    <div class="modal-header">
+      <div class="modal-title">📂 Активности и Награды</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseMoreHub">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Выбери раздел, чтобы забрать награды или отправить петов в поход:
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🎡</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Рулетка <span id="wheelSubBadge" style="color:#4ade80;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Ежедневное колесо фортуны с монетами, 💎 и джекпотом</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenWheel" style="background:#7c3aed;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🪐</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Экспедиции Петов <span id="expSubBadge" style="color:#4ade80;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Отправляй свободных питомцев за 🪙 и 💎</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenExpeditions" style="background:#0284c7;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🎯</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Задания <span id="questSubBadge" style="color:#4ade80;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Выполняй поручения штаба за монеты</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenQuests" style="background:#d97706;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🏆</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Достижения <span id="achSubBadge" style="color:#4ade80;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Награды за общее количество кликов по реактору</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenAchievements" style="background:#2563eb;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🎄</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Адвент <span id="adventSubBadge" style="color:#4ade80;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Новогодний календарь с ежедневными подарками</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenAdvent" style="background:#16a34a;">Открыть</button>
+    </div>
+  </div>
+
 
   <!-- Мини-игра: Космо-Прыжок (Doodle Jump в космосе) -->
   <div class="modal-overlay flight-overlay" id="jumpModal">
