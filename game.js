@@ -1468,6 +1468,21 @@ document.getElementById('btnCloseQuests').addEventListener('click', () => {
 });
 advanceQuest('none', 0);
 
+// ============================================================================
+// 🎮 ХАБ МИНИ-ИГР (Логика каждой игры вынесена в minigames/*)
+// ============================================================================
+document.getElementById('btnOpenGamesHub').addEventListener('click', () => {
+  isPaused = true;
+  document.getElementById('gamesHubModal').classList.add('open');
+});
+
+document.getElementById('btnCloseGamesHub').addEventListener('click', () => {
+  isPaused = false;
+  document.getElementById('gamesHubModal').classList.remove('open');
+});
+
+// Бесконечная покупка Когтей (+0.2 за уровень)
+
 
 // Бесконечная покупка Когтей (+0.2 за уровень)
 document.getElementById('btnUpgradePower').addEventListener('click', () => {
