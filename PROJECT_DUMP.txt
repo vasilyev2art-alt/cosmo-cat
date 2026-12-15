@@ -68,6 +68,8 @@
 ./minigames/crash/crash.js
 ./minigames/flight
 ./minigames/flight/flight.js
+./minigames/jump
+./minigames/jump/jump.js
 ./raw_img
 ./raw_img/Cat
 ./raw_img/Cat/cat1.jpg
