@@ -337,7 +337,8 @@ FILE: index.html
           <li>👆 <b>Веди пальцем</b> (или мышкой) влево и вправо, чтобы уклоняться от астероидов ☄️.</li>
           <li>🪙 <b>Собирай монеты</b> — они зачислятся на основной счёт после полёта.</li>
           <li>💎 <b>Собирай кристаллы</b> и сбивай астероиды лазером — за них качается корабль внизу.</li>
-                   <li>⚡ <b>Лови батареи</b> (до 3 лазеров веером) и редкий <b>Гипер-Луч</b> 🔆 на 7.5 сек.</li>
+          <li>⚡ <b>Лови батареи</b> (до 3 лазеров веером), редкий <b>Гипер-Луч</b> 🔆 на 5 сек, <b>Часики</b> ⏳ и <b>Энергию</b> ⚡ (×2 добыча).</li>
+
           <li>⏸️ Нажми <b>Паузу</b> вверху, чтобы спокойно прокачать корабль прямо в полёте.</li>
         </ul>
         <button class="rebirth-btn" id="btnStartFlightIntro" style="margin-top:10px;">🚀 ПОЕХАЛИ!</button>
@@ -529,8 +530,12 @@ FILE: index.html
 
   <script src="balance.js?v=62"></script>
   <script src="game.js?v=62"></script>
+  <script src="minigames/flight/flight.js?v=62"></script>
+  <script src="minigames/crash/crash.js?v=62"></script>
+  <script src="minigames/jump/jump.js?v=62"></script>
 </body>
 </html>
+
 
 
 =========================================
