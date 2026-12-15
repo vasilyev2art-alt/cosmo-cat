@@ -136,6 +136,8 @@
 ./raw_img/gear/6.jpg
 ./raw_img/gear/7.jpg
 ./raw_img/gear/8.jpg
+./raw_img/jump
+./raw_img/jump/keep.txt
 ./raw_img/pet
 ./raw_img/pet/1.jpg
 ./raw_img/pet/2.jpg
