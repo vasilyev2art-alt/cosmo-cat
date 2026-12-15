@@ -3,49 +3,76 @@
 // ============================================================================
 const FLIGHT_CONFIG = {
   // 1. Скорость и разгон
-  baseSpeedMult: 0.85,        // Стартовая скорость потока
-  accelPerSec: 0.015,         // Плавный разгон в секунду
-  maxSpeedMult: 2.3,          // Потолок разгона от времени
-  shipFollowSmooth: 15,       // Плавность следования корабля за пальцем
+  baseSpeedMult: 0.85,
+  accelPerSec: 0.014,
+  maxSpeedMult: 2.3,
+  shipFollowSmooth: 16,
 
-  // 2. Вращение метеоритов (медленное и солидное)
-  bigMeteorRotSpeed: 0.7,     // Макс. скорость вращения больших метеоритов (рад/с)
-  smallMeteorRotSpeed: 1.4,   // Макс. скорость вращения осколков (рад/с)
+  // 2. Стрельба (в 3 раза быстрее при удержании + бонусный выстрел за тап)
+  baseLaserCd: 1.15,          // Было 3.5с -> стало 1.15с
+  minLaserCd: 0.30,           // Потолок прокачки
+  tapShotCooldown: 0.14,      // Анти-спам задержка для тап-выстрела (сек)
 
-  // 3. Оружие и бонусы времени
-  baseLaserCd: 3.5,           // Базовая перезарядка лазера (сек)
-  minLaserCd: 0.9,            // Минимальная перезарядка при макс. прокачке
-  hyperBeamDuration: 5.0,     // Длительность прямого Гипер-Луча (сек)
-  hyperBeamChanceFrom5: 0.25, // Шанс Гипер-Луча из метеора 5 (остальное — батарея лазера)
-  slowClockFactor: 0.55,      // Во сколько раз Часики ⏳ замедляют полёт
-  slowClockDuration: 5.5,     // Длительность замедления от Часиков (сек)
-  energyBoostFactor: 1.45,    // Во сколько раз Энергия ⚡ ускоряет полёт
-  energyBoostDuration: 4.5,   // Длительность ускорения от Энергии (сек)
-  energyLootMult: 2.0,        // Множитель монет/кристаллов во время Энергии ⚡
+  // 3. Здоровье и щит корабля
+  maxShipHp: 3,
+  invulnDuration: 1.25,       // Неуязвимость после удара (сек)
+  weaponDuration: 10.0,       // Длительность сюрприз-пушек (сек)
 
-  // 4. Параметры метеоритов 1–6
+  // 4. Импульсный лазер (жарит, потом остывает)
+  pulseLaserFireTime: 1.2,    // Сколько секунд жарит лучом
+  pulseLaserCoolTime: 1.4,    // Сколько секунд остывает
+  pulseLaserTickCd: 0.14,     // Интервал тика урона
+  pulseLaserTickDmg: 0.45,    // Урон за один тик прожарки
+
+  // 5. Временные эффекты
+  slowClockFactor: 0.55,
+  slowClockDuration: 5.5,
+  energyBoostFactor: 1.45,
+  energyBoostDuration: 4.5,
+  energyLootMult: 2.0,
+
+  // 6. Три класса метеоритов (малые, средние, огромные)
   spawnIntervalStart: 0.95,
   spawnIntervalMin: 0.38,
-  armoredMeteor2Hp: 3,        // Сколько попаданий до сброса брони у метеора 2 (затем он становится 3)
-  bigMeteorHp: 2,             // Прочность остальных больших метеоритов
-  bigMeteorRadiusMin: 25,
-  bigMeteorRadiusMax: 33,
-  smallMeteorRadiusMin: 13,
-  smallMeteorRadiusMax: 17,
-  splitCountMin: 2,
-  splitCountMax: 3,
+  meteorClasses: {
+    small: {
+      hp: 1.0,
+      shipDmg: 1,
+      rMin: 12, rMax: 16,
+      vyMin: 185, vyMax: 245,
+      rotMax: 2.4,
+      splitCount: 0,
+      lootChance: 0.72
+    },
+    medium: {
+      hp: 2.0,
+      shipDmg: 2,
+      rMin: 22, rMax: 28,
+      vyMin: 135, vyMax: 175,
+      rotMax: 1.15,
+      splitCount: 2,
+      lootChance: 0.45
+    },
+    huge: {
+      hp: 3.5,
+      shipDmg: 3,
+      rMin: 34, rMax: 42,
+      vyMin: 90, vyMax: 125,
+      rotMax: 0.55,
+      splitCount: 3,
+      lootChance: 0.85
+    }
+  },
 
-  // Веса появления метеоритов 1..6 (чем больше число, тем чаще летит)
   meteorWeights: [
-    { type: 6, weight: 28 },  // 6 (лавовый) — мешки с монетами
-    { type: 3, weight: 22 },  // 3 (каменный) — базовый
-    { type: 4, weight: 20 },  // 4 (кристальный) — кристаллы 💎
-    { type: 1, weight: 12 },  // 1 (энергетический) — часики ⏳ и энергия ⚡
-    { type: 2, weight: 10 },  // 2 (бронированный) — теряет броню и становится 3
-    { type: 5, weight: 8 }    // 5 (с антеннами) — апгрейды лазера 🔋 / 🔆
+    { type: 6, weight: 28 },  // Лавовый — монеты
+    { type: 3, weight: 22 },  // Каменный — базовый
+    { type: 4, weight: 20 },  // Кристальный — кристаллы
+    { type: 1, weight: 12 },  // Синий — часики / энергия / щит
+    { type: 2, weight: 10 },  // Бронированный
+    { type: 5, weight: 8 }    // Техно с антеннами — сюрприз-пушки
   ],
 
-  // 5. Графика (папка minigames/flight/img/)
   sprites: {
     ship: 'minigames/flight/img/ship.webp',
     meteors: {
@@ -62,6 +89,20 @@ const FLIGHT_CONFIG = {
     energy:   'minigames/flight/img/energy.webp'
   }
 };
+
+const WEAPON_META = {
+  normal:      { name: 'Плазма',          icon: '🔫', color: '#f43f5e' },
+  spread:      { name: 'Веер x4',         icon: '🔱', color: '#fb923c' },
+  homing:      { name: 'Самонаводка',     icon: '🎯', color: '#a855f7' },
+  wave:        { name: 'Плазма-Волна',    icon: '🌊', color: '#38bdf8' },
+  multiaxis:   { name: 'Круговой залп',   icon: '✳️', color: '#facc15' },
+  wallBounce:  { name: 'Рикошет (стены)', icon: '📐', color: '#4ade80' },
+  chainBounce: { name: 'Цепной рикошет',  icon: '⚡', color: '#22d3ee' },
+  piercing:    { name: 'Рельсотрон x2',   icon: '☄️', color: '#e879f9' },
+  shotgun:     { name: 'Дробовик',        icon: '💥', color: '#f97316' },
+  pulseLaser:  { name: 'Импульс-Лазер',   icon: '🔆', color: '#38bdf8' }
+};
+
 const flightImages = { ship: null, meteors: {}, moneyBag: null, crystal: null, clock: null, energy: null };
 
 function loadFlightSprite(src, onReady) {
@@ -95,25 +136,35 @@ const flightState = {
   shipY: 380,
   shipR: 18,
   shipTilt: 0,
-  laserCount: 1,
+  shipHp: 3,
+  hasShield: false,
+  invulnTimer: 0,
+  isPointerDown: false,
+  tapCooldown: 0,
+  weaponType: 'normal',
+  weaponTimer: 0,
+  pulsePhaseTimer: 0,
+  pulseCooling: false,
+  pulseTickTimer: 0,
   obstacles: [],
   drops: [],
   lasers: [],
   particles: [],
+  shards: [],
+  waves: [],
   stars: [],
   spawnTimer: 0,
-  laserTimer: 1.5,
-  beamTimer: 0,
+  laserTimer: 0.4,
   slowTimer: 0,
   energyTimer: 0
 };
 
 function getFlightLaserCd() {
-  return Math.max(FLIGHT_CONFIG.minLaserCd, +(FLIGHT_CONFIG.baseLaserCd - ((state.flFireLvl || 1) - 1) * 0.25).toFixed(2));
+  return Math.max(FLIGHT_CONFIG.minLaserCd, +(FLIGHT_CONFIG.baseLaserCd - ((state.flFireLvl || 1) - 1) * 0.085).toFixed(2));
 }
 
 function getFlightMagnetRadius() {
-  return 26 + ((state.flMagLvl || 1) - 1) * 15;
+  return 28 + ((state.flMagLvl || 1) - 1) * 16;
 }
 
 function getFlightCoinValue() {
@@ -137,6 +188,31 @@ function getTotalFlightBudget() {
 function spendFlightCoins(amount) {
   state.spaceCrystals = Math.max(0, (state.spaceCrystals || 0) - amount);
 }
+
+function setFlightCombatFullscreen(active) {
+  const modal = document.getElementById('flightModal');
+  if (modal) modal.classList.toggle('combat-fullscreen', active);
+  requestAnimationFrame(() => {
+    const canvas = document.getElementById('flightCanvas');
+    if (!canvas || !canvas.parentElement) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width > 50 && rect.height > 50) {
+      canvas.width = Math.floor(rect.width);
+      canvas.height = Math.floor(rect.height);
+      flightState.shipY = canvas.height - 56;
+      flightState.shipX = Math.max(26, Math.min(canvas.width - 26, flightState.shipX));
+      flightState.targetX = Math.max(26, Math.min(canvas.width - 26, flightState.targetX));
+    }
+  });
+}
+
+function updateFlightHpHud() {
+  const hpEl = document.getElementById('flightHpHud');
+  if (!hpEl) return;
+  const hearts = '❤️'.repeat(Math.max(0, flightState.shipHp)) + '🖤'.repeat(Math.max(0, FLIGHT_CONFIG.maxShipHp - flightState.shipHp));
+  hpEl.innerText = flightState.hasShield ? `${hearts}🛡️` : hearts;
+}
+
 function toggleFlightPause(forceState = null) {
   if (!flightState.running) return;
   flightState.paused = forceState !== null ? forceState : !flightState.paused;
@@ -146,6 +222,7 @@ function toggleFlightPause(forceState = null) {
 
   if (flightState.paused) {
     cancelAnimationFrame(flightState.rafId);
+    setFlightCombatFullscreen(false);
     pauseBtn.innerText = '▶️ Пуск';
     pauseBtn.style.background = '#16a34a';
     pauseScreen.classList.add('open');
@@ -154,6 +231,7 @@ function toggleFlightPause(forceState = null) {
     pauseBtn.innerText = '⏸️ Пауза';
     pauseBtn.style.background = '#f59e0b';
     pauseScreen.classList.remove('open');
+    setFlightCombatFullscreen(true);
     flightState.lastTs = performance.now();
     flightState.rafId = requestAnimationFrame(loopFlightGame);
   }
@@ -194,136 +272,309 @@ function pickWeightedMeteorType() {
   return 3;
 }
 
-function spawnBigMeteor(w) {
-  const meteorType = pickWeightedMeteorType();
-  const isArmored = meteorType === 2;
-  const r = FLIGHT_CONFIG.bigMeteorRadiusMin + Math.random() * (FLIGHT_CONFIG.bigMeteorRadiusMax - FLIGHT_CONFIG.bigMeteorRadiusMin);
+function spawnMeteor(w, forcedClass = null, opts = {}) {
+  const meteorType = opts.meteorType || pickWeightedMeteorType();
+  let sizeClass = forcedClass;
+  if (!sizeClass) {
+    const roll = Math.random();
+    if (roll < 0.16) sizeClass = 'huge';
+    else if (roll < 0.56) sizeClass = 'medium';
+    else sizeClass = 'small';
+  }
+
+  const cfg = FLIGHT_CONFIG.meteorClasses[sizeClass];
+  const r = cfg.rMin + Math.random() * (cfg.rMax - cfg.rMin);
+  const isArmored = meteorType === 2 && sizeClass !== 'small';
 
   flightState.obstacles.push({
-    x: r + 8 + Math.random() * (w - (r + 8) * 2),
-    y: -r - 12,
+    x: opts.x !== undefined ? opts.x : r + 10 + Math.random() * (w - (r + 10) * 2),
+    y: opts.y !== undefined ? opts.y : -r - 14,
     r,
     meteorType,
-    isBig: true,
-    hp: isArmored ? FLIGHT_CONFIG.armoredMeteor2Hp : FLIGHT_CONFIG.bigMeteorHp,
+    sizeClass,
+    shipDmg: cfg.shipDmg,
+    hp: isArmored ? cfg.hp + 1.5 : cfg.hp,
+    maxHp: isArmored ? cfg.hp + 1.5 : cfg.hp,
+    isEmptyShard: Boolean(opts.isEmptyShard),
+    lootChance: cfg.lootChance * (opts.fromSplit ? 1.25 : 1.0),
     hitFlash: 0,
-    vx: (Math.random() - 0.5) * 32,
-    vy: 130 + Math.random() * 50,
+    vx: opts.vx !== undefined ? opts.vx : (Math.random() - 0.5) * (sizeClass === 'small' ? 55 : 28),
+    vy: opts.vy !== undefined ? opts.vy : cfg.vyMin + Math.random() * (cfg.vyMax - cfg.vyMin),
     rot: Math.random() * Math.PI * 2,
-    vrot: (Math.random() - 0.5) * 2 * FLIGHT_CONFIG.bigMeteorRotSpeed
+    vrot: (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.6) * cfg.rotMax
   });
 }
 
-function splitMeteorIntoSmall(bigOb) {
-  const count = FLIGHT_CONFIG.splitCountMin + Math.floor(Math.random() * (FLIGHT_CONFIG.splitCountMax - FLIGHT_CONFIG.splitCountMin + 1));
-  for (let i = 0; i < count; i++) {
-    const spread = (i - (count - 1) / 2) * 70 + (Math.random() - 0.5) * 22;
-    const r = FLIGHT_CONFIG.smallMeteorRadiusMin + Math.random() * (FLIGHT_CONFIG.smallMeteorRadiusMax - FLIGHT_CONFIG.smallMeteorRadiusMin);
-    flightState.obstacles.push({
-      x: bigOb.x + (Math.random() - 0.5) * 14,
-      y: bigOb.y + (Math.random() - 0.5) * 10,
-      r,
-      meteorType: bigOb.meteorType,
-      isBig: false,
-      hp: 1,
-      hitFlash: 0,
-      vx: spread,
-      vy: bigOb.vy * (0.95 + Math.random() * 0.2),
+function spawnExplosionFx(x, y, baseColor, scale = 1) {
+  flightState.waves.push({ x, y, r: 6, maxR: 34 * scale, alpha: 0.85, color: baseColor });
+
+  const sparkCount = Math.round(12 * scale);
+  for (let i = 0; i < sparkCount; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = (65 + Math.random() * 145) * scale;
+    flightState.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      size: 2 + Math.random() * 2.5,
+      life: 0.35 + Math.random() * 0.25,
+      maxLife: 0.6,
+      color: i % 2 === 0 ? baseColor : '#fef08a'
+    });
+  }
+
+  const shardCount = Math.round(5 * scale);
+  for (let i = 0; i < shardCount; i++) {
+    const ang = (Math.PI * 2 * i) / shardCount + (Math.random() - 0.5) * 0.5;
+    const spd = (45 + Math.random() * 90) * scale;
+    flightState.shards.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      r: (4 + Math.random() * 4) * scale,
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 2 * FLIGHT_CONFIG.smallMeteorRotSpeed
+      vrot: (Math.random() - 0.5) * 10,
+      life: 0.45 + Math.random() * 0.25,
+      maxLife: 0.7,
+      color: baseColor
     });
   }
 }
-function spawnLootFromSmallMeteor(ob) {
-  let dropType = null;
 
+function splitMeteorIntoSmall(parentOb) {
+  const count = FLIGHT_CONFIG.meteorClasses[parentOb.sizeClass]?.splitCount || 0;
+  if (count <= 0) return;
+  const w = document.getElementById('flightCanvas').width;
+
+  for (let i = 0; i < count; i++) {
+    const spreadVx = (i - (count - 1) / 2) * 95 + (Math.random() - 0.5) * 28;
+    const isEmpty = Math.random() < 0.3;
+    spawnMeteor(w, 'small', {
+      x: parentOb.x + (Math.random() - 0.5) * 16,
+      y: parentOb.y + (Math.random() - 0.5) * 12,
+      vx: spreadVx,
+      vy: parentOb.vy * (1.15 + Math.random() * 0.25),
+      meteorType: isEmpty ? 3 : parentOb.meteorType,
+      isEmptyShard: isEmpty,
+      fromSplit: true
+    });
+  }
+}
+
+function spawnLootFromMeteor(ob) {
+  if (ob.isEmptyShard || Math.random() > ob.lootChance) return;
+
+  let dropType = null;
   if (ob.meteorType === 6) {
-    // Метеор 6 (лавовый) -> Мешки с монетами
     dropType = 'moneyBag';
   } else if (ob.meteorType === 4) {
-    // Метеор 4 (кристальный) -> Кристаллы
     dropType = 'crystal';
   } else if (ob.meteorType === 1) {
-    // Метеор 1 (синий энергетический) -> Часики (замедление) или Энергия (ускорение)
-    dropType = Math.random() < 0.55 ? 'clock' : 'energy';
+    const r = Math.random();
+    if (r < 0.35) dropType = 'shield';
+    else if (r < 0.70) dropType = 'clock';
+    else dropType = 'energy';
   } else if (ob.meteorType === 5) {
-    // Метеор 5 (с антеннами) -> Апгрейды корабля (ствол лазера или Гипер-Луч)
-    dropType = Math.random() < FLIGHT_CONFIG.hyperBeamChanceFrom5 ? 'hyperBeam' : 'battery';
+    dropType = 'weaponBox';
   } else {
-    // Метеор 3 (обычный каменный) -> с шансом 60% падает мелкий лут (монеты или кристалл)
-    if (Math.random() < 0.60) {
-      dropType = Math.random() < 0.75 ? 'moneyBag' : 'crystal';
-    }
+    dropType = Math.random() < 0.75 ? 'moneyBag' : 'crystal';
   }
-
-  if (!dropType) return;
 
   flightState.drops.push({
     x: ob.x,
     y: ob.y,
     r: 15,
     vx: (Math.random() - 0.5) * 35,
-    vy: 130,
+    vy: 135,
     type: dropType
   });
 }
 
-function spawnHitParticles(x, y, color, count = 6) {
-  for (let i = 0; i < count; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const spd = 50 + Math.random() * 110;
-    flightState.particles.push({
-      x,
-      y,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd,
-      life: 0.35 + Math.random() * 0.2,
-      maxLife: 0.55,
-      color
-    });
-  }
-}
-
-function damageMeteor(index) {
+function damageMeteor(index, dmg = 1.0, silent = false) {
   const ob = flightState.obstacles[index];
-  if (!ob) return;
-  ob.hp -= 1;
-  ob.hitFlash = 0.14;
+  if (!ob) return false;
 
-  // Спец-механика Метеора 2: броня отлетает, и он превращается в Метеор 3!
-  if (ob.isBig && ob.meteorType === 2 && ob.hp <= 0) {
+  ob.hp -= dmg;
+  ob.hitFlash = 0.12;
+
+  // Сброс брони у метеора 2
+  if (ob.sizeClass !== 'small' && ob.meteorType === 2 && ob.hp <= 0) {
     ob.meteorType = 3;
-    ob.hp = FLIGHT_CONFIG.bigMeteorHp;
-    ob.r = Math.max(22, ob.r * 0.9);
-    spawnHitParticles(ob.x, ob.y, '#94a3b8', 12);
-    spawnHitParticles(ob.x, ob.y, '#facc15', 6);
-    playSound(260, 130, 0.16);
-    triggerHaptic('impact', 'medium');
-    return;
+    ob.hp = FLIGHT_CONFIG.meteorClasses[ob.sizeClass].hp;
+    ob.r = Math.max(18, ob.r * 0.88);
+    spawnExplosionFx(ob.x, ob.y, '#cbd5e1', 0.9);
+    if (!silent) {
+      playSound(260, 130, 0.14);
+      triggerHaptic('impact', 'medium');
+    }
+    return false;
   }
 
   if (ob.hp > 0) {
-    spawnHitParticles(ob.x, ob.y, ob.meteorType === 2 ? '#cbd5e1' : '#fb923c', 5);
-    playSound(310, 180, 0.08);
-    triggerHaptic('impact', 'light');
-    return;
+    if (!silent) {
+      spawnExplosionFx(ob.x, ob.y, '#fb923c', 0.45);
+      playSound(320, 190, 0.06);
+    }
+    return false;
   }
 
-  // Метеорит разрушен
+  // Полное разрушение метеорита
   flightState.obstacles.splice(index, 1);
-  if (ob.isBig) {
-    spawnHitParticles(ob.x, ob.y, '#f97316', 10);
+  if (ob.sizeClass === 'huge') {
+    spawnExplosionFx(ob.x, ob.y, '#f97316', 1.45);
     splitMeteorIntoSmall(ob);
-    playSound(240, 100, 0.14);
+    spawnLootFromMeteor(ob);
+    playSound(190, 80, 0.18);
+    triggerHaptic('impact', 'heavy');
+  } else if (ob.sizeClass === 'medium') {
+    spawnExplosionFx(ob.x, ob.y, '#fb923c', 1.05);
+    splitMeteorIntoSmall(ob);
+    playSound(250, 110, 0.13);
     triggerHaptic('impact', 'medium');
   } else {
-    spawnHitParticles(ob.x, ob.y, '#38bdf8', 8);
-    spawnLootFromSmallMeteor(ob);
-    playSound(380, 140, 0.11);
+    spawnExplosionFx(ob.x, ob.y, '#38bdf8', 0.75);
+    spawnLootFromMeteor(ob);
+    playSound(380, 150, 0.09);
     triggerHaptic('impact', 'light');
   }
+  return true;
 }
+
+function fireShipWeapons() {
+  const sx = flightState.shipX;
+  const sy = flightState.shipY - 22;
+  const wp = flightState.weaponType;
+
+  if (wp === 'pulseLaser') return; // Импульсный лазер работает потоком в цикле
+
+  if (wp === 'spread') {
+    [-110, -36, 36, 110].forEach(vx => {
+      flightState.lasers.push({ x: sx, y: sy, vx, vy: 610, dmg: 1.0, kind: 'spread', color: '#fb923c' });
+    });
+  } else if (wp === 'homing') {
+    [-12, 12].forEach(offset => {
+      flightState.lasers.push({ x: sx + offset, y: sy + 4, vx: offset * 4, vy: 520, dmg: 1.0, kind: 'homing', color: '#c084fc' });
+    });
+  } else if (wp === 'wave') {
+    flightState.lasers.push({ x: sx, y: sy, baseX: sx, age: 0, vx: 0, vy: 540, dmg: 1.2, kind: 'wave', color: '#38bdf8' });
+  } else if (wp === 'multiaxis') {
+    [
+      { vx: 0, vy: 610 },
+      { vx: -220, vy: 540 },
+      { vx: 220, vy: 540 },
+      { vx: -420, vy: 320 },
+      { vx: 420, vy: 320 }
+    ].forEach(dir => {
+      flightState.lasers.push({ x: sx, y: sy, vx: dir.vx, vy: dir.vy, dmg: 1.0, kind: 'normal', color: '#facc15' });
+    });
+  } else if (wp === 'wallBounce') {
+    [-260, 260].forEach(vx => {
+      flightState.lasers.push({ x: sx, y: sy, vx, vy: 560, dmg: 1.0, kind: 'wallBounce', bounces: 3, color: '#4ade80' });
+    });
+  } else if (wp === 'chainBounce') {
+    flightState.lasers.push({ x: sx, y: sy, vx: 0, vy: 620, dmg: 1.0, kind: 'chainBounce', jumpsLeft: 3, hitIds: [], color: '#22d3ee' });
+  } else if (wp === 'piercing') {
+    flightState.lasers.push({ x: sx, y: sy, vx: 0, vy: 760, dmg: 2.0, kind: 'piercing', pierceLeft: 2, hitIds: [], color: '#e879f9' });
+  } else if (wp === 'shotgun') {
+    for (let i = 0; i < 7; i++) {
+      const vx = (Math.random() - 0.5) * 340;
+      const vy = 520 + Math.random() * 140;
+      flightState.lasers.push({ x: sx, y: sy, vx, vy, dmg: 0.5, kind: 'shotgun', life: 0.55, color: '#f97316' });
+    }
+  } else {
+    flightState.lasers.push({ x: sx, y: sy, vx: 0, vy: 620, dmg: 1.0, kind: 'normal', color: '#f43f5e' });
+  }
+
+  playSound(wp === 'shotgun' ? 240 : 680, wp === 'shotgun' ? 95 : 260, 0.08);
+}
+
+function updateLasersAndCollisions(dt, w) {
+  for (let i = flightState.lasers.length - 1; i >= 0; i--) {
+    const lz = flightState.lasers[i];
+    if (lz.life !== undefined) {
+      lz.life -= dt;
+      if (lz.life <= 0) { flightState.lasers.splice(i, 1); continue; }
+    }
+
+    if (lz.kind === 'wave') {
+      lz.age += dt;
+      lz.y -= lz.vy * dt;
+      lz.x = lz.baseX + Math.sin(lz.age * 14) * 42;
+    } else if (lz.kind === 'homing') {
+      let nearest = null;
+      let minDist = 320;
+      for (const ob of flightState.obstacles) {
+        if (ob.y > lz.y + 40) continue;
+        const d = Math.hypot(ob.x - lz.x, ob.y - lz.y);
+        if (d < minDist) { minDist = d; nearest = ob; }
+      }
+      if (nearest) {
+        const ang = Math.atan2(nearest.y - lz.y, nearest.x - lz.x);
+        const spd = 560;
+        lz.vx += (Math.cos(ang) * spd - lz.vx) * Math.min(1, dt * 8);
+        lz.vy += (-Math.sin(ang) * spd - lz.vy) * Math.min(1, dt * 8);
+      }
+      lz.x += lz.vx * dt;
+      lz.y -= lz.vy * dt;
+    } else {
+      lz.x += lz.vx * dt;
+      lz.y -= lz.vy * dt;
+    }
+
+    if (lz.kind === 'wallBounce' && lz.bounces > 0) {
+      if (lz.x <= 6 || lz.x >= w - 6) {
+        lz.vx *= -1;
+        lz.x = Math.max(7, Math.min(w - 7, lz.x));
+        lz.bounces -= 1;
+        spawnExplosionFx(lz.x, lz.y, '#4ade80', 0.35);
+      }
+    }
+
+    if (lz.y < -35 || lz.y > 1200 || lz.x < -30 || lz.x > w + 30) {
+      flightState.lasers.splice(i, 1);
+      continue;
+    }
+
+    let removeLaser = false;
+    for (let j = flightState.obstacles.length - 1; j >= 0; j--) {
+      const ob = flightState.obstacles[j];
+      if (lz.hitIds && lz.hitIds.includes(ob)) continue;
+
+      const hitR = lz.kind === 'wave' ? ob.r + 22 : ob.r + 7;
+      if (Math.hypot(lz.x - ob.x, lz.y - ob.y) < hitR) {
+        if (lz.hitIds) lz.hitIds.push(ob);
+        damageMeteor(j, lz.dmg);
+
+        if (lz.kind === 'piercing' && lz.pierceLeft > 1) {
+          lz.pierceLeft -= 1;
+        } else if (lz.kind === 'chainBounce' && lz.jumpsLeft > 0) {
+          lz.jumpsLeft -= 1;
+          let nextTarget = null;
+          let bestD = 200;
+          for (const cand of flightState.obstacles) {
+            if (cand === ob || lz.hitIds.includes(cand)) continue;
+            const d = Math.hypot(cand.x - lz.x, cand.y - lz.y);
+            if (d < bestD) { bestD = d; nextTarget = cand; }
+          }
+          if (nextTarget) {
+            const ang = Math.atan2(nextTarget.y - lz.y, nextTarget.x - lz.x);
+            lz.vx = Math.cos(ang) * 640;
+            lz.vy = -Math.sin(ang) * 640;
+          } else {
+            removeLaser = true;
+          }
+        } else {
+          removeLaser = true;
+        }
+        break;
+      }
+    }
+    if (removeLaser) flightState.lasers.splice(i, 1);
+  }
+}
+
 function startFlightGame() {
+  setFlightCombatFullscreen(true);
   const canvas = document.getElementById('flightCanvas');
   const rect = canvas.parentElement.getBoundingClientRect();
   canvas.width = Math.max(260, Math.floor(rect.width));
@@ -334,22 +585,29 @@ function startFlightGame() {
   flightState.lastTs = performance.now();
   flightState.elapsed = 0;
   flightState.earned = 0;
-  flightState.laserCount = 1;
+  flightState.shipHp = FLIGHT_CONFIG.maxShipHp;
+  flightState.hasShield = false;
+  flightState.invulnTimer = 0;
+  flightState.weaponType = 'normal';
+  flightState.weaponTimer = 0;
+  flightState.pulsePhaseTimer = FLIGHT_CONFIG.pulseLaserFireTime;
+  flightState.pulseCooling = false;
   flightState.shipX = canvas.width / 2;
   flightState.targetX = canvas.width / 2;
-  flightState.shipY = canvas.height - 54;
+  flightState.shipY = canvas.height - 56;
   flightState.shipTilt = 0;
   flightState.obstacles = [];
   flightState.drops = [];
   flightState.lasers = [];
   flightState.particles = [];
-  flightState.spawnTimer = 0.4;
-  flightState.laserTimer = Math.min(1.0, getFlightLaserCd());
-  flightState.beamTimer = 0;
+  flightState.shards = [];
+  flightState.waves = [];
+  flightState.spawnTimer = 0.35;
+  flightState.laserTimer = 0.25;
   flightState.slowTimer = 0;
   flightState.energyTimer = 0;
 
-  flightState.stars = Array.from({ length: 34 }, () => ({
+  flightState.stars = Array.from({ length: 38 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
     s: 1 + Math.random() * 2,
@@ -358,11 +616,9 @@ function startFlightGame() {
 
   document.getElementById('flightResult').classList.remove('open');
   document.getElementById('flightPauseScreen').classList.remove('open');
-  const pauseBtn = document.getElementById('btnPauseFlight');
-  pauseBtn.innerText = '⏸️ Пауза';
-  pauseBtn.style.background = '#f59e0b';
   document.getElementById('flightTime').innerText = '0.0с';
   document.getElementById('flightReward').innerText = '0';
+  updateFlightHpHud();
   updateFlightUpgradesUI();
 
   cancelAnimationFrame(flightState.rafId);
@@ -373,6 +629,7 @@ function finishFlightGame(crashed = true) {
   if (!flightState.running) return;
   flightState.running = false;
   cancelAnimationFrame(flightState.rafId);
+  setFlightCombatFullscreen(false);
 
   const totalPrize = flightState.earned;
   state.coins += totalPrize;
@@ -387,12 +644,44 @@ function finishFlightGame(crashed = true) {
     triggerHaptic('notification', 'success');
   }
 
-  document.getElementById('flightEndTitle').innerText = crashed ? '💥 Столкновение с астероидом!' : '🏁 Полёт завершён!';
+  document.getElementById('flightEndTitle').innerText = crashed ? '💥 Корабль уничтожен!' : '🏁 Полёт завершён!';
   document.getElementById('flightEndStats').innerHTML = `
-    Продержался: <b>${flightState.elapsed.toFixed(1)} сек</b> • Лазеров: <b>${flightState.laserCount}/3</b><br>
+    Продержался: <b>${flightState.elapsed.toFixed(1)} сек</b><br>
     Собрано на счёт: <b style="color:#fbbf24;">+${totalPrize.toLocaleString()} 🪙</b>
   `;
   document.getElementById('flightResult').classList.add('open');
+}
+
+function handleShipCollision(obIndex) {
+  const ob = flightState.obstacles[obIndex];
+  if (!ob) return false;
+
+  if (flightState.invulnTimer > 0) return false;
+
+  // Разбиваем задетый метеорит при столкновении
+  flightState.obstacles.splice(obIndex, 1);
+  spawnExplosionFx(ob.x, ob.y, '#ef4444', 1.2);
+
+  if (flightState.hasShield) {
+    flightState.hasShield = false;
+    flightState.invulnTimer = FLIGHT_CONFIG.invulnDuration;
+    updateFlightHpHud();
+    playSound(520, 220, 0.22);
+    triggerHaptic('notification', 'warning');
+    return false;
+  }
+
+  flightState.shipHp = Math.max(0, flightState.shipHp - (ob.shipDmg || 1));
+  flightState.invulnTimer = FLIGHT_CONFIG.invulnDuration;
+  updateFlightHpHud();
+  playSound(210, 90, 0.25);
+  triggerHaptic('notification', 'error');
+
+  if (flightState.shipHp <= 0) {
+    finishFlightGame(true);
+    return true;
+  }
+  return false;
 }
 
 function loopFlightGame(ts) {
@@ -408,15 +697,19 @@ function loopFlightGame(ts) {
   const magR = getFlightMagnetRadius();
   const cd = getFlightLaserCd();
 
+  if (flightState.tapCooldown > 0) flightState.tapCooldown = Math.max(0, flightState.tapCooldown - dt);
+  if (flightState.invulnTimer > 0) flightState.invulnTimer = Math.max(0, flightState.invulnTimer - dt);
   if (flightState.slowTimer > 0) flightState.slowTimer = Math.max(0, flightState.slowTimer - dt);
   if (flightState.energyTimer > 0) flightState.energyTimer = Math.max(0, flightState.energyTimer - dt);
+  if (flightState.weaponTimer > 0) {
+    flightState.weaponTimer = Math.max(0, flightState.weaponTimer - dt);
+    if (flightState.weaponTimer <= 0) flightState.weaponType = 'normal';
+  }
 
   let timeModifier = 1.0;
   if (flightState.slowTimer > 0) timeModifier *= FLIGHT_CONFIG.slowClockFactor;
   if (flightState.energyTimer > 0) timeModifier *= FLIGHT_CONFIG.energyBoostFactor;
-
-  const baseProgression = Math.min(FLIGHT_CONFIG.maxSpeedMult, FLIGHT_CONFIG.baseSpeedMult + flightState.elapsed * FLIGHT_CONFIG.accelPerSec);
-  const speedMult = baseProgression * timeModifier;
+  const speedMult = Math.min(FLIGHT_CONFIG.maxSpeedMult, FLIGHT_CONFIG.baseSpeedMult + flightState.elapsed * FLIGHT_CONFIG.accelPerSec) * timeModifier;
 
   const prevX = flightState.shipX;
   flightState.shipX += (flightState.targetX - flightState.shipX) * Math.min(1, dt * FLIGHT_CONFIG.shipFollowSmooth);
@@ -426,22 +719,11 @@ function loopFlightGame(ts) {
 
   flightState.spawnTimer -= dt * timeModifier;
   if (flightState.spawnTimer <= 0) {
-    spawnBigMeteor(w);
-    flightState.spawnTimer = Math.max(
-      FLIGHT_CONFIG.spawnIntervalMin,
-      FLIGHT_CONFIG.spawnIntervalStart - flightState.elapsed * 0.008
-    );
+    spawnMeteor(w);
+    flightState.spawnTimer = Math.max(FLIGHT_CONFIG.spawnIntervalMin, FLIGHT_CONFIG.spawnIntervalStart - flightState.elapsed * 0.008);
   }
 
   ctx.clearRect(0, 0, w, h);
-  if (flightState.slowTimer > 0) {
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.07)';
-    ctx.fillRect(0, 0, w, h);
-  } else if (flightState.energyTimer > 0) {
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
-    ctx.fillRect(0, 0, w, h);
-  }
-
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   flightState.stars.forEach(st => {
     st.y += st.v * speedMult * dt;
@@ -449,66 +731,67 @@ function loopFlightGame(ts) {
     ctx.fillRect(st.x, st.y, st.s, st.s);
   });
 
-  if (flightState.beamTimer > 0) {
-    flightState.beamTimer = Math.max(0, flightState.beamTimer - dt);
-    const sx = flightState.shipX;
-    const sy = flightState.shipY - 22;
-    const beamHalfWidth = 15;
-
-    for (let j = flightState.obstacles.length - 1; j >= 0; j--) {
-      const ob = flightState.obstacles[j];
-      if (ob.y < sy && Math.abs(ob.x - sx) < ob.r + beamHalfWidth) {
-        damageMeteor(j);
-      }
+  // Импульсный лазер (жарит -> перегревается -> остывает)
+  if (flightState.weaponType === 'pulseLaser') {
+    flightState.pulsePhaseTimer -= dt;
+    if (flightState.pulsePhaseTimer <= 0) {
+      flightState.pulseCooling = !flightState.pulseCooling;
+      flightState.pulsePhaseTimer = flightState.pulseCooling ? FLIGHT_CONFIG.pulseLaserCoolTime : FLIGHT_CONFIG.pulseLaserFireTime;
     }
+    if (!flightState.pulseCooling) {
+      const sx = flightState.shipX;
+      const sy = flightState.shipY - 22;
+      flightState.pulseTickTimer -= dt;
+      const canTick = flightState.pulseTickTimer <= 0;
+      if (canTick) flightState.pulseTickTimer = FLIGHT_CONFIG.pulseLaserTickCd;
 
-    const pulse = Math.sin(ts * 0.03) * 3;
-    ctx.save();
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
-    ctx.fillRect(sx - (beamHalfWidth + pulse), 0, (beamHalfWidth + pulse) * 2, sy);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 16;
-    ctx.fillRect(sx - 4, 0, 8, sy);
-    ctx.restore();
+      for (let j = flightState.obstacles.length - 1; j >= 0; j--) {
+        const ob = flightState.obstacles[j];
+        if (ob.y < sy && Math.abs(ob.x - sx) < ob.r + 14) {
+          if (canTick) {
+            spawnExplosionFx(ob.x, ob.y + ob.r * 0.5, '#38bdf8', 0.35);
+            damageMeteor(j, FLIGHT_CONFIG.pulseLaserTickDmg, true);
+          }
+        }
+      }
+      ctx.save();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.fillRect(sx - 14, 0, 28, sy);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(sx - 4, 0, 8, sy);
+      ctx.restore();
+    }
+  } else {
+    flightState.laserTimer -= dt;
+    if (flightState.laserTimer <= 0) {
+      fireShipWeapons();
+      flightState.laserTimer = cd;
+    }
   }
 
-  flightState.laserTimer -= dt;
-  if (flightState.laserTimer <= 0) {
-    const sx = flightState.shipX;
-    const sy = flightState.shipY - 22;
-    if (flightState.laserCount === 1) {
-      flightState.lasers.push({ x: sx, y: sy, vx: 0, vy: 580 });
-    } else if (flightState.laserCount === 2) {
-      flightState.lasers.push({ x: sx - 11, y: sy + 6, vx: 0, vy: 580 });
-      flightState.lasers.push({ x: sx + 11, y: sy + 6, vx: 0, vy: 580 });
+  updateLasersAndCollisions(dt, w);
+
+  // Отрисовка снарядов
+  for (const lz of flightState.lasers) {
+    ctx.fillStyle = lz.color || '#f43f5e';
+    if (lz.kind === 'wave') {
+      ctx.beginPath();
+      ctx.arc(lz.x, lz.y, 16, Math.PI, 0);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = lz.color;
+      ctx.stroke();
+    } else if (lz.kind === 'shotgun') {
+      ctx.beginPath();
+      ctx.arc(lz.x, lz.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (lz.kind === 'piercing') {
+      ctx.fillRect(lz.x - 3, lz.y - 24, 6, 32);
     } else {
-      flightState.lasers.push({ x: sx, y: sy, vx: 0, vy: 580 });
-      flightState.lasers.push({ x: sx - 12, y: sy + 6, vx: -65, vy: 575 });
-      flightState.lasers.push({ x: sx + 12, y: sy + 6, vx: 65, vy: 575 });
+      ctx.fillRect(lz.x - 2.5, lz.y - 15, 5, 20);
     }
-    flightState.laserTimer = cd;
-    playSound(680, 260, 0.09);
   }
 
-  for (let i = flightState.lasers.length - 1; i >= 0; i--) {
-    const lz = flightState.lasers[i];
-    lz.x += lz.vx * dt;
-    lz.y -= lz.vy * dt;
-    if (lz.y < -30 || lz.x < -20 || lz.x > w + 20) { flightState.lasers.splice(i, 1); continue; }
-    let hit = false;
-    for (let j = flightState.obstacles.length - 1; j >= 0; j--) {
-      const ob = flightState.obstacles[j];
-      if (Math.hypot(lz.x - ob.x, lz.y - ob.y) < ob.r + 7) {
-        damageMeteor(j);
-        hit = true;
-        break;
-      }
-    }
-    if (hit) { flightState.lasers.splice(i, 1); continue; }
-    ctx.fillStyle = '#f43f5e';
-    ctx.fillRect(lz.x - 2.5, lz.y - 16, 5, 22);
-  }
+  // Лут и капсулы пушек
   for (let i = flightState.drops.length - 1; i >= 0; i--) {
     const d = flightState.drops[i];
     d.x += d.vx * dt;
@@ -516,7 +799,7 @@ function loopFlightGame(ts) {
     if (d.x < 18 || d.x > w - 18) d.vx *= -1;
 
     const dist = Math.hypot(d.x - flightState.shipX, d.y - flightState.shipY);
-    if (dist < magR + 10) {
+    if (dist < magR + 12) {
       d.x += (flightState.shipX - d.x) * Math.min(1, dt * 10);
       d.y += (flightState.shipY - d.y) * Math.min(1, dt * 10);
     }
@@ -525,31 +808,30 @@ function loopFlightGame(ts) {
       if (d.type === 'moneyBag') {
         flightState.earned += getFlightCoinValue();
         playSound(520, 920, 0.09);
-        triggerHaptic('impact', 'light');
       } else if (d.type === 'crystal') {
-        const crGain = flightState.energyTimer > 0 ? 4 : 2;
-        state.spaceCrystals = (state.spaceCrystals || 0) + crGain;
+        state.spaceCrystals = (state.spaceCrystals || 0) + (flightState.energyTimer > 0 ? 4 : 2);
         updateFlightUpgradesUI();
         playSound(640, 1120, 0.11);
-        triggerHaptic('impact', 'light');
-      } else if (d.type === 'battery') {
-        if (flightState.laserCount < 3) flightState.laserCount += 1;
-        else flightState.earned += getFlightCoinValue() * 2;
-        playSound(450, 1050, 0.16);
-        triggerHaptic('notification', 'success');
+      } else if (d.type === 'shield') {
+        if (flightState.shipHp < FLIGHT_CONFIG.maxShipHp) flightState.shipHp += 1;
+        else flightState.hasShield = true;
+        updateFlightHpHud();
+        playSound(450, 980, 0.18);
       } else if (d.type === 'clock') {
         flightState.slowTimer = FLIGHT_CONFIG.slowClockDuration;
-        playSound(600, 280, 0.25);
-        triggerHaptic('notification', 'success');
+        playSound(600, 280, 0.22);
       } else if (d.type === 'energy') {
         flightState.energyTimer = FLIGHT_CONFIG.energyBoostDuration;
-        playSound(340, 1150, 0.25);
-        triggerHaptic('notification', 'success');
-      } else if (d.type === 'hyperBeam') {
-        flightState.beamTimer = FLIGHT_CONFIG.hyperBeamDuration;
-        playSound(380, 1250, 0.3);
-        triggerHaptic('notification', 'success');
+        playSound(340, 1150, 0.22);
+      } else if (d.type === 'weaponBox') {
+        const pool = ['spread', 'homing', 'wave', 'multiaxis', 'wallBounce', 'chainBounce', 'piercing', 'shotgun', 'pulseLaser'];
+        flightState.weaponType = pool[Math.floor(Math.random() * pool.length)];
+        flightState.weaponTimer = FLIGHT_CONFIG.weaponDuration;
+        flightState.pulseCooling = false;
+        flightState.pulsePhaseTimer = FLIGHT_CONFIG.pulseLaserFireTime;
+        playSound(420, 1220, 0.25);
       }
+      triggerHaptic('impact', 'light');
       flightState.drops.splice(i, 1);
       continue;
     }
@@ -557,12 +839,12 @@ function loopFlightGame(ts) {
     if (d.y > h + 30) { flightState.drops.splice(i, 1); continue; }
 
     const spriteMap = {
-      moneyBag: { img: flightImages.moneyBag, icon: '💰', stroke: '#fef08a', fill: '#ca8a04' },
-      crystal:  { img: flightImages.crystal,  icon: '💎', stroke: '#7dd3fc', fill: '#0284c7' },
-      clock:    { img: flightImages.clock,    icon: '⏳', stroke: '#38bdf8', fill: '#1e3a8a' },
-      energy:   { img: flightImages.energy,   icon: '⚡', stroke: '#facc15', fill: '#854d0e' },
-      battery:  { img: null,                  icon: '🔋', stroke: '#fb7185', fill: '#881337' },
-      hyperBeam:{ img: null,                  icon: '🔆', stroke: '#38bdf8', fill: '#0c4a6e' }
+      moneyBag:  { img: flightImages.moneyBag, icon: '💰', stroke: '#fef08a', fill: '#ca8a04' },
+      crystal:   { img: flightImages.crystal,  icon: '💎', stroke: '#7dd3fc', fill: '#0284c7' },
+      clock:     { img: flightImages.clock,    icon: '⏳', stroke: '#38bdf8', fill: '#1e3a8a' },
+      energy:    { img: flightImages.energy,   icon: '⚡', stroke: '#facc15', fill: '#854d0e' },
+      shield:    { img: null,                  icon: '🛡️', stroke: '#38bdf8', fill: '#0369a1' },
+      weaponBox: { img: null,                  icon: '🎁', stroke: '#e879f9', fill: '#701a75' }
     };
     const visual = spriteMap[d.type] || spriteMap.moneyBag;
     if (visual.img) {
@@ -582,6 +864,7 @@ function loopFlightGame(ts) {
     }
   }
 
+  // Метеориты
   for (let i = flightState.obstacles.length - 1; i >= 0; i--) {
     const ob = flightState.obstacles[i];
     ob.x += ob.vx * speedMult * dt;
@@ -591,30 +874,62 @@ function loopFlightGame(ts) {
 
     if (ob.x < ob.r || ob.x > w - ob.r) ob.vx *= -1;
 
-    if (Math.hypot(ob.x - flightState.shipX, ob.y - flightState.shipY) < ob.r * 0.82 + flightState.shipR * 0.82) {
-      finishFlightGame(true);
-      return;
+    if (Math.hypot(ob.x - flightState.shipX, ob.y - flightState.shipY) < ob.r * 0.8 + flightState.shipR * 0.8) {
+      if (handleShipCollision(i)) return;
+      continue;
     }
-    if (ob.y > h + 45) { flightState.obstacles.splice(i, 1); continue; }
+    if (ob.y > h + 50) { flightState.obstacles.splice(i, 1); continue; }
 
     ctx.save();
     ctx.translate(ob.x, ob.y);
     ctx.rotate(ob.rot);
-
     const meteorImg = flightImages.meteors[ob.meteorType];
     if (meteorImg) {
-      if (ob.hitFlash > 0) ctx.filter = 'brightness(1.8)';
+      if (ob.hitFlash > 0) ctx.filter = 'brightness(1.85)';
       ctx.drawImage(meteorImg, -ob.r, -ob.r, ob.r * 2, ob.r * 2);
       ctx.filter = 'none';
     } else {
       ctx.beginPath();
       ctx.arc(0, 0, ob.r, 0, Math.PI * 2);
-      ctx.fillStyle = ob.hitFlash > 0 ? '#fb923c' : (ob.isBig ? '#475569' : '#64748b');
+      ctx.fillStyle = ob.hitFlash > 0 ? '#fb923c' : '#475569';
       ctx.fill();
-      ctx.lineWidth = ob.isBig ? 3 : 2;
-      ctx.strokeStyle = ob.isBig ? '#f97316' : '#cbd5e1';
-      ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  // Волны, искры и микро-осколки
+  for (let i = flightState.waves.length - 1; i >= 0; i--) {
+    const wv = flightState.waves[i];
+    wv.r += 140 * dt;
+    wv.alpha -= 2.2 * dt;
+    if (wv.alpha <= 0) { flightState.waves.splice(i, 1); continue; }
+    ctx.beginPath();
+    ctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2);
+    ctx.strokeStyle = wv.color;
+    ctx.globalAlpha = Math.max(0, wv.alpha);
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  for (let i = flightState.shards.length - 1; i >= 0; i--) {
+    const sh = flightState.shards[i];
+    sh.x += sh.vx * dt;
+    sh.y += sh.vy * dt;
+    sh.rot += sh.vrot * dt;
+    sh.life -= dt;
+    if (sh.life <= 0) { flightState.shards.splice(i, 1); continue; }
+    ctx.save();
+    ctx.translate(sh.x, sh.y);
+    ctx.rotate(sh.rot);
+    ctx.globalAlpha = Math.max(0, sh.life / sh.maxLife);
+    ctx.fillStyle = sh.color;
+    ctx.beginPath();
+    ctx.moveTo(-sh.r, -sh.r * 0.6);
+    ctx.lineTo(sh.r, 0);
+    ctx.lineTo(-sh.r * 0.3, sh.r);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
@@ -626,80 +941,78 @@ function loopFlightGame(ts) {
     if (pt.life <= 0) { flightState.particles.splice(i, 1); continue; }
     ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
     ctx.fillStyle = pt.color;
-    ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+    ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
     ctx.globalAlpha = 1;
   }
 
+  // Корабль, защитный экран и статус HUD
   const sx = flightState.shipX;
   const sy = flightState.shipY;
-  if (magR > 28) {
-    ctx.beginPath();
-    ctx.arc(sx, sy, magR, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  }
+  const blinkHide = flightState.invulnTimer > 0 && Math.floor(flightState.invulnTimer * 16) % 2 === 0;
 
-  ctx.save();
-  ctx.translate(sx, sy);
-  ctx.rotate(flightState.shipTilt);
-
-  if (flightImages.ship) {
-    ctx.drawImage(flightImages.ship, -26, -34, 52, 68);
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(-6, 16);
-    ctx.lineTo(0, 26 + Math.random() * 8);
-    ctx.lineTo(6, 16);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fill();
-
-    if (flightState.laserCount >= 2) {
-      ctx.fillStyle = '#fb7185';
-      ctx.fillRect(-13, -6, 3, 14);
-      ctx.fillRect(10, -6, 3, 14);
+  if (!blinkHide) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(flightState.shipTilt);
+    if (flightImages.ship) {
+      ctx.drawImage(flightImages.ship, -26, -34, 52, 68);
+    } else {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(0, -22);
+      ctx.lineTo(17, 16);
+      ctx.lineTo(-17, 16);
+      ctx.closePath();
+      ctx.fill();
     }
-    ctx.beginPath();
-    ctx.moveTo(0, -22);
-    ctx.lineTo(17, 16);
-    ctx.lineTo(0, 10);
-    ctx.lineTo(-17, 16);
-    ctx.closePath();
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#38bdf8';
-    ctx.stroke();
+    ctx.restore();
+  }
 
+  if (flightState.hasShield) {
     ctx.beginPath();
-    ctx.ellipse(0, -2, 5, 9, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#0284c7';
+    ctx.arc(sx, sy, 32, 0, Math.PI * 2);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
     ctx.fill();
   }
-  ctx.restore();
 
-  let statusTags = `🔫${flightState.laserCount}/3`;
-  if (flightState.beamTimer > 0) statusTags += ` • 🔆${flightState.beamTimer.toFixed(1)}с`;
-  if (flightState.slowTimer > 0) statusTags += ` • ⏳${flightState.slowTimer.toFixed(1)}с`;
-  if (flightState.energyTimer > 0) statusTags += ` • ⚡×2 (${flightState.energyTimer.toFixed(1)}с)`;
+  const wpInfo = WEAPON_META[flightState.weaponType] || WEAPON_META.normal;
+  let statusStr = `${flightState.elapsed.toFixed(1)}с • ${wpInfo.icon}${wpInfo.name}`;
+  if (flightState.weaponTimer > 0) statusStr += ` (${flightState.weaponTimer.toFixed(1)}с)`;
+  if (flightState.weaponType === 'pulseLaser' && flightState.pulseCooling) statusStr += ' ❄️Остывает';
+  if (flightState.slowTimer > 0) statusStr += ` • ⏳${flightState.slowTimer.toFixed(1)}с`;
+  if (flightState.energyTimer > 0) statusStr += ` • ⚡×2`;
 
-  document.getElementById('flightTime').innerText = `${flightState.elapsed.toFixed(1)}с • ${statusTags}`;
+  document.getElementById('flightTime').innerText = statusStr;
   document.getElementById('flightReward').innerText = flightState.earned.toLocaleString();
   flightState.rafId = requestAnimationFrame(loopFlightGame);
 }
 
+// Управление: ведение пальцем + бонусный выстрел при каждом тапе
 const flightCanvasEl = document.getElementById('flightCanvas');
 function updateShipTargetFromEvent(e) {
   const rect = flightCanvasEl.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
   flightState.targetX = clientX - rect.left;
 }
-flightCanvasEl.addEventListener('pointerdown', updateShipTargetFromEvent);
+
+flightCanvasEl.addEventListener('pointerdown', (e) => {
+  flightState.isPointerDown = true;
+  updateShipTargetFromEvent(e);
+  if (flightState.running && !flightState.paused && flightState.tapCooldown <= 0) {
+    fireShipWeapons();
+    flightState.tapCooldown = FLIGHT_CONFIG.tapShotCooldown;
+  }
+});
 flightCanvasEl.addEventListener('pointermove', (e) => {
   if (e.buttons > 0 || e.pointerType === 'touch') updateShipTargetFromEvent(e);
 });
+window.addEventListener('pointerup', () => { flightState.isPointerDown = false; });
 
 document.getElementById('btnPauseFlight').addEventListener('click', () => toggleFlightPause());
+document.getElementById('btnPauseFlightMini')?.addEventListener('click', () => toggleFlightPause());
 document.getElementById('btnResumeFlight').addEventListener('click', () => toggleFlightPause(false));
 
 document.getElementById('btnFlightFireRate').addEventListener('click', () => {
@@ -712,6 +1025,7 @@ document.getElementById('btnFlightFireRate').addEventListener('click', () => {
     updateFlightUpgradesUI();
   }
 });
+
 document.getElementById('btnFlightMagnet').addEventListener('click', () => {
   const costs = getFlightUpgradeCosts();
   if ((state.flMagLvl || 1) < 10 && getTotalFlightBudget() >= costs.mag) {
@@ -722,6 +1036,7 @@ document.getElementById('btnFlightMagnet').addEventListener('click', () => {
     updateFlightUpgradesUI();
   }
 });
+
 document.getElementById('btnFlightValue').addEventListener('click', () => {
   const costs = getFlightUpgradeCosts();
   if (getTotalFlightBudget() >= costs.val) {
@@ -738,6 +1053,7 @@ document.getElementById('btnHubLaunchFlight').addEventListener('click', () => {
   isPaused = true;
   flightState.running = false;
   cancelAnimationFrame(flightState.rafId);
+  setFlightCombatFullscreen(false);
   document.getElementById('flightResult').classList.remove('open');
   document.getElementById('flightPauseScreen').classList.remove('open');
   document.getElementById('flightIntroScreen').classList.add('open');
@@ -753,7 +1069,7 @@ document.getElementById('btnStartFlightIntro').addEventListener('click', () => {
 document.getElementById('btnRestartFlight').addEventListener('click', () => startFlightGame());
 document.getElementById('btnCloseFlight').addEventListener('click', () => {
   if (flightState.running) finishFlightGame(false);
+  setFlightCombatFullscreen(false);
   isPaused = false;
   document.getElementById('flightModal').classList.remove('open');
 });
-
