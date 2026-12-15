@@ -138,6 +138,12 @@
 ./raw_img/gear/8.jpg
 ./raw_img/jump
 ./raw_img/jump/keep.txt
+./raw_img/jump/plat1.jpg
+./raw_img/jump/plat2.jpg
+./raw_img/jump/plat3.png
+./raw_img/jump/plat4.jpg
+./raw_img/jump/plat5.jpg
+./raw_img/jump/plat6.jpg
 ./raw_img/pet
 ./raw_img/pet/1.jpg
 ./raw_img/pet/2.jpg
