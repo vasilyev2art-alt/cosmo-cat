@@ -1394,7 +1394,7 @@ const flightState = {
   powerupTimer: 5.5,
   laserTimer: 2.0,
   beamTimer: 0,
-  beamPickupTimer: 16.0
+  beamPickupTimer: 45.0
 };
 
 function getFlightLaserCd() {
@@ -1494,9 +1494,9 @@ function startFlightGame() {
   flightState.spawnTimer = 0;
   flightState.coinTimer = 0;
   flightState.powerupTimer = 4.5;
-  flightState.laserTimer = Math.min(1.5, getFlightLaserCd());
+   flightState.laserTimer = Math.min(1.5, getFlightLaserCd());
   flightState.beamTimer = 0;
-  flightState.beamPickupTimer = 14.0 + Math.random() * 8.0;
+  flightState.beamPickupTimer = 45.0 + Math.random() * 25.0;
   flightState.stars = Array.from({ length: 34 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
@@ -1596,11 +1596,11 @@ function loopFlightGame(ts) {
     flightState.powerupTimer = 6.5;
   }
 
-  // Редкий бонус прямого Гипер-Луча (раз в 18–26 сек)
+   // Редкий бонус прямого Гипер-Луча (раз в 45–70 сек)
   flightState.beamPickupTimer -= dt;
   if (flightState.beamPickupTimer <= 0) {
     flightState.powerups.push({ x: 32 + Math.random() * (w - 64), y: -20, r: 17, vy: 155 * speedMult, isBeam: true });
-    flightState.beamPickupTimer = 18.0 + Math.random() * 8.0;
+    flightState.beamPickupTimer = 45.0 + Math.random() * 25.0;
   }
 
   ctx.clearRect(0, 0, w, h);
@@ -1611,7 +1611,7 @@ function loopFlightGame(ts) {
     ctx.fillRect(st.x, st.y, st.s, st.s);
   });
 
-   // Активный прямой Гипер-Луч на 15 секунд
+   // Активный прямой Гипер-Луч на 7.5 секунд
   if (flightState.beamTimer > 0) {
     flightState.beamTimer = Math.max(0, flightState.beamTimer - dt);
     const sx = flightState.shipX;
@@ -1691,9 +1691,9 @@ function loopFlightGame(ts) {
       pw.x += (flightState.shipX - pw.x) * Math.min(1, dt * 9);
       pw.y += (flightState.shipY - pw.y) * Math.min(1, dt * 9);
     }
-    if (dist < pw.r + flightState.shipR) {
+       if (dist < pw.r + flightState.shipR) {
       if (pw.isBeam) {
-        flightState.beamTimer = 15.0;
+        flightState.beamTimer = 7.5;
         playSound(380, 1200, 0.3);
       } else if (flightState.laserCount < 3) {
         flightState.laserCount += 1;
