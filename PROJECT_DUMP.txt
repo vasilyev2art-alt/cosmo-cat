@@ -2675,7 +2675,9 @@ function updateUI() {
     }
   }
 
-  state.lastOnlineTs = Date.now();
+   if (pendingOfflineCoins === 0) {
+    state.lastOnlineTs = Date.now();
+  }
 
   try {
     localStorage.setItem('cosmoCatV8Save', JSON.stringify(state));
@@ -3944,10 +3946,13 @@ document.getElementById('btnCloseMoreHub').addEventListener('click', () => {
   document.getElementById('moreHubModal').classList.remove('open');
 });
 
-['btnOpenWheel', 'btnOpenExpeditions', 'btnOpenQuests', 'btnOpenAchievements', 'btnOpenAdvent'].forEach(id => {
-  document.getElementById(id)?.addEventListener('click', () => {
-    document.getElementById('moreHubModal').classList.remove('open');
-  });
+'btnOpenWheel,btnOpenExpeditions,btnOpenQuests,btnOpenAchievements,btnOpenAdvent'.split(',').forEach(id => {
+  const btn = document.getElementById(id);
+  if (btn) {
+    btn.addEventListener('click', () => {
+      document.getElementById('moreHubModal').classList.remove('open');
+    });
+  }
 });
 
 setInterval(updateMoreHubIndicators, 1000);
