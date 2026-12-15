@@ -2395,16 +2395,22 @@ function renderShop() {
   }
   petList.appendChild(slotsBar);
 
+  const expValues = Object.values(state.expeditions || {});
   PETS.forEach(p => {
     const isOwned = state.ownedPets.includes(p.id);
     const isEquipped = state.equippedPets.includes(p.id);
     const isLocked = state.level < p.reqLevel;
+    const expEntry = expValues.find(e => e && e.petId === p.id);
     const div = document.createElement('div');
     div.className = `shop-item ${isLocked ? 'locked' : ''} ${isEquipped ? 'owned' : ''}`;
 
     const btn = document.createElement('button');
     btn.className = 'shop-buy-btn';
-    if (isEquipped) {
+    if (expEntry) {
+      btn.disabled = true;
+      btn.style.background = expEntry.captured ? '#dc2626' : '#475569';
+      btn.innerText = expEntry.captured ? '👽 В плену' : '🪐 В походе';
+    } else if (isEquipped) {
       btn.style.background = '#16a34a';
       btn.innerText = 'Снять';
       btn.addEventListener('click', () => togglePet(p.id));
@@ -3695,37 +3701,41 @@ function drawWheel() {
   });
 }
 
-function updateWheelUI() {
+function getNextWheelSpinCost() {
   const now = Date.now();
-  const cdMs = 24 * 3600 * 1000;
-  const leftMs = Math.max(0, (state.lastFreeSpinTs || 0) + cdMs - now);
-  const freeBtn = document.getElementById('btnSpinFree');
-  const crBtn = document.getElementById('btnSpinCrystals');
-  const dot = document.getElementById('wheelDot');
-
-  if (dot) dot.classList.toggle('ready', leftMs === 0);
-  if (freeBtn) {
-    freeBtn.disabled = isWheelSpinning || leftMs > 0;
-    if (leftMs > 0) {
-      const h = Math.floor(leftMs / 3600000);
-      const m = Math.floor((leftMs % 3600000) / 60000);
-      freeBtn.innerText = `⏳ Бесплатно через ${h}ч ${m}м`;
-    } else {
-      freeBtn.innerText = '🎁 КРУТИТЬ БЕСПЛАТНО';
-    }
+  if (now - (state.wheelResetTs || 0) >= 24 * 3600 * 1000) {
+    state.wheelResetTs = now;
+    state.wheelSpinsToday = 0;
   }
-  if (crBtn) crBtn.disabled = isWheelSpinning || (state.spaceCrystals || 0) < 15;
+  return (state.wheelSpinsToday || 0) * 2;
 }
 
-function spinWheel(isFree) {
-  if (isWheelSpinning) return;
-  if (isFree) {
-    if (Date.now() - (state.lastFreeSpinTs || 0) < 24 * 3600 * 1000) return;
-    state.lastFreeSpinTs = Date.now();
-  } else {
-    if ((state.spaceCrystals || 0) < 15) return;
-    state.spaceCrystals -= 15;
+function updateWheelUI() {
+  const cost = getNextWheelSpinCost();
+  const cr = state.spaceCrystals || 0;
+  const spinBtn = document.getElementById('btnSpinWheel');
+  const crBal = document.getElementById('wheelCrBal');
+  const b1 = document.getElementById('btnBuy1Cr');
+  const b5 = document.getElementById('btnBuy5Cr');
+
+  if (crBal) crBal.innerText = cr.toLocaleString();
+  if (spinBtn) {
+    spinBtn.disabled = isWheelSpinning || cr < cost;
+    spinBtn.innerText = cost === 0
+      ? '🎁 КРУТИТЬ БЕСПЛАТНО (0 💎)'
+      : `🎡 КРУТИТЬ ЗА ${cost} 💎`;
   }
+  if (b1) b1.disabled = isWheelSpinning || state.coins < 1500;
+  if (b5) b5.disabled = isWheelSpinning || state.coins < 7500;
+}
+
+function spinWheel() {
+  if (isWheelSpinning) return;
+  const cost = getNextWheelSpinCost();
+  if ((state.spaceCrystals || 0) < cost) return;
+
+  state.spaceCrystals -= cost;
+  state.wheelSpinsToday = (state.wheelSpinsToday || 0) + 1;
 
   isWheelSpinning = true;
   updateWheelUI();
@@ -3794,22 +3804,81 @@ document.getElementById('btnOpenWheel').addEventListener('click', () => {
 document.getElementById('btnCloseWheel').addEventListener('click', () => {
   document.getElementById('wheelModal').classList.remove('open');
 });
-document.getElementById('btnSpinFree').addEventListener('click', () => spinWheel(true));
-document.getElementById('btnSpinCrystals').addEventListener('click', () => spinWheel(false));
+document.getElementById('btnSpinWheel').addEventListener('click', spinWheel);
+document.getElementById('btnBuy1Cr').addEventListener('click', () => {
+  if (state.coins >= 1500) {
+    state.coins -= 1500;
+    state.spaceCrystals = (state.spaceCrystals || 0) + 1;
+    playSound(520, 960, 0.15);
+    updateUI();
+    updateWheelUI();
+  }
+});
+document.getElementById('btnBuy5Cr').addEventListener('click', () => {
+  if (state.coins >= 7500) {
+    state.coins -= 7500;
+    state.spaceCrystals = (state.spaceCrystals || 0) + 5;
+    playSound(520, 960, 0.2);
+    updateUI();
+    updateWheelUI();
+  }
+});
 
 // ============================================================================
-// 🪐 #5. КОСМИЧЕСКИЕ ЭКСПЕДИЦИИ ДЛЯ СВОБОДНЫХ ПЕТОВ
+// 🪐 #5. КОСМИЧЕСКИЕ ЭКСПЕДИЦИИ (С РИСКОМ 3% ПОТЕРИ И 5% ПЛЕНА ПРИШЕЛЬЦЕВ)
 // ============================================================================
 const EXPEDITION_ZONES = [
-  { id: 'moon',   name: 'Луна-7 (Разведка)', durationSec: 1800,  coinMult: 25,  crystals: 6,  icon: '🌘' },
-  { id: 'mars',   name: 'Красный Каньон',    durationSec: 5400,  coinMult: 75,  crystals: 16, icon: '🔴' },
-  { id: 'nebula', name: 'Туманность Ориона', durationSec: 14400, coinMult: 200, crystals: 40, icon: '🌌' }
+  { id: 'moon',   name: 'Луна-7 (Разведка)', durationSec: 1800,  dpsMult: 0.55, crystals: 6,  icon: '🌘' },
+  { id: 'mars',   name: 'Красный Каньон',    durationSec: 5400,  dpsMult: 0.75, crystals: 16, icon: '🔴' },
+  { id: 'nebula', name: 'Туманность Ориона', durationSec: 14400, dpsMult: 1.00, crystals: 40, icon: '🌌' }
 ];
+
+function calcExpeditionCoins(pet, zone) {
+  const effectiveDps = Math.max(4, (pet?.dps || 4) * getRebirthMultiplier());
+  return Math.round(effectiveDps * zone.durationSec * zone.dpsMult * getGoldMultiplier());
+}
+
+function resolveExpeditionFinish(zoneId) {
+  const active = state.expeditions?.[zoneId];
+  if (!active) return;
+  const pet = PETS.find(p => p.id === active.petId);
+  const petName = pet ? pet.name : 'Питомец';
+
+  if (active.captured) return;
+
+  const roll = Math.random();
+  if (roll < 0.03) {
+    // 3% шанс: питомец пропал без вести
+    state.ownedPets = state.ownedPets.filter(id => id !== active.petId);
+    state.equippedPets = state.equippedPets.filter(id => id !== active.petId);
+    delete state.expeditions[zoneId];
+    playSound(180, 75, 0.4);
+    triggerHaptic('notification', 'error');
+    alert(`💀 Трагедия в секторе! ${petName} пропал без вести и не вернулся из экспедиции. Его придётся купить заново.`);
+  } else if (roll < 0.08) {
+    // 5% шанс: захвачен космическими пришельцами
+    active.captured = true;
+    playSound(240, 110, 0.4);
+    triggerHaptic('notification', 'warning');
+    alert(`👽 ТРЕВОГА! ${petName} захвачен пришельцами!\nСпаси его: продержись 60 секунд в «Метеоритном Потоке» или выкупи за 100 💎.`);
+  } else {
+    // 92% шанс: успешное возвращение
+    state.coins += active.coins;
+    state.spaceCrystals = (state.spaceCrystals || 0) + active.crystals;
+    delete state.expeditions[zoneId];
+    playSound(450, 980, 0.25);
+    triggerHaptic('notification', 'success');
+    showFloatingText(`+${active.coins.toLocaleString()} 🪙 +${active.crystals} 💎`, window.innerWidth / 2, window.innerHeight * 0.4, true);
+  }
+  updateUI();
+  updateExpeditionsDot();
+  renderExpeditions();
+}
 
 function updateExpeditionsDot() {
   if (!state.expeditions) state.expeditions = {};
   const now = Date.now();
-  const hasDone = Object.values(state.expeditions).some(exp => exp && now >= exp.endTs);
+  const hasDone = Object.values(state.expeditions).some(exp => exp && (exp.captured || now >= exp.endTs));
   const dot = document.getElementById('expDot');
   if (dot) dot.classList.toggle('ready', hasDone);
 }
@@ -3824,56 +3893,94 @@ function renderExpeditions() {
   const freePets = state.ownedPets
     .filter(id => !state.equippedPets.includes(id) && !busyPetIds.includes(id))
     .map(id => PETS.find(p => p.id === id))
-    .filter(Boolean);
+    .sort((a, b) => (b.dps || 0) - (a.dps || 0));
 
   EXPEDITION_ZONES.forEach(zone => {
     const active = state.expeditions[zone.id];
     const div = document.createElement('div');
     div.className = 'shop-item';
-    const estCoins = Math.round(50 * Math.pow(1.22, state.level - 1) * zone.coinMult * getGoldMultiplier());
-
-    const btn = document.createElement('button');
-    btn.className = 'shop-buy-btn';
 
     if (active) {
       const pet = PETS.find(p => p.id === active.petId);
       const leftSec = Math.max(0, Math.ceil((active.endTs - now) / 1000));
-      if (leftSec === 0) {
-        btn.style.background = '#16a34a';
-        btn.innerText = 'Забрать!';
-        btn.addEventListener('click', () => {
-          state.coins += active.coins;
-          state.spaceCrystals = (state.spaceCrystals || 0) + active.crystals;
-          delete state.expeditions[zone.id];
-          playSound(450, 980, 0.25);
-          triggerHaptic('notification', 'success');
-          updateUI();
-          updateExpeditionsDot();
-          renderExpeditions();
+
+      if (active.captured) {
+        div.innerHTML = `
+          <div>
+            <div style="font-weight:800;font-size:13px;color:#f87171;">👽 ${pet ? pet.name : 'Пет'} В ПЛЕНУ!</div>
+            <div style="font-size:11px;color:#cbd5e1;">Продержись 60с в полёте 🚀 или выкупи</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="shop-buy-btn" id="btnRescueFlight_${zone.id}" style="background:#7c3aed;padding:7px 9px;">🚀 Бой</button>
+            <button class="shop-buy-btn" id="btnRansom_${zone.id}" style="background:#dc2626;padding:7px 9px;" ${(state.spaceCrystals || 0) < 100 ? 'disabled' : ''}>100 💎</button>
+          </div>
+        `;
+        list.appendChild(div);
+        document.getElementById(`btnRescueFlight_${zone.id}`)?.addEventListener('click', () => {
+          document.getElementById('expeditionsModal').classList.remove('open');
+          document.getElementById('btnHubLaunchFlight')?.click();
         });
+        document.getElementById(`btnRansom_${zone.id}`)?.addEventListener('click', () => {
+          if ((state.spaceCrystals || 0) >= 100) {
+            state.spaceCrystals -= 100;
+            delete state.expeditions[zone.id];
+            playSound(450, 980, 0.25);
+            updateUI();
+            renderExpeditions();
+          }
+        });
+        return;
+      }
+
+      if (leftSec === 0) {
+        const btn = document.createElement('button');
+        btn.className = 'shop-buy-btn';
+        btn.style.background = '#16a34a';
+        btn.innerText = 'Отчёт!';
+        btn.addEventListener('click', () => resolveExpeditionFinish(zone.id));
+        div.innerHTML = `
+          <div>
+            <div style="font-weight:800;font-size:13px;">${zone.icon} ${zone.name}</div>
+            <div style="font-size:11px;color:#4ade80;">${pet ? pet.name : 'Пет'} вернулся! Нажми для проверки</div>
+          </div>
+        `;
+        div.appendChild(btn);
       } else {
         const m = Math.floor(leftSec / 60);
         const s = String(leftSec % 60).padStart(2, '0');
-        btn.disabled = true;
-        btn.innerText = `⏳ ${m}:${s}`;
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'shop-buy-btn';
+        cancelBtn.style.background = '#475569';
+        cancelBtn.innerText = `⏳ ${m}:${s} ✕`;
+        cancelBtn.title = 'Отменить поход без награды';
+        cancelBtn.addEventListener('click', () => {
+          delete state.expeditions[zone.id];
+          updateUI();
+          renderExpeditions();
+        });
+        div.innerHTML = `
+          <div>
+            <div style="font-weight:800;font-size:13px;">${zone.icon} ${zone.name}</div>
+            <div style="font-size:11px;color:#38bdf8;">В походе: ${pet ? pet.name : 'Пет'} • Приз: ${active.coins.toLocaleString()} 🪙 +${active.crystals} 💎</div>
+          </div>
+        `;
+        div.appendChild(cancelBtn);
       }
-      div.innerHTML = `
-        <div>
-          <div style="font-weight:800;font-size:13px;">${zone.icon} ${zone.name}</div>
-          <div style="font-size:11px;color:#38bdf8;">В походе: ${pet ? pet.name : 'Пет'} • Приз: ${active.coins.toLocaleString()} 🪙 +${active.crystals} 💎</div>
-        </div>
-      `;
     } else {
-      if (freePets.length > 0) {
+      const candidate = freePets[0];
+      const estCoins = candidate ? calcExpeditionCoins(candidate, zone) : 0;
+      const btn = document.createElement('button');
+      btn.className = 'shop-buy-btn';
+      if (candidate) {
         btn.style.background = '#0284c7';
         btn.innerText = 'Отправить';
         btn.addEventListener('click', () => {
-          const chosenPet = freePets[0];
           state.expeditions[zone.id] = {
-            petId: chosenPet.id,
+            petId: candidate.id,
             endTs: Date.now() + zone.durationSec * 1000,
             coins: estCoins,
-            crystals: zone.crystals
+            crystals: zone.crystals,
+            captured: false
           };
           playSound(380, 740, 0.18);
           updateUI();
@@ -3886,11 +3993,11 @@ function renderExpeditions() {
       div.innerHTML = `
         <div>
           <div style="font-weight:800;font-size:13px;">${zone.icon} ${zone.name} (${zone.durationSec / 60} мин)</div>
-          <div style="font-size:11px;color:#94a3b8;">Награда: ~${estCoins.toLocaleString()} 🪙 и +${zone.crystals} 💎</div>
+          <div style="font-size:11px;color:#94a3b8;">${candidate ? `Пойдёт ${candidate.name}: ~${estCoins.toLocaleString()} 🪙 +${zone.crystals} 💎` : 'Сними пета с орбиты для отправки'}</div>
         </div>
       `;
+      div.appendChild(btn);
     }
-    div.appendChild(btn);
     list.appendChild(div);
   });
 }
