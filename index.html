@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=63">
+  <link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
 
@@ -27,7 +27,9 @@
       <div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
                     <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
-          <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
+           <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
+      <button class="badge quests-btn" id="btnOpenWheel" title="Космо-Рулетка">🎡 <span class="quest-dot" id="wheelDot"></span></button>
+      <button class="badge quests-btn" id="btnOpenExpeditions" title="Экспедиции петов">🪐 <span class="quest-dot" id="expDot"></span></button>
       <button class="badge quests-btn" id="btnOpenAdvent" title="Адвент-календарь">🎄 <span class="quest-dot" id="adventDot"></span></button>
       <button class="badge quests-btn" id="btnOpenAchievements" title="Достижения">🏆 <span class="quest-dot" id="achDot"></span></button>
       <button class="badge quests-btn" id="btnOpenQuests" title="Задания">🎯 <span class="quest-dot" id="questDot"></span></button>
@@ -155,7 +157,7 @@
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.63 (Mini games)</b>
+        Версия сборки: <b>v0.0.64 (Mini games)</b>
       </div>
     </div>
   </div>
@@ -386,11 +388,56 @@
     <div id="achievementsList"></div>
   </div>
 
-  <script src="balance.js?v=63"></script>
-  <script src="game.js?v=63"></script>
-  <script src="minigames/flight/flight.js?v=63"></script>
-  <script src="minigames/crash/crash.js?v=63"></script>
-  <script src="minigames/jump/jump.js?v=63"></script>
+  <!-- Окно Оффлайн-дохода (AFK-патруль) -->
+  <div class="modal-overlay" id="offlineModal" style="justify-content:center;align-items:center;">
+    <div class="rebirth-card" style="max-width:340px;width:100%;text-align:center;">
+      <div style="font-size:48px;margin-bottom:6px;">🛸💰</div>
+      <div style="font-weight:800;font-size:18px;color:#fbbf24;">Добыча AFK-патруля!</div>
+      <div style="font-size:12px;color:#cbd5e1;margin:8px 0;" id="offlineDesc">
+        Пока тебя не было, отряд охранял орбиту и собрал ресурсы:
+      </div>
+      <div style="font-size:24px;font-weight:900;color:#4ade80;margin:10px 0;" id="offlineRewardText">+0 🪙</div>
+      <button class="rebirth-btn" id="btnClaimOffline">✅ ЗАБРАТЬ ДОБЫЧУ</button>
+    </div>
+  </div>
+
+  <!-- Окно Космо-Рулетки -->
+  <div class="modal-overlay" id="wheelModal">
+    <div class="modal-header">
+      <div class="modal-title">🎡 Космо-Рулетка</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseWheel">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">
+      1 бесплатный запуск каждые 24 часа или внеочередной запуск за <b>15 💎</b>!
+    </div>
+    <div class="wheel-stage">
+      <div class="wheel-pointer">🔻</div>
+      <canvas id="wheelCanvas" width="260" height="260"></canvas>
+    </div>
+    <div id="wheelResultMsg" style="min-height:22px;font-weight:800;color:#fbbf24;margin:10px 0;"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:320px;width:100%;margin:0 auto;">
+      <button class="rebirth-btn" id="btnSpinFree">🎁 КРУТИТЬ БЕСПЛАТНО</button>
+      <button class="upgrade-btn" id="btnSpinCrystals" style="justify-content:center;">💎 Крутить за 15 кристаллов</button>
+    </div>
+  </div>
+
+  <!-- Окно Космических Экспедиций -->
+  <div class="modal-overlay" id="expeditionsModal">
+    <div class="modal-header">
+      <div class="modal-title">🪐 Экспедиции Петов</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseExpeditions">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Отправляй <b>свободных</b> (не надетых на орбиту) петов исследовать планеты за 🪙 и 💎!
+    </div>
+    <div id="expeditionsList"></div>
+  </div>
+  
+  <script src="balance.js?v=64"></script>
+  <script src="game.js?v=64"></script>
+  <script src="minigames/flight/flight.js?v=64"></script>
+  <script src="minigames/crash/crash.js?v=64"></script>
+  <script src="minigames/jump/jump.js?v=64"></script>
 </body>
 </html>
 
