@@ -124,6 +124,8 @@
 ./raw_img/cat_crit/1.jpg
 ./raw_img/cat_hit
 ./raw_img/cat_hit/1.jpg
+./raw_img/crash
+./raw_img/crash/keep.txt
 ./raw_img/gear
 ./raw_img/gear/1.jpg
 ./raw_img/gear/2.jpg
