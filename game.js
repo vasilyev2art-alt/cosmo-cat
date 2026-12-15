@@ -84,10 +84,14 @@ let state = {
   vibroEnabled: true,
   quests: null,
   taxPerSec: 0,
-   spaceCrystals: 0,
+     spaceCrystals: 0,
   flFireLvl: 1,
   flMagLvl: 1,
-  flValLvl: 1
+  flValLvl: 1,
+   totalTaps: 0,
+  claimedAchievements: [],
+  claimedAdventDays: [],
+  usedPromos: []
 };
 
 
@@ -685,12 +689,16 @@ window.doRebirth = function() {
     return;
   }
 
-  const newRebirths = (state.rebirths || 0) + 1;
+   const newRebirths = (state.rebirths || 0) + 1;
   const startCoins = newRebirths * 250;
   const startHp = calcMaxStomach(1, newRebirths);
   const savedMusic = state.musicEnabled !== false;
   const savedSound = state.soundEnabled !== false;
   const savedVibro = state.vibroEnabled !== false;
+   const savedTaps = state.totalTaps || 0;
+  const savedAch = state.claimedAchievements || [];
+  const savedAdvent = state.claimedAdventDays || [];
+  const savedPromos = state.usedPromos || [];
 
   state = {
     coins: startCoins,
@@ -709,12 +717,17 @@ window.doRebirth = function() {
     critChance: 6.0,
     powerCost: 12,
     critCost: 20,
-    critCost: 20,
     musicEnabled: savedMusic,
     soundEnabled: savedSound,
     vibroEnabled: savedVibro,
-    quests: null, taxPerSec: 0, taxPerSec: 0
+    quests: null,
+    taxPerSec: 0,
+       totalTaps: savedTaps,
+    claimedAchievements: savedAch,
+    claimedAdventDays: savedAdvent,
+    usedPromos: savedPromos
   };
+  
   levelTimerLeft = getLevelTimeLimit(1);
   advanceQuest('none', 0);
 
@@ -903,7 +916,9 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   }
   lastTapTime = now;
 
-   advanceQuest('taps', 1);
+     advanceQuest('taps', 1);
+   state.totalTaps = (state.totalTaps || 0) + 1;
+   updateAchievementsDot();
   let damage = getTotalPower();
   const isCrit = Math.random() * 100 < getTotalCrit();
   if (isCrit) {
@@ -1034,7 +1049,7 @@ function applyCheatCode() {
     playSound(600, 300, 0.25);
     triggerHaptic('impact', 'medium');
     showFloatingText(isMatrix ? '📟 ДОБРО ПОЖАЛОВАТЬ В МАТРИЦУ' : '🌌 ОБЫЧНЫЙ КОСМОС', window.innerWidth / 2 - 115, window.innerHeight * 0.38, true);
-  } else if (upper === 'EARTHQUAKE' || upper === 'ТРЯСКА') {
+   } else if (upper === 'EARTHQUAKE' || upper === 'ТРЯСКА') {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
     document.body.classList.add('quake-mode');
@@ -1042,6 +1057,83 @@ function applyCheatCode() {
     triggerHaptic('notification', 'error');
     showFloatingText('🌋 МЕТЕОРИТНЫЙ ШТОРМ!', window.innerWidth / 2 - 95, window.innerHeight * 0.38, true);
     setTimeout(() => document.body.classList.remove('quake-mode'), 5000);
+  } else if (upper === 'SNOW' || upper === 'СНЕГ' || upper === '2027') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    if (!Array.isArray(state.usedPromos)) state.usedPromos = [];
+    const firstTime = !state.usedPromos.includes('SNOW_2027');
+    if (firstTime) {
+      state.usedPromos.push('SNOW_2027');
+      state.spaceCrystals = (state.spaceCrystals || 0) + 10;
+    }
+    playSound(520, 980, 0.3);
+    triggerHaptic('notification', 'success');
+    showFloatingText(firstTime ? '❄️ С НОВЫМ ГОДОМ! +10 💎' : '❄️ СНЕГОПАД ЗАПУЩЕН!', window.innerWidth / 2 - 115, window.innerHeight * 0.36, true);
+    const snowTimer = setInterval(() => {
+      const fl = document.createElement('div');
+      fl.className = 'snowflake';
+      fl.innerText = Math.random() < 0.5 ? '❄️' : '❅';
+      fl.style.left = Math.random() * 100 + 'vw';
+      fl.style.fontSize = (14 + Math.random() * 16) + 'px';
+      const dur = 3 + Math.random() * 2.5;
+      fl.style.animationDuration = dur + 's';
+      document.body.appendChild(fl);
+      setTimeout(() => fl.remove(), dur * 1000);
+    }, 180);
+    setTimeout(() => clearInterval(snowTimer), 15000);
+  } else if (upper === 'OLIVIE' || upper === 'ОЛИВЬЕ') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    document.body.classList.add('olivie-mode');
+    playSound(240, 140, 0.3);
+    triggerHaptic('impact', 'heavy');
+    showFloatingText('🥗 КОТ ОБЪЕЛСЯ ОЛИВЬЕ!', window.innerWidth / 2 - 105, window.innerHeight * 0.36, true);
+    setTimeout(() => document.body.classList.remove('olivie-mode'), 12000);
+  } else if (upper === 'GRINCH' || upper === 'ГРИНЧ') {
+    const stolen = Math.max(1, Math.floor(state.coins * 0.1));
+    state.coins = Math.max(0, state.coins - stolen);
+    playSound(200, 90, 0.35);
+    triggerHaptic('notification', 'error');
+    alert(`🤢 Гринч прокрался на станцию и утащил ${stolen.toLocaleString()} 🪙 на подарки!`);
+  } else if (upper === 'DEDMOROZ' || upper === 'ДЕДМОРОЗ') {
+    if (!Array.isArray(state.usedPromos)) state.usedPromos = [];
+    if (state.usedPromos.includes('DEDMOROZ')) {
+      playSound(220, 140, 0.2);
+      alert('🎅 Дед Мороз уже заходил к тебе в этом году! Подарок можно забрать только один раз.');
+       } else {
+      state.usedPromos.push('DEDMOROZ');
+      state.coins += 5000;
+      state.spaceCrystals = (state.spaceCrystals || 0) + 25;
+      playSound(480, 1020, 0.3);
+      triggerHaptic('notification', 'success');
+      alert('🎅 Хо-хо-хо! Дед Мороз оставил под ёлкой +5 000 🪙 и +25 💎!');
+    }
+  } else if (upper === 'ARTA+SHIP') {
+    state.flFireLvl = 11;
+    state.flMagLvl = 10;
+    state.flValLvl = 15;
+    state.spaceCrystals = (state.spaceCrystals || 0) + 500;
+    updateFlightUpgradesUI();
+    playSound(450, 950, 0.25);
+    alert('🚀 Корабль для «Метеоритного Потока» прокачан на максимум (+500 💎)!');
+  } else if (upper === 'ARTA+CR' || /^ARTA\+\d+CR$/.test(upper)) {
+    const addCr = upper === 'ARTA+CR' ? 100 : parseInt(upper.replace('ARTA+', '').replace('CR', ''), 10);
+    if (!isNaN(addCr) && addCr > 0) {
+      state.spaceCrystals = (state.spaceCrystals || 0) + addCr;
+      updateFlightUpgradesUI();
+      playSound(520, 980, 0.2);
+      alert(`💎 Начислено +${addCr.toLocaleString()} космических кристаллов!`);
+    }
+  } else if (upper === 'ARTA+ADVENT') {
+    state.adventForceAll = true;
+    updateAdventDot();
+    playSound(450, 950, 0.25);
+    alert('🎄 Тест-режим Адвента: все 31 день декабря открыты для проверки!');
+  } else if (upper === 'ARTA+TAPS') {
+    state.totalTaps = (state.totalTaps || 0) + 100000;
+    updateAchievementsDot();
+    playSound(450, 950, 0.25);
+    alert('🏆 Начислено +100 000 тапов в прогресс достижений!');
   } else if (upper === 'ARTA+GOD') {
 
 
@@ -1084,12 +1176,15 @@ function applyCheatCode() {
   } else if (upper === 'ARTA+R' || /^ARTA\+\d+R$/.test(upper)) {
     const addStars = upper === 'ARTA+R' ? 1 : parseInt(upper.replace('ARTA+', '').replace('R', ''), 10);
     if (!isNaN(addStars) && addStars > 0) {
-      const newRebirths = (state.rebirths || 0) + addStars;
+           const newRebirths = (state.rebirths || 0) + addStars;
       const startCoins = newRebirths * 250;
       const startHp = calcMaxStomach(1, newRebirths);
       const savedMusic = state.musicEnabled !== false;
       const savedSound = state.soundEnabled !== false;
       const savedVibro = state.vibroEnabled !== false;
+      const savedTaps = state.totalTaps || 0;
+      const savedAch = state.claimedAchievements || [];
+      const savedAdvent = state.claimedAdventDays || [];
 
       state = {
         coins: startCoins,
@@ -1111,7 +1206,11 @@ function applyCheatCode() {
         musicEnabled: savedMusic,
         soundEnabled: savedSound,
         vibroEnabled: savedVibro,
-        quests: null, taxPerSec: 0
+        quests: null,
+        taxPerSec: 0,
+        totalTaps: savedTaps,
+        claimedAchievements: savedAch,
+        claimedAdventDays: savedAdvent
       };
       levelTimerLeft = getLevelTimeLimit(1);
       advanceQuest('none', 0);
@@ -2580,6 +2679,199 @@ function hideBootLoader() {
     setTimeout(() => loader.remove(), 260);
   }, 120);
 }
+
+// ============================================================================
+// 🏆 СИСТЕМА ДОСТИЖЕНИЙ (ПО РЕДКОСТЯМ ЗА ОБЩЕЕ КОЛИЧЕСТВО КЛИКОВ)
+// ============================================================================
+const TAP_ACHIEVEMENTS = [
+  { id: 'tap_1k',   target: 1000,    rarity: 'common',    rarityName: 'Обычное',     icon: '🐾', title: 'Первая тысяча',       coins: 250,    crystals: 5 },
+  { id: 'tap_10k',  target: 10000,   rarity: 'uncommon',  rarityName: 'Необычное',   icon: '⚡', title: 'Ловкие лапки',        coins: 2500,   crystals: 15 },
+  { id: 'tap_50k',  target: 50000,   rarity: 'rare',      rarityName: 'Редкое',      icon: '🔥', title: 'Мастер реактора',     coins: 15000,  crystals: 35 },
+  { id: 'tap_100k', target: 100000,  rarity: 'epic',      rarityName: 'Эпическое',   icon: '🚀', title: 'Сверхзвуковой кот',   coins: 50000,  crystals: 75 },
+  { id: 'tap_500k', target: 500000,  rarity: 'legendary', rarityName: 'Легендарное', icon: '👑', title: 'Повелитель тапов',    coins: 250000, crystals: 150 },
+  { id: 'tap_1m',   target: 1000000, rarity: 'mythic',    rarityName: 'Мифическое',  icon: '🌌', title: 'Бог Космо-Кликера',   coins: 1000000,crystals: 350 }
+];
+
+function updateAchievementsDot() {
+  const taps = state.totalTaps || 0;
+  const claimed = state.claimedAchievements || [];
+  const hasReady = TAP_ACHIEVEMENTS.some(a => taps >= a.target && !claimed.includes(a.id));
+  const dot = document.getElementById('achDot');
+  if (dot) dot.classList.toggle('ready', hasReady);
+}
+
+function renderAchievements() {
+  const taps = state.totalTaps || 0;
+  const claimed = state.claimedAchievements || [];
+  document.getElementById('totalTapsHud').innerText = taps.toLocaleString();
+
+  const list = document.getElementById('achievementsList');
+  list.innerHTML = '';
+
+  TAP_ACHIEVEMENTS.forEach(ach => {
+    const isClaimed = claimed.includes(ach.id);
+    const isReady = taps >= ach.target && !isClaimed;
+    const pct = Math.min(100, Math.round((taps / ach.target) * 100));
+    const rewardCoins = Math.round(ach.coins * getGoldMultiplier());
+
+    const div = document.createElement('div');
+    div.className = `shop-item ach-${ach.rarity} ${isClaimed ? 'owned' : ''}`;
+
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+    if (isClaimed) {
+      btn.style.background = '#16a34a';
+      btn.disabled = true;
+      btn.innerText = 'Получено ✓';
+    } else if (isReady) {
+      btn.style.background = '#f59e0b';
+      btn.innerText = 'Забрать!';
+      btn.addEventListener('click', () => {
+        if (!Array.isArray(state.claimedAchievements)) state.claimedAchievements = [];
+        state.claimedAchievements.push(ach.id);
+        state.coins += rewardCoins;
+        state.spaceCrystals = (state.spaceCrystals || 0) + ach.crystals;
+        playSound(450, 980, 0.25);
+        triggerHaptic('notification', 'success');
+        showFloatingText(`+${rewardCoins.toLocaleString()} 🪙 +${ach.crystals} 💎`, window.innerWidth / 2, window.innerHeight * 0.4, true);
+        updateUI();
+        updateAchievementsDot();
+        renderAchievements();
+      });
+    } else {
+      btn.disabled = true;
+      btn.innerText = `${pct}%`;
+    }
+
+    div.innerHTML = `
+      <div style="flex:1;padding-right:10px;">
+        <div style="font-weight:800;font-size:13px;">
+          ${ach.icon} ${ach.title}
+          <span class="rarity-tag rarity-${ach.rarity}">${ach.rarityName}</span>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
+          Цель: ${ach.target.toLocaleString()} тапов • Приз: <b style="color:#fbbf24">${rewardCoins.toLocaleString()} 🪙</b> и <b style="color:#38bdf8">${ach.crystals} 💎</b>
+        </div>
+        <div class="quest-progress-bar">
+          <div class="quest-progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+    `;
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenAchievements').addEventListener('click', () => {
+  renderAchievements();
+  document.getElementById('achievementsModal').classList.add('open');
+});
+document.getElementById('btnCloseAchievements').addEventListener('click', () => {
+  document.getElementById('achievementsModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🎄 НОВОГОДНИЙ АДВЕНТ-КАЛЕНДАРЬ (1–31 ДЕКАБРЯ + ТАЙМЕР ДО 31 ЧИСЛА)
+// ============================================================================
+function getCurrentDecemberDay() {
+  if (state.adventForceAll) return 31;
+  const now = new Date();
+  // В декабре (месяц 11) открыты дни с 1 по текущее число; в другие месяцы для теста открыт 1-й день
+  return now.getMonth() === 11 ? now.getDate() : 1;
+}
+
+function getAdventDayReward(day) {
+  const levelScale = Math.pow(1.18, state.level - 1) * getGoldMultiplier();
+  if (day === 31) {
+    return { coins: Math.round(5000 * levelScale), crystals: 100, icon: '👑' };
+  }
+  if (day % 5 === 0) {
+    return { coins: Math.round(600 * day * 0.25 * levelScale), crystals: 15 + day, icon: '💎' };
+  }
+  return { coins: Math.round(150 * day * 0.35 * levelScale), crystals: 3 + Math.floor(day / 5), icon: '🎁' };
+}
+
+function updateAdventDot() {
+  const curDay = getCurrentDecemberDay();
+  const claimed = state.claimedAdventDays || [];
+  let hasReady = false;
+  for (let d = 1; d <= curDay; d++) {
+    if (!claimed.includes(d)) { hasReady = true; break; }
+  }
+  const dot = document.getElementById('adventDot');
+  if (dot) dot.classList.toggle('ready', hasReady);
+}
+
+function updateAdventCountdown() {
+  const el = document.getElementById('adventCountdown');
+  if (!el) return;
+  const now = new Date();
+  const endOfAdvent = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+  const diff = endOfAdvent - now;
+
+  if (diff <= 0) {
+    el.innerText = 'Адвент завершён! С Новым Годом! 🎆';
+    return;
+  }
+  const days = Math.floor(diff / 86400000);
+  const hrs = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+  const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+  const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+  el.innerText = `${days}д ${hrs}:${mins}:${secs}`;
+}
+
+function renderAdventCalendar() {
+  const grid = document.getElementById('adventGrid');
+  grid.innerHTML = '';
+  const curDay = getCurrentDecemberDay();
+  const claimed = state.claimedAdventDays || [];
+
+  for (let day = 1; day <= 31; day++) {
+    const isClaimed = claimed.includes(day);
+    const isAvailable = day <= curDay && !isClaimed;
+    const reward = getAdventDayReward(day);
+
+    const cell = document.createElement('div');
+    cell.className = `advent-cell ${day === 31 ? 'day-31' : ''} ${isClaimed ? 'claimed' : (isAvailable ? 'available' : 'locked')}`;
+
+    cell.innerHTML = `
+      <div style="font-size:11px;font-weight:800;color:#94a3b8;">${day} дек</div>
+      <div style="font-size:22px;line-height:1.1;">${isClaimed ? '✅' : (isAvailable ? reward.icon : '🔒')}</div>
+      <div style="font-size:10px;font-weight:700;color:#fbbf24;">${reward.coins.toLocaleString()} 🪙</div>
+      <div style="font-size:10px;font-weight:700;color:#38bdf8;">+${reward.crystals} 💎</div>
+    `;
+
+    if (isAvailable) {
+      cell.addEventListener('click', () => {
+        if (!Array.isArray(state.claimedAdventDays)) state.claimedAdventDays = [];
+        state.claimedAdventDays.push(day);
+        state.coins += reward.coins;
+        state.spaceCrystals = (state.spaceCrystals || 0) + reward.crystals;
+        playSound(450, 960, 0.25);
+        triggerHaptic('notification', 'success');
+        showFloatingText(`🎄 День ${day}: +${reward.coins.toLocaleString()} 🪙 +${reward.crystals} 💎`, window.innerWidth / 2, window.innerHeight * 0.4, true);
+        updateUI();
+        updateAdventDot();
+        renderAdventCalendar();
+      });
+    }
+
+    grid.appendChild(cell);
+  }
+  updateAdventCountdown();
+}
+
+setInterval(updateAdventCountdown, 1000);
+updateAchievementsDot();
+updateAdventDot();
+
+document.getElementById('btnOpenAdvent').addEventListener('click', () => {
+  renderAdventCalendar();
+  document.getElementById('adventModal').classList.add('open');
+});
+document.getElementById('btnCloseAdvent').addEventListener('click', () => {
+  document.getElementById('adventModal').classList.remove('open');
+});
 
 updateUI();
 preloadRelevantAssets();
