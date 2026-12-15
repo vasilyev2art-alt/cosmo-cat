@@ -3,60 +3,66 @@
 // ============================================================================
 const FLIGHT_CONFIG = {
   // 1. Скорость и разгон
-  baseSpeedMult: 0.85,        // Стартовая скорость потока (ниже 1.0 = спокойнее старт)
-  accelPerSec: 0.016,         // Плавный разгон в секунду
-  maxSpeedMult: 2.4,          // Потолок разгона от времени
+  baseSpeedMult: 0.85,        // Стартовая скорость потока
+  accelPerSec: 0.015,         // Плавный разгон в секунду
+  maxSpeedMult: 2.3,          // Потолок разгона от времени
   shipFollowSmooth: 15,       // Плавность следования корабля за пальцем
 
-  // 2. Оружие и бонусы времени
+  // 2. Вращение метеоритов (медленное и солидное)
+  bigMeteorRotSpeed: 0.7,     // Макс. скорость вращения больших метеоритов (рад/с)
+  smallMeteorRotSpeed: 1.4,   // Макс. скорость вращения осколков (рад/с)
+
+  // 3. Оружие и бонусы времени
   baseLaserCd: 3.5,           // Базовая перезарядка лазера (сек)
   minLaserCd: 0.9,            // Минимальная перезарядка при макс. прокачке
   hyperBeamDuration: 5.0,     // Длительность прямого Гипер-Луча (сек)
+  hyperBeamChanceFrom5: 0.25, // Шанс Гипер-Луча из метеора 5 (остальное — батарея лазера)
   slowClockFactor: 0.55,      // Во сколько раз Часики ⏳ замедляют полёт
   slowClockDuration: 5.5,     // Длительность замедления от Часиков (сек)
   energyBoostFactor: 1.45,    // Во сколько раз Энергия ⚡ ускоряет полёт
   energyBoostDuration: 4.5,   // Длительность ускорения от Энергии (сек)
   energyLootMult: 2.0,        // Множитель монет/кристаллов во время Энергии ⚡
 
-  // 3. Метеориты и разрушение
-  spawnIntervalStart: 0.95,   // Начальный интервал появления больших метеоритов (сек)
-  spawnIntervalMin: 0.38,     // Минимальный интервал спавна
-  bigMeteorHp: 2,             // Сколько попаданий выдерживает большой метеорит
-  bigMeteorRadiusMin: 24,
-  bigMeteorRadiusMax: 32,
+  // 4. Параметры метеоритов 1–6
+  spawnIntervalStart: 0.95,
+  spawnIntervalMin: 0.38,
+  armoredMeteor2Hp: 3,        // Сколько попаданий до сброса брони у метеора 2 (затем он становится 3)
+  bigMeteorHp: 2,             // Прочность остальных больших метеоритов
+  bigMeteorRadiusMin: 25,
+  bigMeteorRadiusMax: 33,
   smallMeteorRadiusMin: 13,
   smallMeteorRadiusMax: 17,
-  splitCountMin: 2,           // Минимум осколков при расколе большого метеорита
-  splitCountMax: 3,           // Максимум осколков при расколе
+  splitCountMin: 2,
+  splitCountMax: 3,
 
-  // 4. Шансы выпадения лута из маленького метеорита (сумма = 1.0)
-  dropChances: {
-    moneyBag: 0.44,           // Мешок с монетами (BagOfMoney)
-    crystal:  0.28,           // Космический кристалл 💎
-    battery:  0.10,           // Батарея +1 ствол лазера ⚡
-    clock:    0.08,           // Часики замедления ⏳
-    energy:   0.06,           // Энергия ускорения + ×2 добыча ⚡
-    hyperBeam:0.04            // Редкий Гипер-Луч на 5 сек 🔆
-  },
+  // Веса появления метеоритов 1..6 (чем больше число, тем чаще летит)
+  meteorWeights: [
+    { type: 6, weight: 28 },  // 6 (лавовый) — мешки с монетами
+    { type: 3, weight: 22 },  // 3 (каменный) — базовый
+    { type: 4, weight: 20 },  // 4 (кристальный) — кристаллы 💎
+    { type: 1, weight: 12 },  // 1 (энергетический) — часики ⏳ и энергия ⚡
+    { type: 2, weight: 10 },  // 2 (бронированный) — теряет броню и становится 3
+    { type: 5, weight: 8 }    // 5 (с антеннами) — апгрейды лазера 🔋 / 🔆
+  ],
 
   // 5. Графика (папка minigames/flight/img/)
   sprites: {
     ship: 'minigames/flight/img/ship.webp',
-    meteors: [
-      'minigames/flight/img/meteor1.webp',
-      'minigames/flight/img/meteor2.webp',
-      'minigames/flight/img/meteor3.webp',
-      'minigames/flight/img/meteor4.webp',
-      'minigames/flight/img/meteor5.webp',
-      'minigames/flight/img/meteor6.webp'
-    ],
+    meteors: {
+      1: 'minigames/flight/img/meteor1.webp',
+      2: 'minigames/flight/img/meteor2.webp',
+      3: 'minigames/flight/img/meteor3.webp',
+      4: 'minigames/flight/img/meteor4.webp',
+      5: 'minigames/flight/img/meteor5.webp',
+      6: 'minigames/flight/img/meteor6.webp'
+    },
     moneyBag: 'minigames/flight/img/BagOfMoney.webp',
     crystal:  'minigames/flight/img/crystal.webp',
     clock:    'minigames/flight/img/clock.webp',
     energy:   'minigames/flight/img/energy.webp'
   }
 };
-const flightImages = { ship: null, meteors: [], moneyBag: null, crystal: null, clock: null, energy: null };
+const flightImages = { ship: null, meteors: {}, moneyBag: null, crystal: null, clock: null, energy: null };
 
 function loadFlightSprite(src, onReady) {
   if (!src) return;
@@ -72,8 +78,8 @@ function loadFlightSprite(src, onReady) {
   loadFlightSprite(FLIGHT_CONFIG.sprites.crystal, img => { flightImages.crystal = img; });
   loadFlightSprite(FLIGHT_CONFIG.sprites.clock, img => { flightImages.clock = img; });
   loadFlightSprite(FLIGHT_CONFIG.sprites.energy, img => { flightImages.energy = img; });
-  FLIGHT_CONFIG.sprites.meteors.forEach((src, idx) => {
-    loadFlightSprite(src, img => { flightImages.meteors[idx] = img; });
+  Object.entries(FLIGHT_CONFIG.sprites.meteors).forEach(([num, src]) => {
+    loadFlightSprite(src, img => { flightImages.meteors[num] = img; });
   });
 })();
 
@@ -177,64 +183,88 @@ function updateFlightUpgradesUI() {
   document.getElementById('btnFlightValue').disabled = budget < costs.val;
 }
 
+function pickWeightedMeteorType() {
+  const list = FLIGHT_CONFIG.meteorWeights;
+  const total = list.reduce((sum, item) => sum + item.weight, 0);
+  let roll = Math.random() * total;
+  for (const item of list) {
+    if (roll < item.weight) return item.type;
+    roll -= item.weight;
+  }
+  return 3;
+}
+
 function spawnBigMeteor(w) {
+  const meteorType = pickWeightedMeteorType();
+  const isArmored = meteorType === 2;
   const r = FLIGHT_CONFIG.bigMeteorRadiusMin + Math.random() * (FLIGHT_CONFIG.bigMeteorRadiusMax - FLIGHT_CONFIG.bigMeteorRadiusMin);
+
   flightState.obstacles.push({
     x: r + 8 + Math.random() * (w - (r + 8) * 2),
     y: -r - 12,
     r,
+    meteorType,
     isBig: true,
-    hp: FLIGHT_CONFIG.bigMeteorHp,
-    maxHp: FLIGHT_CONFIG.bigMeteorHp,
+    hp: isArmored ? FLIGHT_CONFIG.armoredMeteor2Hp : FLIGHT_CONFIG.bigMeteorHp,
     hitFlash: 0,
-    vx: (Math.random() - 0.5) * 35,
-    vy: 135 + Math.random() * 55,
+    vx: (Math.random() - 0.5) * 32,
+    vy: 130 + Math.random() * 50,
     rot: Math.random() * Math.PI * 2,
-    vrot: (Math.random() - 0.5) * 2.4,
-    spriteIdx: Math.floor(Math.random() * FLIGHT_CONFIG.sprites.meteors.length)
+    vrot: (Math.random() - 0.5) * 2 * FLIGHT_CONFIG.bigMeteorRotSpeed
   });
 }
 
 function splitMeteorIntoSmall(bigOb) {
   const count = FLIGHT_CONFIG.splitCountMin + Math.floor(Math.random() * (FLIGHT_CONFIG.splitCountMax - FLIGHT_CONFIG.splitCountMin + 1));
   for (let i = 0; i < count; i++) {
-    const spread = (i - (count - 1) / 2) * 75 + (Math.random() - 0.5) * 25;
+    const spread = (i - (count - 1) / 2) * 70 + (Math.random() - 0.5) * 22;
     const r = FLIGHT_CONFIG.smallMeteorRadiusMin + Math.random() * (FLIGHT_CONFIG.smallMeteorRadiusMax - FLIGHT_CONFIG.smallMeteorRadiusMin);
     flightState.obstacles.push({
       x: bigOb.x + (Math.random() - 0.5) * 14,
       y: bigOb.y + (Math.random() - 0.5) * 10,
       r,
+      meteorType: bigOb.meteorType,
       isBig: false,
       hp: 1,
-      maxHp: 1,
       hitFlash: 0,
       vx: spread,
-      vy: bigOb.vy * (0.95 + Math.random() * 0.25),
+      vy: bigOb.vy * (0.95 + Math.random() * 0.2),
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 4.5,
-      spriteIdx: Math.floor(Math.random() * FLIGHT_CONFIG.sprites.meteors.length)
+      vrot: (Math.random() - 0.5) * 2 * FLIGHT_CONFIG.smallMeteorRotSpeed
     });
   }
 }
 function spawnLootFromSmallMeteor(ob) {
-  const ch = FLIGHT_CONFIG.dropChances;
-  const r = Math.random();
-  let type = 'moneyBag';
-  let acc = ch.moneyBag;
-  if (r < acc) type = 'moneyBag';
-  else if (r < (acc += ch.crystal)) type = 'crystal';
-  else if (r < (acc += ch.battery)) type = 'battery';
-  else if (r < (acc += ch.clock)) type = 'clock';
-  else if (r < (acc += ch.energy)) type = 'energy';
-  else type = 'hyperBeam';
+  let dropType = null;
+
+  if (ob.meteorType === 6) {
+    // Метеор 6 (лавовый) -> Мешки с монетами
+    dropType = 'moneyBag';
+  } else if (ob.meteorType === 4) {
+    // Метеор 4 (кристальный) -> Кристаллы
+    dropType = 'crystal';
+  } else if (ob.meteorType === 1) {
+    // Метеор 1 (синий энергетический) -> Часики (замедление) или Энергия (ускорение)
+    dropType = Math.random() < 0.55 ? 'clock' : 'energy';
+  } else if (ob.meteorType === 5) {
+    // Метеор 5 (с антеннами) -> Апгрейды корабля (ствол лазера или Гипер-Луч)
+    dropType = Math.random() < FLIGHT_CONFIG.hyperBeamChanceFrom5 ? 'hyperBeam' : 'battery';
+  } else {
+    // Метеор 3 (обычный каменный) -> с шансом 60% падает мелкий лут (монеты или кристалл)
+    if (Math.random() < 0.60) {
+      dropType = Math.random() < 0.75 ? 'moneyBag' : 'crystal';
+    }
+  }
+
+  if (!dropType) return;
 
   flightState.drops.push({
     x: ob.x,
     y: ob.y,
     r: 15,
-    vx: (Math.random() - 0.5) * 40,
-    vy: 135,
-    type
+    vx: (Math.random() - 0.5) * 35,
+    vy: 130,
+    type: dropType
   });
 }
 
@@ -260,13 +290,26 @@ function damageMeteor(index) {
   ob.hp -= 1;
   ob.hitFlash = 0.14;
 
+  // Спец-механика Метеора 2: броня отлетает, и он превращается в Метеор 3!
+  if (ob.isBig && ob.meteorType === 2 && ob.hp <= 0) {
+    ob.meteorType = 3;
+    ob.hp = FLIGHT_CONFIG.bigMeteorHp;
+    ob.r = Math.max(22, ob.r * 0.9);
+    spawnHitParticles(ob.x, ob.y, '#94a3b8', 12);
+    spawnHitParticles(ob.x, ob.y, '#facc15', 6);
+    playSound(260, 130, 0.16);
+    triggerHaptic('impact', 'medium');
+    return;
+  }
+
   if (ob.hp > 0) {
-    spawnHitParticles(ob.x, ob.y, '#fb923c', 5);
+    spawnHitParticles(ob.x, ob.y, ob.meteorType === 2 ? '#cbd5e1' : '#fb923c', 5);
     playSound(310, 180, 0.08);
     triggerHaptic('impact', 'light');
     return;
   }
 
+  // Метеорит разрушен
   flightState.obstacles.splice(index, 1);
   if (ob.isBig) {
     spawnHitParticles(ob.x, ob.y, '#f97316', 10);
@@ -280,7 +323,6 @@ function damageMeteor(index) {
     triggerHaptic('impact', 'light');
   }
 }
-
 function startFlightGame() {
   const canvas = document.getElementById('flightCanvas');
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -352,6 +394,7 @@ function finishFlightGame(crashed = true) {
   `;
   document.getElementById('flightResult').classList.add('open');
 }
+
 function loopFlightGame(ts) {
   if (!flightState.running || flightState.paused) return;
   const dt = Math.min(0.05, (ts - flightState.lastTs) / 1000);
@@ -466,7 +509,6 @@ function loopFlightGame(ts) {
     ctx.fillStyle = '#f43f5e';
     ctx.fillRect(lz.x - 2.5, lz.y - 16, 5, 22);
   }
-
   for (let i = flightState.drops.length - 1; i >= 0; i--) {
     const d = flightState.drops[i];
     d.x += d.vx * dt;
@@ -513,6 +555,7 @@ function loopFlightGame(ts) {
     }
 
     if (d.y > h + 30) { flightState.drops.splice(i, 1); continue; }
+
     const spriteMap = {
       moneyBag: { img: flightImages.moneyBag, icon: '💰', stroke: '#fef08a', fill: '#ca8a04' },
       crystal:  { img: flightImages.crystal,  icon: '💎', stroke: '#7dd3fc', fill: '#0284c7' },
@@ -558,7 +601,7 @@ function loopFlightGame(ts) {
     ctx.translate(ob.x, ob.y);
     ctx.rotate(ob.rot);
 
-    const meteorImg = flightImages.meteors[ob.spriteIdx];
+    const meteorImg = flightImages.meteors[ob.meteorType];
     if (meteorImg) {
       if (ob.hitFlash > 0) ctx.filter = 'brightness(1.8)';
       ctx.drawImage(meteorImg, -ob.r, -ob.r, ob.r * 2, ob.r * 2);
@@ -602,7 +645,7 @@ function loopFlightGame(ts) {
   ctx.rotate(flightState.shipTilt);
 
   if (flightImages.ship) {
-    ctx.drawImage(flightImages.ship, -24, -26, 48, 52);
+    ctx.drawImage(flightImages.ship, -26, -34, 52, 68);
   } else {
     ctx.beginPath();
     ctx.moveTo(-6, 16);
@@ -713,5 +756,4 @@ document.getElementById('btnCloseFlight').addEventListener('click', () => {
   isPaused = false;
   document.getElementById('flightModal').classList.remove('open');
 });
-
 
