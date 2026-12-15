@@ -63,6 +63,9 @@
 ./img/worm8.webp
 ./img/worm9.webp
 ./index.html
+./minigames
+./minigames/flight
+./minigames/flight/flight.js
 ./raw_img
 ./raw_img/Cat
 ./raw_img/Cat/cat1.jpg
