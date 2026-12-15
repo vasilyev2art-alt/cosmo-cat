@@ -27,7 +27,9 @@
       <div class="badge">Ур. <span id="levelNum">1</span> <span id="starsBadge"></span></div>
       <div class="badge">⚡ Сила: <span id="powerNum">1.5</span></div>
                     <div class="badge">🍀 Крит: <span id="critNum">6</span>%</div>
-      <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
+          <button class="badge games-hub-btn" id="btnOpenGamesHub" title="Мини-игры">🎮</button>
+      <button class="badge quests-btn" id="btnOpenAdvent" title="Адвент-календарь">🎄 <span class="quest-dot" id="adventDot"></span></button>
+      <button class="badge quests-btn" id="btnOpenAchievements" title="Достижения">🏆 <span class="quest-dot" id="achDot"></span></button>
       <button class="badge quests-btn" id="btnOpenQuests" title="Задания">🎯 <span class="quest-dot" id="questDot"></span></button>
       <button class="badge settings-gear-btn" id="btnOpenSettings" title="Настройки">⚙️</button>
     </div>
@@ -356,6 +358,33 @@
     </div>
   </div>
   
+   <!-- Окно Адвент-Календаря -->
+  <div class="modal-overlay" id="adventModal">
+    <div class="modal-header">
+      <div class="modal-title">🎄 Космо-Адвент (Декабрь)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseAdvent">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:8px;">
+      Открывай ячейки декабря и забирай новогодние призы!
+    </div>
+    <div class="advent-grid" id="adventGrid"></div>
+    <div class="advent-timer-box">
+      ⏳ До конца Адвента (31 декабря): <b id="adventCountdown" style="color:#fbbf24;">--д --:--:--</b>
+    </div>
+  </div>
+
+  <!-- Окно Достижений -->
+  <div class="modal-overlay" id="achievementsModal">
+    <div class="modal-header">
+      <div class="modal-title">🏆 Достижения (<span id="totalTapsHud">0</span> тапов)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseAchievements">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Тапай по ядру, повышай ранг редкости и забирай награды!
+    </div>
+    <div id="achievementsList"></div>
+  </div>
+
   <script src="balance.js?v=61"></script>
   <script src="game.js?v=61"></script>
 </body>
