@@ -28,9 +28,9 @@ jobs:
       - name: Чистим зеленый фон и конвертируем в WebP
         run: python scripts/clean_sprites.py
 
-      - name: Сохраняем готовые спрайты в папку img
+      - name: Сохраняем готовые спрайты в папки img и minigames
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
-          git add img/
+          git add img/ minigames/
           git diff --quiet && git diff --staged --quiet || (git commit -m "Auto: очистка и оптимизация спрайтов" && git push)
