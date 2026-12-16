@@ -17,22 +17,34 @@
 ./img/bird9.webp
 ./img/cat1.webp
 ./img/cat10.webp
+./img/cat10_crit.webp
+./img/cat10_hit.webp
 ./img/cat1_crit.webp
 ./img/cat1_hit.webp
 ./img/cat2.webp
 ./img/cat2_crit.webp
 ./img/cat2_hit.webp
 ./img/cat3.webp
+./img/cat3_crit.webp
+./img/cat3_hit.webp
 ./img/cat4.webp
 ./img/cat4_crit.webp
 ./img/cat4_hit.webp
 ./img/cat5.webp
+./img/cat5_crit.webp
+./img/cat5_hit.webp
 ./img/cat6.webp
+./img/cat6_crit.webp
+./img/cat6_hit.webp
 ./img/cat7.webp
 ./img/cat7_crit.webp
 ./img/cat7_hit.webp
 ./img/cat8.webp
+./img/cat8_crit.webp
+./img/cat8_hit.webp
 ./img/cat9.webp
+./img/cat9_crit.webp
+./img/cat9_hit.webp
 ./img/dog1.webp
 ./img/dog10.webp
 ./img/dog1_crit.webp
@@ -212,7 +224,7 @@ FILE: index.html
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=67">
+  <link rel="stylesheet" href="style.css?v=68>
 </head>
 <body>
 
@@ -358,7 +370,7 @@ FILE: index.html
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.67 (Hard mode)</b>
+        Версия сборки: <b>v0.0.68 (Hard mode)</b>
       </div>
     </div>
   </div>
@@ -384,8 +396,8 @@ FILE: index.html
         <button class="shop-buy-btn close-btn" id="btnCloseFlight">✕ Выйти</button>
       </div>
     </div>
-    <div class="flight-hud">
-      <span>⏱️ <b id="flightTime">0.0с</b></span>
+       <div class="flight-hud">
+      <span>⏱️ <b id="flightTime">0.0с</b> • ЛУЧШИЙ: <b id="flightBestHud" style="color:#38bdf8;">0.0с</b></span>
       <span>Добыча: <b id="flightReward" style="color:#fbbf24;">0</b> 🪙</span>
       <span>Ангар: <b id="flightCrystalsHud" style="color:#38bdf8;">0</b> 💎</span>
     </div>
@@ -710,11 +722,11 @@ FILE: index.html
     <div id="expeditionsList"></div>
   </div>
   
-  <script src="balance.js?v=67"></script>
-  <script src="game.js?v=67"></script>
-  <script src="minigames/flight/flight.js?v=67"></script>
-  <script src="minigames/crash/crash.js?v=67"></script>
-  <script src="minigames/jump/jump.js?v=67"></script>
+  <script src="balance.js?v=68"></script>
+  <script src="game.js?v=68"></script>
+  <script src="minigames/flight/flight.js?v=68"></script>
+  <script src="minigames/crash/crash.js?v=68"></script>
+  <script src="minigames/jump/jump.js?v=68"></script>
 </body>
 </html>
 
