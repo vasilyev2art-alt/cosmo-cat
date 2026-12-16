@@ -262,35 +262,29 @@
       <div class="modal-title">🎰 Космо-Ракета</div>
       <button class="shop-buy-btn close-btn" id="btnCloseCrash">✕ Выйти</button>
     </div>
-    <div class="flight-hud">
-      <span>Баланс: <b id="crashBalance" style="color:#fbbf24;">0</b> 🪙</span>
-      <span>Макс. приз: <b style="color:#38bdf8;">x10 Джекпот</b></span>
+       <div class="flight-hud">
+      <span>Баланс: <b id="crashBalance" style="color:#38bdf8;">0</b> 💎</span>
+      <span>Ставка: <b id="crashBetCostHud" style="color:#fbbf24;">20 💎</b> (+2💎/попытка)</span>
     </div>
-      <div class="crash-arena">
+    <div class="crash-arena">
       <canvas id="crashCanvas"></canvas>
       <div class="flight-result open" id="crashIntroScreen">
         <div style="font-size:36px;margin-bottom:4px;">📖🎰</div>
         <div style="font-size:18px;font-weight:800;color:#fbbf24;margin-bottom:8px;">КАК ИГРАТЬ</div>
         <ul class="how-to-list">
-          <li>💰 <b>Введи ставку</b> в монетах 🪙 внизу (или выбери ½, x2, MAX) и нажми <b>«Запустить»</b>.</li>
+          <li>💎 <b>Цена запуска:</b> от 20 💎 (каждая новая попытка +2 💎: 20, 22, 24, 26...).</li>
           <li>📈 <b>Следи за множителем:</b> за первые 5 сек он доходит до <b>x1.00</b>, затем каждые 3 сек растёт до <b>x10</b>.</li>
-          <li>🛑 <b>Успей нажать «СТОП»</b>, чтобы забрать ставку × множитель (после <b>x1.00</b> ты уже в плюсе).</li>
-          <li>💥 <b>Осторожно:</b> ракета может взорваться в любой момент (даже до x1.00) — тогда ставка сгорит!</li>
+          <li>🛑 <b>Успей нажать «СТОП»</b>, чтобы забрать <b>ставку × множитель</b> в кристаллах 💎.</li>
+          <li>💥 <b>Осторожно:</b> ракета может взорваться в любой момент — тогда ставка сгорит!</li>
         </ul>
-        <button class="rebirth-btn" id="btnCloseCrashIntro" style="margin-top:10px;">✅ ПОНЯТНО, К СТАВКАМ!</button>
+        <button class="rebirth-btn" id="btnCloseCrashIntro" style="margin-top:10px;">✅ ПОНЯТНО, К ПОЛЁТУ!</button>
       </div>
       <div class="crash-mult-display" id="crashMultText">x1.00</div>
-      <div class="crash-sub-status" id="crashStatusText">Сделай ставку и нажми «Запустить»!</div>
+      <div class="crash-sub-status" id="crashStatusText">Нажми «Запустить»!</div>
     </div>
 
     <div class="crash-controls">
-      <div class="crash-bet-row">
-        <input type="number" id="crashBetInput" min="1" placeholder="Ставка в 🪙..." value="50">
-        <button class="crash-chip-btn" data-bet="half">½</button>
-        <button class="crash-chip-btn" data-bet="double">x2</button>
-        <button class="crash-chip-btn" data-bet="max">MAX</button>
-      </div>
-          <button class="rebirth-btn crash-action-btn" id="btnCrashAction">🚀 ЗАПУСТИТЬ РАКЕТУ</button>
+      <button class="rebirth-btn crash-action-btn" id="btnCrashAction">🚀 ЗАПУСТИТЬ РАКЕТУ (20 💎)</button>
     </div>
   </div>
 
@@ -315,27 +309,7 @@
       <button class="shop-buy-btn" id="btnHubLaunchFlight" style="background:#7c3aed;">Играть</button>
     </div>
 
-       <div class="shop-item">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div style="font-size:38px;line-height:1;">🎰</div>
-        <div>
-          <div style="font-weight:800;font-size:14px;">Космо-Ракета</div>
-          <div style="font-size:11px;color:#94a3b8;">Ставь монеты и успей нажать СТОП до взрыва (до x10!)</div>
-        </div>
-      </div>
-      <button class="shop-buy-btn" id="btnHubLaunchCrash" style="background:#e11d48;">Играть</button>
-    </div>
-
-    <div class="shop-item">
-      <div style="display:flex;align-items:center;gap:12px;">
-           <div class="shop-item">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div style="font-size:38px;line-height:1;">🛸</div>
-        <div>
-          <div style="font-weight:800;font-size:14px;">Космо-Прыжок</div>
-          <div style="font-size:11px;color:#94a3b8;">Прыгай по платформам всё выше, лови ранцы 🚀 и собирай монеты 🪙</div>
-        </div>
-      </div>
+         <div class="flight-hud">
       <button class="shop-buy-btn" id="btnHubLaunchJump" style="background:#0284c7;">Играть</button>
     </div>
 
@@ -928,6 +902,24 @@
       </div>
     </div>
   </div>
+
+ <!-- Мини-игра: Космо-Кёрлинг (20 💎 + 2 💎 за попытку) -->
+  <div class="modal-overlay flight-overlay" id="curlingModal">
+    <div class="modal-header" style="margin-bottom:6px;">
+      <div class="modal-title">🥌 Космо-Кёрлинг</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseCurling">✕ Выйти</button>
+    </div>
+    <div class="flight-hud">
+      <span>Баланс: <b id="curlingBalHud" style="color:#38bdf8;">0</b> 💎</span>
+      <span>Попытка: <b id="curlingBetCostHud" style="color:#fbbf24;">20 💎</b> • Цель: <b style="color:#4ade80;">зона x5</b></span>
+    </div>
+    <div class="flight-arena-wrap">
+      <canvas id="curlingCanvas"></canvas>
+    </div>
+    <div class="crash-controls" style="padding:8px 12px;">
+      <button class="rebirth-btn" id="btnLaunchCurling" style="margin-top:0;">🥌 ТОЛКНУТЬ ДИСК (20 💎)</button>
+    </div>
+  </div>
   
   <script src="balance.js?v=76"></script>
   <script src="game.js?v=76"></script>
@@ -938,5 +930,4 @@
   <script src="minigames/curling/curling.js?v=76"></script>
 </body>
 </html>
-
 
