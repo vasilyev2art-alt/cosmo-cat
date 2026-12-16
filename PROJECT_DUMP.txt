@@ -720,7 +720,7 @@ FILE: index.html
       <span>Высота: <b id="jumpHeightHud" style="color:#38bdf8;">0 м</b></span>
       <span>Добыча: <b id="jumpRewardHud" style="color:#fbbf24;">0</b> 🪙</span>
     </div>
-    <div class="flight-arena-wrap" style="border-color:#0ea5e9;">
+       <div class="flight-arena-wrap">
       <canvas id="jumpCanvas"></canvas>
       <div class="flight-result open" id="jumpIntroScreen">
         <div style="font-size:38px;margin-bottom:4px;">📖🛸</div>
