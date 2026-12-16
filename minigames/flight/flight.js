@@ -6,7 +6,7 @@ const FLIGHT_CONFIG = {
   baseSpeedMult: 0.85,
   accelPerSec: 0.014,
   maxSpeedMult: 2.3,
-  shipFollowSmooth: 16,
+  shipFollowSmooth: 16,а
 
   // 2. Стрельба (в 3 раза быстрее при удержании + бонусный выстрел за тап)
   baseLaserCd: 1.15,          // Было 3.5с -> стало 1.15с
@@ -207,12 +207,36 @@ function setFlightCombatFullscreen(active) {
   });
 }
 
+function getFlightMaxHp() {
+  return Math.min(5, Math.max(3, Number(state.flMaxHp || 3)));
+}
+
+function getFlightHullUpgradeCost() {
+  const cur = getFlightMaxHp();
+  if (cur === 3) return 400;
+  if (cur === 4) return 500;
+  return 0;
+}
+
+function getFlightMaxHp() {
+  return Math.min(5, Math.max(3, Number(state.flMaxHp || 3)));
+}
+
+function getFlightHullUpgradeCost() {
+  const cur = getFlightMaxHp();
+  if (cur === 3) return 400;
+  if (cur === 4) return 500;
+  return 0;
+}
+
 function updateFlightHpHud() {
   const hpEl = document.getElementById('flightHpHud');
   if (!hpEl) return;
-  const hearts = '❤️'.repeat(Math.max(0, flightState.shipHp)) + '🖤'.repeat(Math.max(0, FLIGHT_CONFIG.maxShipHp - flightState.shipHp));
+  const maxHp = getFlightMaxHp();
+  const hearts = '❤️'.repeat(Math.max(0, flightState.shipHp)) + '🖤'.repeat(Math.max(0, maxHp - flightState.shipHp));
   hpEl.innerText = flightState.hasShield ? `${hearts}🛡️` : hearts;
 }
+
 
 function toggleFlightPause(forceState = null) {
   if (!flightState.running) return;
@@ -257,9 +281,18 @@ function updateFlightUpgradesUI() {
   document.getElementById('flMagCost').innerText = magLvl >= 10 ? 'MAX' : `${costs.mag.toLocaleString()} 💎`;
   document.getElementById('btnFlightMagnet').disabled = magLvl >= 10 || budget < costs.mag;
 
-  document.getElementById('flValLvl').innerText = `Ур. ${valLvl}`;
+   document.getElementById('flValLvl').innerText = `Ур. ${valLvl}`;
   document.getElementById('flValCost').innerText = `${costs.val.toLocaleString()} 💎`;
   document.getElementById('btnFlightValue').disabled = budget < costs.val;
+
+  const curMaxHp = getFlightMaxHp();
+  const hullCost = getFlightHullUpgradeCost();
+  const hullTextEl = document.getElementById('flHullHpText');
+  const hullCostEl = document.getElementById('flHullHpCost');
+  const hullBtnEl = document.getElementById('btnFlightHullHp');
+  if (hullTextEl) hullTextEl.innerText = `${curMaxHp} / 5 HP`;
+  if (hullCostEl) hullCostEl.innerText = curMaxHp >= 5 ? 'MAX' : `${hullCost} 💎`;
+  if (hullBtnEl) hullBtnEl.disabled = curMaxHp >= 5 || budget < hullCost;
 }
 
 function pickWeightedMeteorType() {
@@ -589,7 +622,7 @@ function startFlightGame() {
   flightState.recordBeatenThisRun = false;
   const bestHudEl = document.getElementById('flightBestHud');
   if (bestHudEl) bestHudEl.innerText = `${Number(state.bestFlightTime || 0).toFixed(1)}с`;
-  flightState.shipHp = FLIGHT_CONFIG.maxShipHp;
+   flightState.shipHp = getFlightMaxHp();
   flightState.hasShield = false;
   flightState.invulnTimer = 0;
   flightState.weaponType = 'normal';
@@ -1085,6 +1118,23 @@ document.getElementById('btnFlightValue').addEventListener('click', () => {
     spendFlightCoins(costs.val);
     state.flValLvl = (state.flValLvl || 1) + 1;
     playSound(450, 850, 0.15);
+    updateUI();
+    updateFlightUpgradesUI();
+  }
+});
+
+document.getElementById('btnFlightHullHp')?.addEventListener('click', () => {
+  const curMaxHp = getFlightMaxHp();
+  const hullCost = getFlightHullUpgradeCost();
+  if (curMaxHp < 5 && getTotalFlightBudget() >= hullCost) {
+    spendFlightCoins(hullCost);
+    state.flMaxHp = curMaxHp + 1;
+    if (flightState.running) {
+      flightState.shipHp = Math.min(state.flMaxHp, flightState.shipHp + 1);
+      updateFlightHpHud();
+    }
+    playSound(480, 980, 0.22);
+    triggerHaptic('notification', 'success');
     updateUI();
     updateFlightUpgradesUI();
   }
