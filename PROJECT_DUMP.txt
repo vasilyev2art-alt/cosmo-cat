@@ -20,6 +20,8 @@
 ./img/cat1_crit.webp
 ./img/cat1_hit.webp
 ./img/cat2.webp
+./img/cat2_crit.webp
+./img/cat2_hit.webp
 ./img/cat3.webp
 ./img/cat4.webp
 ./img/cat5.webp
@@ -29,6 +31,8 @@
 ./img/cat9.webp
 ./img/dog1.webp
 ./img/dog10.webp
+./img/dog1_crit.webp
+./img/dog1_hit.webp
 ./img/dog2.webp
 ./img/dog3.webp
 ./img/dog4.webp
@@ -125,6 +129,8 @@
 ./raw_img/cat_crit
 ./raw_img/cat_crit/1.jpg
 ./raw_img/cat_crit/2.jpg
+./raw_img/cat_crit/4.jpg
+./raw_img/cat_crit/7.jpg
 ./raw_img/cat_hit
 ./raw_img/cat_hit/1.jpg
 ./raw_img/cat_hit/2.jpg
