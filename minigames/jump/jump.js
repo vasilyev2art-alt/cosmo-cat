@@ -220,9 +220,15 @@ function loopJumpGame(ts) {
   if (jumpState.px > w + 15) { jumpState.px = -15; jumpState.targetX = jumpState.px; }
 
   if (jumpState.stuckPlatform) {
-    jumpState.vy = 0;
-    jumpState.py = jumpState.stuckPlatform.y - 20;
-    if (jumpState.stuckPlatform.y > h + 20) jumpState.stuckPlatform = null;
+    const sp = jumpState.stuckPlatform;
+    const offPlatform = jumpState.px < sp.x - 10 || jumpState.px > sp.x + sp.w + 10;
+    if (offPlatform || sp.y > h + 20) {
+      jumpState.stuckPlatform = null;
+      jumpState.vy = 40;
+    } else {
+      jumpState.vy = 0;
+      jumpState.py = sp.y - 20;
+    }
   } else {
     jumpState.vy += JUMP_CONFIG.gravity * dt;
     jumpState.py += jumpState.vy * dt;
@@ -412,10 +418,15 @@ function loopJumpGame(ts) {
   ctx.fillStyle = '#fbbf24';
   ctx.fillText(`${totalLive.toLocaleString()} 🪙`, w - 16, 31);
 
-  ctx.textAlign = 'center';
+   ctx.textAlign = 'center';
   ctx.font = 'bold 12px sans-serif';
-  ctx.fillStyle = jumpState.doubleJumpCd <= 0 ? '#4ade80' : '#94a3b8';
-  ctx.fillText(jumpState.doubleJumpCd <= 0 ? '🦘 2x ПРЫЖОК ГОТОВ' : `⏳ ${jumpState.doubleJumpCd.toFixed(1)}с`, w / 2, 30);
+  if (jumpState.stuckPlatform) {
+    ctx.fillStyle = '#4ade80';
+    ctx.fillText('🟢 ТАПНИ, ЧТОБЫ ОТЛИПНУТЬ!', w / 2, 30);
+  } else {
+    ctx.fillStyle = jumpState.doubleJumpCd <= 0 ? '#4ade80' : '#94a3b8';
+    ctx.fillText(jumpState.doubleJumpCd <= 0 ? '🦘 2x ПРЫЖОК ГОТОВ' : `⏳ ${jumpState.doubleJumpCd.toFixed(1)}с`, w / 2, 30);
+  }
 
   document.getElementById('jumpHeightHud').innerText = `${jumpState.heightMeters} м`;
   document.getElementById('jumpRewardHud').innerText = totalLive.toLocaleString();
