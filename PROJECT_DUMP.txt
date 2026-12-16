@@ -492,11 +492,11 @@ FILE: index.html
       <div class="flight-result open" id="crashIntroScreen">
         <div style="font-size:36px;margin-bottom:4px;">📖🎰</div>
         <div style="font-size:18px;font-weight:800;color:#fbbf24;margin-bottom:8px;">КАК ИГРАТЬ</div>
-        <ul class="how-to-list">
+              <ul class="how-to-list">
           <li>💎 <b>Цена запуска:</b> от 20 💎 (каждая новая попытка +2 💎: 20, 22, 24, 26...).</li>
           <li>📈 <b>Следи за множителем:</b> за первые 5 сек он доходит до <b>x1.00</b>, затем каждые 3 сек растёт до <b>x10</b>.</li>
-          <li>🛑 <b>Успей нажать «СТОП»</b>, чтобы забрать <b>ставку × множитель</b> в кристаллах 💎.</li>
-          <li>💥 <b>Осторожно:</b> ракета может взорваться в любой момент — тогда ставка сгорит!</li>
+          <li>🛑 <b>Успей нажать «СТОП»</b>, чтобы забрать <b>призовой фонд 🪙 × множитель</b>!</li>
+          <li>💥 <b>Осторожно:</b> ракета может взорваться в любой момент — тогда ставка 💎 сгорит!</li>
         </ul>
         <button class="rebirth-btn" id="btnCloseCrashIntro" style="margin-top:10px;">✅ ПОНЯТНО, К ПОЛЁТУ!</button>
       </div>
@@ -552,23 +552,23 @@ FILE: index.html
       <button class="shop-buy-btn" id="btnHubLaunchJump" style="background:#0284c7;">Играть</button>
     </div>
 
-    <div class="shop-item">
+     <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:38px;line-height:1;">🎯</div>
         <div>
           <div style="font-weight:800;font-size:14px;">Космо-Тир (30 💎)</div>
-          <div style="font-size:11px;color:#94a3b8;">20 сек охоты на НЛО: сбивай золотые тарелки и копи 💎!</div>
+          <div style="font-size:11px;color:#94a3b8;">Вход 30 💎 — сбивай НЛО за 20 сек и забирай кучу монет 🪙!</div>
         </div>
       </div>
       <button class="shop-buy-btn" id="btnHubLaunchTir" style="background:#db2777;">30 💎</button>
     </div>
 
-        <div class="shop-item">
+    <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:38px;line-height:1;">🥌</div>
         <div>
           <div style="font-weight:800;font-size:14px;">Космо-Кёрлинг (10 💎)</div>
-          <div style="font-size:11px;color:#94a3b8;">Бросок 10 💎 — целься в зону x5 и не улети в бездну!</div>
+          <div style="font-size:11px;color:#94a3b8;">Бросок 10 💎 — попади в зону x5 и сорви куш в монетах 🪙!</div>
         </div>
       </div>
       <button class="shop-buy-btn" id="btnHubLaunchCurling" style="background:#0d9488;">10 💎</button>
@@ -1097,8 +1097,9 @@ FILE: index.html
       <button class="shop-buy-btn close-btn" id="btnCloseTir">✕ Выйти</button>
     </div>
     <div class="flight-hud">
+         <div class="flight-hud">
       <span>⏱️ <b id="tirTimeHud" style="color:#38bdf8;">20.0с</b></span>
-      <span>Добыча: <b id="tirCoinsHud" style="color:#fbbf24;">0</b> 🪙 + <b id="tirCrHud" style="color:#38bdf8;">0</b> 💎</span>
+      <span>Добыча: <b id="tirCoinsHud" style="color:#fbbf24;">0</b> 🪙</span>
     </div>
     <div class="flight-arena-wrap">
       <canvas id="tirCanvas"></canvas>
@@ -1107,7 +1108,7 @@ FILE: index.html
         <div style="font-size:18px;font-weight:800;color:#ec4899;margin-bottom:8px;">КОСМО-ТИР (30 💎)</div>
         <ul class="how-to-list">
           <li>💎 Стоимость одной попытки — <b>30 кристаллов</b>.</li>
-          <li>🛸 Сбивай тарелки тапами за 20 сек: обычные дают 🪙, золотые — <b>+4..8 💎</b>!</li>
+          <li>🛸 Сбивай тарелки тапами за 20 сек: обычные дают монеты 🪙, золотые — <b>×5 монет</b>!</li>
           <li>💣 Не нажимай на красные мины — они отнимают <b>3 секунды</b>!</li>
         </ul>
         <button class="rebirth-btn" id="btnStartTir" style="margin-top:10px;">🎯 НАЧАТЬ ЗА 30 💎</button>
@@ -1127,9 +1128,9 @@ FILE: index.html
       <div class="modal-title">🥌 Космо-Кёрлинг</div>
       <button class="shop-buy-btn close-btn" id="btnCloseCurling">✕ Выйти</button>
     </div>
-    <div class="flight-hud">
-      <span>Баланс: <b id="curlingBalHud" style="color:#38bdf8;">0</b> 💎</span>
-      <span>Попытка: <b id="curlingBetCostHud" style="color:#fbbf24;">10 💎</b> • Цель: <b style="color:#4ade80;">зона x5 (50 💎)</b></span>
+        <div class="flight-hud">
+      <span>Кристаллы: <b id="curlingBalHud" style="color:#38bdf8;">0</b> 💎</span>
+      <span>Бросок: <b id="curlingBetCostHud" style="color:#fbbf24;">10 💎</b> • Цель: <b style="color:#4ade80;">зона x5 (монеты 🪙)</b></span>
     </div>
     <div class="flight-arena-wrap">
       <canvas id="curlingCanvas"></canvas>
