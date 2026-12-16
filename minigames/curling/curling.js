@@ -1,14 +1,27 @@
 // ============================================================================
-// 🥌 МИНИ-ИГРА: КОСМО-КЁРЛИНГ
+// 🥌 МИНИ-ИГРА: КОСМО-КЁРЛИНГ (СТАРТ 20 💎 + 2 💎 ЗА КАЖДЫЙ БРОСОК)
 // ============================================================================
 const curlingState = {
   moving: false,
   rafId: null,
   lastTs: 0,
-  bet: 0,
+  bet: 20,
   diskY: 320,
   vy: 0
 };
+
+function getCurlingAttemptCost() {
+  return 10;
+}
+
+function updateCurlingCostUI() {
+  const cost = getCurlingAttemptCost();
+  document.getElementById('curlingBalHud').innerText = Math.floor(state.spaceCrystals || 0).toLocaleString();
+  const costHud = document.getElementById('curlingBetCostHud');
+  if (costHud) costHud.innerText = cost + ' 💎';
+  const btn = document.getElementById('btnLaunchCurling');
+  if (btn) btn.innerText = '🥌 ТОЛКНУТЬ ДИСК (' + cost + ' 💎)';
+}
 
 function drawCurlingArena() {
   const canvas = document.getElementById('curlingCanvas');
@@ -21,7 +34,6 @@ function drawCurlingArena() {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(w * 0.2, 10, w * 0.6, h - 20);
 
-  // Призовые зоны вверху дорожки
   const zones = [
     { y: 20,  h: 35, color: 'rgba(239,68,68,0.45)',  label: '💥 ПРОПАСТЬ (0x)' },
     { y: 55,  h: 40, color: 'rgba(251,191,36,0.55)', label: '👑 ЗОЛОТО x5' },
@@ -37,7 +49,6 @@ function drawCurlingArena() {
     ctx.fillText(z.label, w / 2, z.y + z.h / 2 + 4);
   });
 
-  // Плазменный диск
   ctx.beginPath();
   ctx.arc(w / 2, curlingState.diskY, 18, 0, Math.PI * 2);
   ctx.fillStyle = '#38bdf8';
@@ -64,12 +75,12 @@ function loopCurling(ts) {
     else if (curlingState.diskY > 140 && curlingState.diskY <= 190) mult = 1.5;
 
     const win = Math.round(curlingState.bet * mult);
-    state.coins += win;
+    state.spaceCrystals = (state.spaceCrystals || 0) + win;
     updateUI();
-    document.getElementById('curlingBalHud').innerText = Math.floor(state.coins).toLocaleString();
+    updateCurlingCostUI();
     document.getElementById('btnLaunchCurling').disabled = false;
     playSound(win > 0 ? 480 : 180, win > 0 ? 980 : 75, 0.25);
-    alert(win > 0 ? '🥌 Отличный бросок! Выигрыш: +' + win.toLocaleString() + ' 🪙 (x' + mult + ')!' : '💥 Диск улетел в пропасть или не доехал!');
+    alert(win > 0 ? '🥌 Отличный бросок! Выигрыш: +' + win + ' 💎 (x' + mult + ')!' : '💥 Диск улетел в пропасть или не доехал! Потеряно ' + curlingState.bet + ' 💎.');
     return;
   }
   curlingState.rafId = requestAnimationFrame(loopCurling);
@@ -77,12 +88,16 @@ function loopCurling(ts) {
 
 document.getElementById('btnLaunchCurling')?.addEventListener('click', () => {
   if (curlingState.moving) return;
-  const bet = Math.floor(Number(document.getElementById('curlingBetInput').value));
-  if (!bet || bet <= 0 || bet > Math.floor(state.coins)) return;
+  const bet = getCurlingAttemptCost();
+  if ((state.spaceCrystals || 0) < bet) {
+    alert('Нужно минимум ' + bet + ' 💎 для этой попытки!');
+    return;
+  }
 
-  state.coins -= bet;
+  state.spaceCrystals -= bet;
+  state.curlingPlays = (state.curlingPlays || 0) + 1;
   updateUI();
-  document.getElementById('curlingBalHud').innerText = Math.floor(state.coins).toLocaleString();
+  updateCurlingCostUI();
 
   const canvas = document.getElementById('curlingCanvas');
   curlingState.bet = bet;
@@ -97,7 +112,7 @@ document.getElementById('btnLaunchCurling')?.addEventListener('click', () => {
 document.getElementById('btnHubLaunchCurling')?.addEventListener('click', () => {
   document.getElementById('gamesHubModal').classList.remove('open');
   isPaused = true;
-  document.getElementById('curlingBalHud').innerText = Math.floor(state.coins).toLocaleString();
+  updateCurlingCostUI();
   document.getElementById('curlingModal').classList.add('open');
   const canvas = document.getElementById('curlingCanvas');
   const rect = canvas.parentElement.getBoundingClientRect();
