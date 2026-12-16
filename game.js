@@ -2905,11 +2905,11 @@ function chargeOverdriveTap() {
 document.getElementById('btnOverdriveUlt')?.addEventListener('click', () => {
   if ((state.ultCharge || 0) < 200 || Date.now() < overdriveActiveUntil) return;
   state.ultCharge = 0;
-  overdriveActiveUntil = Date.now() + 7000;
+  overdriveActiveUntil = Date.now() + 3000;
   wormholeNoRegenUntil = Math.max(wormholeNoRegenUntil, overdriveActiveUntil);
   playSound(450, 1180, 0.35);
   triggerHaptic('notification', 'success');
-  showFloatingText('🔥 ОВЕРДРАЙВ 7 СЕК: 100% КРИТЫ!', window.innerWidth / 2 - 120, window.innerHeight * 0.34, true);
+  showFloatingText('🔥 ОВЕРДРАЙВ 3 СЕК: 100% КРИТЫ!', window.innerWidth / 2 - 120, window.innerHeight * 0.34, true);
   updateOverdriveUI();
 });
 setInterval(updateOverdriveUI, 200);
@@ -3069,14 +3069,15 @@ function renderStreakModal() {
   const today = getTodayStr();
   const claimedToday = state.streak.lastClaimDay === today;
   const curDay = Math.min(7, Math.max(1, state.streak.count || 1));
+  const displayDay = claimedToday ? (curDay === 1 ? 7 : curDay - 1) : curDay;
 
-  document.getElementById('streakDayHud').innerText = curDay;
+  document.getElementById('streakDayHud').innerText = displayDay;
   const list = document.getElementById('streakList');
   list.innerHTML = '';
 
   STREAK_REWARDS.forEach(item => {
-    const isCurrent = item.day === curDay;
-    const isPast = item.day < curDay || (isCurrent && claimedToday);
+    const isCurrent = !claimedToday && item.day === curDay;
+    const isPast = claimedToday ? item.day <= displayDay : item.day < curDay;
     const coins = Math.round(45 * Math.pow(1.22, state.level - 1) * item.coinsMult * getGoldMultiplier());
 
     const div = document.createElement('div');
