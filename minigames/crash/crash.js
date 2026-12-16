@@ -77,8 +77,24 @@ function generateCrashPoint(bet, balanceBeforeBet) {
   return +(3.65 + Math.random() * 2.35).toFixed(2);
 }
 
+function getCrashAttemptCost() {
+  const now = Date.now();
+  if (now - (state.crashResetTs || 0) >= 24 * 3600 * 1000) {
+    state.crashResetTs = now;
+    state.crashPlays = 0;
+  }
+  return 20 + (state.crashPlays || 0) * 2;
+}
+
 function updateCrashBalanceUI() {
-  document.getElementById('crashBalance').innerText = Math.floor(state.coins).toLocaleString();
+  const cost = getCrashAttemptCost();
+  document.getElementById('crashBalance').innerText = Math.floor(state.spaceCrystals || 0).toLocaleString();
+  const costHud = document.getElementById('crashBetCostHud');
+  if (costHud) costHud.innerText = cost + ' 💎';
+  if (!crashState.running) {
+    const actionBtn = document.getElementById('btnCrashAction');
+    if (actionBtn) actionBtn.innerText = '🚀 ЗАПУСТИТЬ РАКЕТУ (' + cost + ' 💎)';
+  }
 }
 
 function spawnCrashExplosion(x, y) {
@@ -224,16 +240,16 @@ function drawCrashScene(mult, exploded = false, dt = 0.016) {
 }
 
 function startCrashRound() {
-  const input = document.getElementById('crashBetInput');
-  const bet = Math.floor(Number(input.value));
-  const available = Math.floor(state.coins);
+  const bet = getCrashAttemptCost();
+  const available = Math.floor(state.spaceCrystals || 0);
 
-  if (!bet || bet <= 0 || bet > available) {
-    alert('Введи корректную ставку не больше твоего баланса!');
+  if (available < bet) {
+    alert('Нужно минимум ' + bet + ' 💎 для этой попытки!');
     return;
   }
 
-  state.coins -= bet;
+  state.spaceCrystals -= bet;
+  state.crashPlays = (state.crashPlays || 0) + 1;
   updateUI();
   updateCrashBalanceUI();
 
@@ -264,8 +280,7 @@ function startCrashRound() {
 
   const actionBtn = document.getElementById('btnCrashAction');
   actionBtn.classList.add('stop-mode');
-  actionBtn.innerText = '🛑 СТОП! ЗАБРАТЬ 0 🪙';
-  input.disabled = true;
+  actionBtn.innerText = '🛑 СТОП! ЗАБРАТЬ 0 💎';
 
   playSound(260, 620, 0.2);
   cancelAnimationFrame(crashState.rafId);
@@ -279,7 +294,7 @@ function stopCrashRound(isJackpot = false) {
 
   const finalMult = isJackpot ? CRASH_CONFIG.maxJackpotMult : crashState.currentMult;
   const winAmount = Math.round(crashState.bet * finalMult);
-  state.coins += winAmount;
+  state.spaceCrystals = (state.spaceCrystals || 0) + winAmount;
   updateUI();
   updateCrashBalanceUI();
 
@@ -288,13 +303,12 @@ function stopCrashRound(isJackpot = false) {
   multEl.innerText = `x${finalMult.toFixed(2)}`;
 
   document.getElementById('crashStatusText').innerText = isJackpot
-    ? `👑 ДЖЕКПОТ x${CRASH_CONFIG.maxJackpotMult}! Выигрыш: +${winAmount.toLocaleString()} 🪙!`
-    : `✅ Успел! Выигрыш: +${winAmount.toLocaleString()} 🪙`;
+    ? `👑 ДЖЕКПОТ x${CRASH_CONFIG.maxJackpotMult}! Выигрыш: +${winAmount} 💎!`
+    : `✅ Успел! Выигрыш: +${winAmount} 💎`;
 
   const actionBtn = document.getElementById('btnCrashAction');
   actionBtn.classList.remove('stop-mode');
-  actionBtn.innerText = '🚀 ЗАПУСТИТЬ РАКЕТУ';
-  document.getElementById('crashBetInput').disabled = false;
+  actionBtn.innerText = '🚀 ЗАПУСТИТЬ РАКЕТУ (' + getCrashAttemptCost() + ' 💎)';
 
   playSound(450, 980, 0.3);
   triggerHaptic('notification', 'success');
@@ -309,12 +323,11 @@ function explodeCrashRound() {
   multEl.className = 'crash-mult-display crashed';
   multEl.innerText = `💥 x${crashState.crashPoint.toFixed(2)}`;
 
-  document.getElementById('crashStatusText').innerText = `Ракета взорвалась! Потеряно ${crashState.bet.toLocaleString()} 🪙`;
+  document.getElementById('crashStatusText').innerText = 'Ракета взорвалась! Потеряно ' + crashState.bet + ' 💎';
 
   const actionBtn = document.getElementById('btnCrashAction');
   actionBtn.classList.remove('stop-mode');
-  actionBtn.innerText = '🚀 ЗАПУСТИТЬ СНОВА';
-  document.getElementById('crashBetInput').disabled = false;
+  actionBtn.innerText = '🚀 ЗАПУСТИТЬ СНОВА (' + getCrashAttemptCost() + ' 💎)';
 
   playSound(190, 65, 0.4);
   triggerHaptic('notification', 'error');
@@ -354,7 +367,7 @@ function loopCrashGame(ts) {
   document.getElementById('crashStatusText').innerText = crashState.currentMult < 1.0
     ? '⏳ Разгон до x1.00 (окупаемость)...'
     : '🔥 В плюсе! Жми СТОП!';
-  document.getElementById('btnCrashAction').innerText = `🛑 СТОП! ЗАБРАТЬ ${potentialWin.toLocaleString()} 🪙`;
+   document.getElementById('btnCrashAction').innerText = `🛑 СТОП! ЗАБРАТЬ ${potentialWin} 💎`;
 
   drawCrashScene(crashState.currentMult, false, dt);
   crashState.rafId = requestAnimationFrame(loopCrashGame);
