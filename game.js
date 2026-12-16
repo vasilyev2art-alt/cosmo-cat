@@ -1156,11 +1156,12 @@ function applyCheatCode() {
     updateExpeditionsDot();
     playSound(450, 950, 0.25);
     alert('🪐 Все активные экспедиции мгновенно завершены! Забери награду в меню 🪐.');
-   } else if (upper === 'ARTA+SPIN') {
-    state.lastFreeSpinTs = 0;
+    } else if (upper === 'ARTA+SPIN') {
+    state.wheelSpinsToday = 0;
+    state.wheelResetTs = Date.now();
     updateWheelUI();
     playSound(450, 950, 0.25);
-    alert('🎡 Таймер бесплатного вращения Космо-Рулетки сброшен!');
+    alert('🎡 Счётчик рулетки сброшен: следующий запуск снова 0 💎!');
   } else if (upper === 'ARTA+AFK') {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
@@ -2243,8 +2244,8 @@ updateExpeditionsDot();
 // ============================================================================
 function updateMoreHubIndicators() {
   const now = Date.now();
-  const hasWheel = (now - (state.lastFreeSpinTs || 0)) >= 24 * 3600 * 1000;
-  const hasExp = Object.values(state.expeditions || {}).some(e => e && now >= e.endTs);
+  const hasWheel = getNextWheelSpinCost() === 0;
+  const hasExp = Object.values(state.expeditions || {}).some(e => e && (e.captured || now >= e.endTs));
   const hasQuest = Array.isArray(state.quests) && state.quests.some(q => q.progress >= q.target);
   const taps = state.totalTaps || 0;
   const claimedAch = state.claimedAchievements || [];
