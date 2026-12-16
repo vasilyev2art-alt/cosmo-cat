@@ -74,13 +74,15 @@ function loopCurling(ts) {
     else if (curlingState.diskY > 95 && curlingState.diskY <= 140) mult = 3;
     else if (curlingState.diskY > 140 && curlingState.diskY <= 190) mult = 1.5;
 
-    const win = Math.round(curlingState.bet * mult);
-    state.spaceCrystals = (state.spaceCrystals || 0) + win;
+      const baseCoins = Math.max(250, Math.round(450 * Math.pow(1.23, state.level - 1) * getGoldMultiplier()));
+    const win = Math.round(baseCoins * mult);
+    state.coins += win;
     updateUI();
     updateCurlingCostUI();
     document.getElementById('btnLaunchCurling').disabled = false;
     playSound(win > 0 ? 480 : 180, win > 0 ? 980 : 75, 0.25);
-    alert(win > 0 ? '🥌 Отличный бросок! Выигрыш: +' + win + ' 💎 (x' + mult + ')!' : '💥 Диск улетел в пропасть или не доехал! Потеряно ' + curlingState.bet + ' 💎.');
+    alert(win > 0 ? '🥌 Отличный бросок! Выигрыш: +' + win.toLocaleString() + ' 🪙 (x' + mult + ')!' : '💥 Диск улетел в пропасть или не доехал! Потеряно ' + curlingState.bet + ' 💎.');
+
     return;
   }
   curlingState.rafId = requestAnimationFrame(loopCurling);
@@ -99,10 +101,32 @@ document.getElementById('btnLaunchCurling')?.addEventListener('click', () => {
   updateUI();
   updateCurlingCostUI();
 
-  const canvas = document.getElementById('curlingCanvas');
+   const canvas = document.getElementById('curlingCanvas');
+  const startY = canvas.height - 40;
+  const roll = Math.random();
+  let targetY;
+
+  if (roll < 0.05) {
+    // 5% шанс: Золотая зона x5 (y: 55..95)
+    targetY = 60 + Math.random() * 30;
+  } else if (roll < 0.13) {
+    // 8% шанс: Сектор x3 (y: 95..140)
+    targetY = 100 + Math.random() * 35;
+  } else if (roll < 0.48) {
+    // 35% шанс: Зона x1.5 (y: 140..190)
+    targetY = 145 + Math.random() * 40;
+  } else if (roll < 0.74) {
+    // 26% шанс: Недолёт до призовых зон (y: 196..255)
+    targetY = 196 + Math.random() * 55;
+  } else {
+    // 26% шанс: Перелёт в пропасть 0x (y <= 48)
+    targetY = 25 + Math.random() * 18;
+  }
+
+  const dist = Math.max(20, startY - targetY);
   curlingState.bet = bet;
-  curlingState.diskY = canvas.height - 40;
-  curlingState.vy = (canvas.height * 0.85) + (Math.random() - 0.5) * 140;
+  curlingState.diskY = startY;
+  curlingState.vy = Math.sqrt(2 * 260 * dist);
   curlingState.moving = true;
   curlingState.lastTs = performance.now();
   document.getElementById('btnLaunchCurling').disabled = true;
