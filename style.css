@@ -1094,3 +1094,59 @@ body.quake-mode {
     max-height: calc(100dvh / 1.32);
   }
 }
+
+/* #3. Космо-Аномалии (Золотой метеорит и редчайшая Червоточина 1 к 500) */
+.anomaly-orb {
+  position: fixed;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  cursor: pointer;
+  z-index: 32;
+  animation: pulse 0.55s infinite alternate;
+  touch-action: manipulation;
+}
+.anomaly-meteor {
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.45), rgba(217, 119, 6, 0.25));
+  border: 3px solid #fbbf24;
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.9);
+}
+.anomaly-wormhole {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.65), rgba(15, 23, 42, 0.95));
+  border: 3px solid #c084fc;
+  box-shadow: 0 0 36px #a855f7, inset 0 0 18px #38bdf8;
+}
+.anomaly-hp-tag {
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 1px 6px;
+  border-radius: 8px;
+  margin-top: -2px;
+}
+
+/* #8. Космические ауры героя */
+body.aura-neon .cat-visual   { filter: drop-shadow(0 0 22px #38bdf8) drop-shadow(0 0 8px #0284c7); }
+body.aura-plasma .cat-visual { filter: drop-shadow(0 0 24px #e879f9) drop-shadow(0 0 10px #9333ea); }
+body.aura-solar .cat-visual  { filter: drop-shadow(0 0 26px #fbbf24) drop-shadow(0 0 12px #f97316); }
+body.aura-void .cat-visual   { filter: drop-shadow(0 0 28px #4ade80) drop-shadow(0 0 12px #15803d); }
+
+/* #10. Спрятанные подсказки цифр дня */
+.cipher-clue-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(56, 189, 248, 0.65);
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  border-radius: 6px;
+  padding: 1px 5px;
+  margin-left: 4px;
+}
+
