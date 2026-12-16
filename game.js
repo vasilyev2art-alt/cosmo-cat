@@ -821,8 +821,9 @@ function updateUI() {
       taxBadge.style.display = 'none';
     }
   }
-  document.getElementById('levelNum').innerText = state.level;
-  document.getElementById('starsBadge').innerText = state.rebirths > 0 ? '⭐'.repeat(state.rebirths) : '';
+   document.getElementById('levelNum').innerText = state.level;
+  const rb = state.rebirths || 0;
+  document.getElementById('starsBadge').innerText = rb > 0 ? (rb <= 3 ? '⭐'.repeat(rb) : `⭐×${rb}`) : '';
   document.getElementById('powerNum').innerText = getTotalPower().toFixed(1);
   document.getElementById('critNum').innerText = getTotalCrit().toFixed(1);
 
