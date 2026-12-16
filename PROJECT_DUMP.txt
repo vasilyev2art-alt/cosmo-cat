@@ -5341,8 +5341,19 @@ document.getElementById('btnCloseStreak')?.addEventListener('click', () => {
       wheelResetTs: Date.now(),
       wheelSpinsToday: 0,
       expeditions: {},
-      bestFlightTime: 0
+      bestFlightTime: 0,
+      flMaxHp: 3,
+      ultCharge: 0,
+      petStars: {},
+      bankDeposits: {},
+      pass: { xp: 0, vip: false, claimedFree: new Array(), claimedVip: new Array() },
+      ownedSkins: new Array(),
+      equippedSkin: '',
+      ownedRelics: new Array(),
+      bm: null,
+      streak: { count: 1, lastClaimDay: '' }
     };
+
 
     levelTimerLeft = getLevelTimeLimit(1);
     advanceQuest('none', 0);
