@@ -5035,18 +5035,18 @@ function updateOverdriveUI() {
     const left = ((overdriveActiveUntil - now) / 1000).toFixed(1);
     btn.disabled = true;
     btn.style.background = 'linear-gradient(90deg, #dc2626, #f59e0b)';
-    btn.innerHTML = '🔥 ОВЕРДРАЙВ АКТИВЕН: <b>' + left + 'с</b> (100% КРИТ!)';
+    btn.innerText = '🔥' + left + 'с';
     return;
   }
   const charge = Math.min(200, Number(state.ultCharge || 0));
   if (charge >= 200) {
     btn.disabled = false;
     btn.style.background = 'linear-gradient(90deg, #f59e0b, #ec4899)';
-    btn.innerHTML = '⚡ АКТИВИРОВАТЬ ОВЕРДРАЙВ (ГОТОВО!)';
+    btn.innerText = '⚡УЛЬТА!';
   } else {
     btn.disabled = true;
     btn.style.background = '#334155';
-    btn.innerHTML = '🔥 Овердрайв: <b>' + charge + ' / 200</b> тапов';
+    btn.innerText = '🔥' + charge + '/200';
   }
 }
 
