@@ -2766,13 +2766,20 @@ function getRebirthGoldMultiplier() {
   return 1 + (state.rebirths || 0) * 0.15;
 }
 
+function getHoroscopeMult(kind) {
+  if (!state.horo || state.horo.day !== getTodayStr()) return 1;
+  return state.horo.kind === kind ? state.horo.mult : 1;
+}
+
 function getTotalPower() {
   let gearBonus = 0;
   GEARS.forEach(g => {
     if (state.ownedGears.includes(g.id)) gearBonus += g.bonus;
   });
-  return (state.basePower + gearBonus) * turboMultiplier * getComboMultiplier() * getRebirthMultiplier();
+  const novaMult = (state.ownedRelics || []).includes('relic_nova') ? 1.25 : 1;
+  return (state.basePower + gearBonus) * turboMultiplier * getComboMultiplier() * getRebirthMultiplier() * novaMult * getHoroscopeMult('power');
 }
+
 
 function getTotalCrit() {
   let bonus = 0;
@@ -2795,7 +2802,7 @@ function getGoldMultiplier() {
   getActivePets().forEach(p => {
     if (p.goldMult) mult += p.goldMult * getPetStarMult(p.id);
   });
-  return mult * getRebirthGoldMultiplier() * getSkinGoldBonus();
+   return mult * getRebirthGoldMultiplier() * getSkinGoldBonus() * getHoroscopeMult('gold');
 }
 
 function getPetDps() {
@@ -2902,7 +2909,11 @@ function checkLevelUp() {
     state.stomach = state.maxStomach;
 
 
-      if (typeof tryDropBossRelic === 'function') tryDropBossRelic(completedLevel);
+        if (typeof tryDropBossRelic === 'function') tryDropBossRelic(completedLevel);
+    if (BOSS_LEVELS[completedLevel]) {
+      state.sciencePts = (state.sciencePts || 0) + 1;
+    }
+    
     playSound(isBossNext ? 160 : 400, isBossNext ? 95 : 850, isBossNext ? 0.55 : 0.25);
     triggerHaptic('notification', 'success');
     openLevelChest(completedLevel);
@@ -3289,7 +3300,8 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   }
   lastTapTime = now;
 
-      advanceQuest('taps', 1);
+        advanceQuest('taps', 1);
+  if (typeof advanceContract === 'function') advanceContract('taps', 1);
   state.totalTaps = (state.totalTaps || 0) + 1;
   updateAchievementsDot();
   if (typeof chargeOverdriveTap === 'function') chargeOverdriveTap();
@@ -5473,8 +5485,354 @@ document.getElementById('btnCloseStreak')?.addEventListener('click', () => {
 });
 
 // ============================================================================
+// ⏳ #3. КАПСУЛЫ ВРЕМЕНИ (24Ч = x1.5, 72Ч = x2.0)
+// ============================================================================
+const CAPSULE_PLANS = [
+  { id: 'cap_c24', title: 'Капсула Монет (24 ч)',    cur: 'coins',    sec: 24 * 3600, mult: 1.5 },
+  { id: 'cap_c72', title: 'Капсула Монет (72 ч)',    cur: 'coins',    sec: 72 * 3600, mult: 2.0 },
+  { id: 'cap_d24', title: 'Капсула Кристаллов (24ч)',cur: 'crystals', sec: 24 * 3600, mult: 1.5 },
+  { id: 'cap_d72', title: 'Капсула Кристаллов (72ч)',cur: 'crystals', sec: 72 * 3600, mult: 2.0 }
+];
+
+function renderCapsules() {
+  if (!state.capsules) state.capsules = {};
+  const list = document.getElementById('capsuleList');
+  list.innerHTML = '';
+  const now = Date.now();
+
+  CAPSULE_PLANS.forEach(pl => {
+    const cap = state.capsules[pl.id];
+    const isCr = pl.cur === 'crystals';
+    const ic = isCr ? '💎' : '🪙';
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+
+    if (cap) {
+      const left = Math.max(0, Math.ceil((cap.endTs - now) / 1000));
+      const winSum = Math.round(cap.stake * pl.mult);
+      if (left === 0) {
+        div.innerHTML = '<div><b>' + pl.title + '</b><div style="font-size:11px;color:#4ade80;">Готово! Выплата: ' + winSum.toLocaleString() + ' ' + ic + '</div></div>';
+        const b = document.createElement('button');
+        b.className = 'shop-buy-btn';
+        b.style.background = '#16a34a';
+        b.innerText = 'Открыть!';
+        b.onclick = () => {
+          if (isCr) state.spaceCrystals = (state.spaceCrystals || 0) + winSum;
+          else state.coins += winSum;
+          delete state.capsules[pl.id];
+          playSound(480, 1020, 0.25);
+          updateUI();
+          renderCapsules();
+        };
+        div.appendChild(b);
+      } else {
+        const hrs = Math.floor(left / 3600);
+        const mins = Math.floor((left % 3600) / 60);
+        div.innerHTML = '<div><b>' + pl.title + '</b><div style="font-size:11px;color:#38bdf8;">Осталось ' + hrs + 'ч ' + mins + 'м • Приз: ' + winSum.toLocaleString() + ' ' + ic + '</div></div>';
+        const earlyBtn = document.createElement('button');
+        earlyBtn.className = 'shop-buy-btn';
+        earlyBtn.style.background = '#475569';
+        earlyBtn.innerText = 'Вскрыть (' + cap.stake.toLocaleString() + ic + ')';
+        earlyBtn.onclick = () => {
+          if (isCr) state.spaceCrystals = (state.spaceCrystals || 0) + cap.stake;
+          else state.coins += cap.stake;
+          delete state.capsules[pl.id];
+          updateUI();
+          renderCapsules();
+        };
+        div.appendChild(earlyBtn);
+      }
+    } else {
+      const bal = isCr ? (state.spaceCrystals || 0) : Math.floor(state.coins);
+      const stake = Math.floor(bal * 0.5);
+      const minSt = isCr ? 30 : 1000;
+      div.innerHTML = '<div><b>' + pl.title + ' (x' + pl.mult + ')</b><div style="font-size:11px;color:#94a3b8;">Вклад 50%: ' + stake.toLocaleString() + ' ' + ic + ' → ' + Math.round(stake * pl.mult).toLocaleString() + ' ' + ic + '</div></div>';
+      const b = document.createElement('button');
+      b.className = 'shop-buy-btn';
+      b.disabled = stake < minSt;
+      b.innerText = stake >= minSt ? 'Запечатать' : ('Мин. ' + minSt + ic);
+      b.onclick = () => {
+        if (isCr) state.spaceCrystals -= stake;
+        else state.coins -= stake;
+        state.capsules[pl.id] = { stake: stake, endTs: Date.now() + pl.sec * 1000 };
+        playSound(400, 800, 0.2);
+        updateUI();
+        renderCapsules();
+      };
+      div.appendChild(b);
+    }
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenCapsule')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderCapsules();
+  document.getElementById('capsuleModal').classList.add('open');
+});
+document.getElementById('btnCloseCapsule')?.addEventListener('click', () => {
+  document.getElementById('capsuleModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🧬 #4. ДРЕВО ТЕХНОЛОГИЙ ШТАБА (НАУКА)
+// ============================================================================
+const TECH_NODES = [
+  { id: 't_claw', title: 'Нано-Заточка Когтей', desc: '-5% к цене улучшения когтей за уровень (макс. 5)', max: 5 },
+  { id: 't_exp',  title: 'Гипер-Двигатели Петов', desc: '-6% к длительности экспедиций за уровень (макс. 5)', max: 5 },
+  { id: 't_gift', title: 'Квантовый Сканер',     desc: '+10% к награде подарков уровня за уровень (макс. 5)', max: 5 }
+];
+
+function renderTechTree() {
+  if (!state.tech) state.tech = {};
+  const pts = Number(state.sciencePts || 0);
+  document.getElementById('sciencePtsHud').innerText = pts;
+  const list = document.getElementById('techList');
+  list.innerHTML = '';
+
+  TECH_NODES.forEach(node => {
+    const lvl = state.tech[node.id] || 0;
+    const cost = lvl + 1;
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (lvl >= node.max ? 'owned' : '');
+    div.innerHTML = '<div><b>' + node.title + ' (' + lvl + '/' + node.max + ')</b><div style="font-size:11px;color:#94a3b8;">' + node.desc + '</div></div>';
+    const b = document.createElement('button');
+    b.className = 'shop-buy-btn';
+    if (lvl >= node.max) {
+      b.disabled = true;
+      b.style.background = '#16a34a';
+      b.innerText = 'MAX ✓';
+    } else {
+      b.disabled = pts < cost;
+      b.innerText = cost + ' 🧪';
+      b.onclick = () => {
+        if ((state.sciencePts || 0) >= cost) {
+          state.sciencePts -= cost;
+          state.tech[node.id] = lvl + 1;
+          playSound(460, 960, 0.2);
+          updateUI();
+          renderTechTree();
+        }
+      };
+    }
+    div.appendChild(b);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenTech')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderTechTree();
+  document.getElementById('techModal').classList.add('open');
+});
+document.getElementById('btnCloseTech')?.addEventListener('click', () => {
+  document.getElementById('techModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🎟️ #5. ОРБИТАЛЬНАЯ ЛОТЕРЕЯ (ЕЖЕЧАСНЫЙ РОЗЫГРЫШ)
+// ============================================================================
+function renderLottery() {
+  const hourSlot = Math.floor(Date.now() / 3600000);
+  const nextMs = (hourSlot + 1) * 3600000 - Date.now();
+  const mm = String(Math.floor(nextMs / 60000)).padStart(2, '0');
+  const ss = String(Math.floor((nextMs % 60000) / 1000)).padStart(2, '0');
+  document.getElementById('lottoTimerHud').innerText = mm + ':' + ss;
+
+  const box = document.getElementById('lotteryBox');
+  const ticketCost = Math.max(150, Math.round(250 * Math.pow(1.2, state.level - 1)));
+  const myTicket = state.lottoTicket;
+
+  if (myTicket && myTicket.slot < hourSlot) {
+    // Розыгрыш прошёл! Вычисляем выигрышный номер часа
+    const winNum = String(((myTicket.slot * 7919 + 104729) % 900) + 100);
+    let matches = 0;
+    for (let i = 0; i < 3; i++) if (myTicket.num.charAt(i) === winNum.charAt(i)) matches++;
+    const prizeCoins = matches === 3 ? myTicket.cost * 25 : (matches === 2 ? myTicket.cost * 5 : (matches === 1 ? Math.round(myTicket.cost * 1.5) : 0));
+    const prizeCr = matches === 3 ? 50 : (matches === 2 ? 10 : 0);
+
+    box.innerHTML =
+      '<div class="rebirth-card" style="text-align:center;">' +
+        '<div style="font-size:14px;">Выигрышный номер тиража: <b style="color:#fbbf24;font-size:20px;">' + winNum + '</b></div>' +
+        '<div style="font-size:13px;margin:6px 0;">Твой билет: <b>' + myTicket.num + '</b> (совпадений: <b>' + matches + ' из 3</b>)</div>' +
+        '<div style="font-weight:800;color:#4ade80;margin-bottom:8px;">Приз: +' + prizeCoins.toLocaleString() + ' 🪙' + (prizeCr > 0 ? ' и +' + prizeCr + ' 💎' : '') + '</div>' +
+        '<button class="rebirth-btn" id="btnClaimLotto">Забрать результат</button>' +
+      '</div>';
+    document.getElementById('btnClaimLotto').onclick = () => {
+      state.coins += prizeCoins;
+      state.spaceCrystals = (state.spaceCrystals || 0) + prizeCr;
+      state.lottoTicket = null;
+      playSound(460, 960, 0.25);
+      updateUI();
+      renderLottery();
+    };
+    return;
+  }
+
+  if (myTicket && myTicket.slot === hourSlot) {
+    box.innerHTML =
+      '<div class="rebirth-card" style="text-align:center;">' +
+        '<div style="font-size:34px;">🎟️</div>' +
+        '<div style="font-weight:800;font-size:15px;">Твой билет на этот час: <span style="color:#38bdf8;">#' + myTicket.num + '</span></div>' +
+        '<div style="font-size:12px;color:#94a3b8;margin-top:4px;">Возвращайся после конца таймера, чтобы проверить выигрыш!</div>' +
+      '</div>';
+    return;
+  }
+
+  box.innerHTML =
+    '<div class="rebirth-card" style="text-align:center;">' +
+      '<div style="font-size:13px;margin-bottom:8px;">Цена билета: <b style="color:#fbbf24;">' + ticketCost.toLocaleString() + ' 🪙</b></div>' +
+      '<button class="rebirth-btn" id="btnBuyLotto" ' + (state.coins < ticketCost ? 'disabled' : '') + '>🎟️ КУПИТЬ СЛУЧАЙНЫЙ БИЛЕТ</button>' +
+    '</div>';
+  document.getElementById('btnBuyLotto').onclick = () => {
+    if (state.coins >= ticketCost) {
+      state.coins -= ticketCost;
+      const rndNum = String(Math.floor(100 + Math.random() * 900));
+      state.lottoTicket = { slot: hourSlot, num: rndNum, cost: ticketCost };
+      playSound(450, 880, 0.2);
+      updateUI();
+      renderLottery();
+    }
+  };
+}
+
+document.getElementById('btnOpenLottery')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderLottery();
+  document.getElementById('lotteryModal').classList.add('open');
+});
+document.getElementById('btnCloseLottery')?.addEventListener('click', () => {
+  document.getElementById('lotteryModal').classList.remove('open');
+});
+
+// ============================================================================
+// 📜 #6. КОНТРАКТЫ КОРПОРАЦИЙ (СРОЧНЫЕ ЗАКАЗЫ НА 2 ЧАСА ЗА 💎)
+// ============================================================================
+function advanceContract(type, amount) {
+  if (!state.contract || Date.now() > state.contract.endTs) return;
+  if (state.contract.type === type) {
+    state.contract.progress = Math.min(state.contract.target, (state.contract.progress || 0) + amount);
+  }
+}
+
+function renderContracts() {
+  const list = document.getElementById('contractsList');
+  list.innerHTML = '';
+  const now = Date.now();
+
+  if (state.contract && now > state.contract.endTs && state.contract.progress < state.contract.target) {
+    state.contract = null;
+  }
+
+  if (state.contract) {
+    const c = state.contract;
+    const done = c.progress >= c.target;
+    const leftMin = Math.max(0, Math.ceil((c.endTs - now) / 60000));
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (done ? 'owned' : '');
+    div.innerHTML = '<div><b>' + c.title + '</b><div style="font-size:11px;color:#38bdf8;">Прогресс: ' + c.progress + ' / ' + c.target + ' • Осталось ' + leftMin + ' мин • Приз: +' + c.crystals + ' 💎</div></div>';
+    const b = document.createElement('button');
+    b.className = 'shop-buy-btn';
+    if (done) {
+      b.style.background = '#16a34a';
+      b.innerText = 'Забрать +' + c.crystals + ' 💎';
+      b.onclick = () => {
+        state.spaceCrystals = (state.spaceCrystals || 0) + c.crystals;
+        state.contract = null;
+        addPassXp(35);
+        playSound(480, 1020, 0.25);
+        updateUI();
+        renderContracts();
+      };
+    } else {
+      b.style.background = '#475569';
+      b.innerText = 'Отменить';
+      b.onclick = () => { state.contract = null; renderContracts(); };
+    }
+    div.appendChild(b);
+    list.appendChild(div);
+    return;
+  }
+
+  const offers = [
+    { title: 'Корпорация «Вектор»: 400 тапов по реактору', type: 'taps', target: 400, crystals: 25 },
+    { title: 'Синдикат «Орион»: 1 200 тапов по реактору',  type: 'taps', target: 1200, crystals: 65 }
+  ];
+  offers.forEach(of => {
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = '<div><b>' + of.title + '</b><div style="font-size:11px;color:#fbbf24;">Срок: 2 часа • Награда: +' + of.crystals + ' 💎</div></div>';
+    const b = document.createElement('button');
+    b.className = 'shop-buy-btn';
+    b.innerText = 'Взять';
+    b.onclick = () => {
+      state.contract = { title: of.title, type: of.type, target: of.target, progress: 0, crystals: of.crystals, endTs: Date.now() + 2 * 3600 * 1000 };
+      renderContracts();
+    };
+    div.appendChild(b);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenContracts')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderContracts();
+  document.getElementById('contractsModal').classList.add('open');
+});
+document.getElementById('btnCloseContracts')?.addEventListener('click', () => {
+  document.getElementById('contractsModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🔮 #9. КОСМО-ГОРОСКОП (МОДИФИКАТОР ДНЯ)
+// ============================================================================
+const HORO_SIGNS = [
+  { sign: '♈ Знак Марса',   kind: 'power', mult: 1.25, desc: '+25% к силе удара героя на весь день!' },
+  { sign: '♉ Знак Тельца',  kind: 'gold',  mult: 1.30, desc: '+30% ко всем монетам 🪙 на весь день!' },
+  { sign: '♌ Знак Солнца',  kind: 'power', mult: 1.35, desc: '+35% к силе удара героя на весь день!' },
+  { sign: '♓ Знак Небулы',  kind: 'gold',  mult: 1.40, desc: '+40% ко всем монетам 🪙 на весь день!' }
+];
+
+function renderHoroscope() {
+  const today = getTodayStr();
+  const box = document.getElementById('horoscopeBox');
+  if (state.horo && state.horo.day === today) {
+    box.innerHTML =
+      '<div class="rebirth-card" style="text-align:center;">' +
+        '<div style="font-size:40px;">🔮</div>' +
+        '<div style="font-weight:900;font-size:17px;color:#c084fc;">' + state.horo.sign + '</div>' +
+        '<div style="font-size:13px;color:#4ade80;margin-top:6px;">' + state.horo.desc + '</div>' +
+      '</div>';
+    return;
+  }
+  box.innerHTML =
+    '<div class="rebirth-card" style="text-align:center;">' +
+      '<div style="font-size:40px;">✨🔮✨</div>' +
+      '<div style="font-size:13px;margin:8px 0;">Узнай свой космический знак на сегодня и получи бафф до полуночи!</div>' +
+      '<button class="rebirth-btn" id="btnRollHoro">🔮 УЗНАТЬ ГОРОСКОП ДНЯ</button>' +
+    '</div>';
+  document.getElementById('btnRollHoro').onclick = () => {
+    const pick = HORO_SIGNS[Math.floor(Math.random() * HORO_SIGNS.length)];
+    state.horo = { day: today, sign: pick.sign, kind: pick.kind, mult: pick.mult, desc: pick.desc };
+    playSound(480, 1050, 0.3);
+    updateUI();
+    renderHoroscope();
+  };
+}
+
+document.getElementById('btnOpenHoroscope')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderHoroscope();
+  document.getElementById('horoscopeModal').classList.add('open');
+});
+document.getElementById('btnCloseHoroscope')?.addEventListener('click', () => {
+  document.getElementById('horoscopeModal').classList.remove('open');
+});
+
+// ============================================================================
 // 🔄 АВАРИЙНЫЙ ПОЛНЫЙ СБРОС ПО УДЕРЖАНИЮ КНОПКИ УРОВНЯ (15 СЕКУНД)
 // ============================================================================
+
 
 (function initHoldLevelHardReset() {
   const badge = document.getElementById('levelBadgeBtn');
