@@ -557,6 +557,7 @@ function checkLevelUp() {
     state.stomach = state.maxStomach;
 
 
+      if (typeof tryDropBossRelic === 'function') tryDropBossRelic(completedLevel);
     playSound(isBossNext ? 160 : 400, isBossNext ? 95 : 850, isBossNext ? 0.55 : 0.25);
     triggerHaptic('notification', 'success');
     openLevelChest(completedLevel);
@@ -943,11 +944,17 @@ document.getElementById('tapZone').addEventListener('pointerdown', (e) => {
   }
   lastTapTime = now;
 
-     advanceQuest('taps', 1);
-   state.totalTaps = (state.totalTaps || 0) + 1;
-   updateAchievementsDot();
+      advanceQuest('taps', 1);
+  state.totalTaps = (state.totalTaps || 0) + 1;
+  updateAchievementsDot();
+  if (typeof chargeOverdriveTap === 'function') chargeOverdriveTap();
+
   let damage = getTotalPower();
-  const isCrit = Math.random() * 100 < getTotalCrit();
+  const isCrit = (Date.now() < overdriveActiveUntil) || (Math.random() * 100 < getTotalCrit());
+  if (isCrit && BOSS_LEVELS[state.level] && (state.ownedRelics || []).includes('relic_vamp')) {
+    levelTimerLeft = Math.min(getLevelTimeLimit(state.level), levelTimerLeft + 0.35);
+  }
+
   if (isCrit) {
     advanceQuest('crits', 1);
     damage *= BALANCE.critDamageMult;
@@ -1212,12 +1219,26 @@ function applyCheatCode() {
     if (typeof applyEquippedAura === 'function') applyEquippedAura();
     playSound(480, 1020, 0.25);
     alert('🎨 Открыты все 4 космические ауры (+20% к монетам)!');
-  } else if (upper === 'ARTA+CODE') {
+   } else if (upper === 'ARTA+CODE') {
     const todayKey = new Date().toDateString();
     state.cipher = { day: todayKey, tries: 0, solved: false, log: new Array() };
     const code = typeof getDailySecretCode === 'function' ? getDailySecretCode() : '0000';
     playSound(450, 950, 0.2);
     alert('🔐 Секретный шифр на сегодня: ' + code);
+  } else if (upper === 'ARTA+ULT') {
+    state.ultCharge = 200;
+    if (typeof updateOverdriveUI === 'function') updateOverdriveUI();
+    playSound(480, 1080, 0.25);
+    alert('🔥 Овердрайв заряжен на 200 / 200 тапов!');
+  } else if (upper === 'ARTA+RELIC') {
+    state.ownedRelics = ['relic_vamp', 'relic_magnet', 'relic_chest', 'relic_xp', 'relic_nova'];
+    playSound(480, 1080, 0.25);
+    alert('💠 Все 5 Реликвий Боссов активированы!');
+  } else if (upper === 'ARTA+STREAK') {
+    if (!state.streak) state.streak = { count: 1, lastClaimDay: '' };
+    state.streak.lastClaimDay = '';
+    playSound(480, 1080, 0.25);
+    alert('📅 Награда текущего дня Стрика снова доступна!');
   } else if (upper === 'ARTA+GOD') {
 
 
@@ -2846,6 +2867,264 @@ document.getElementById('btnCloseCipher')?.addEventListener('click', () => {
   document.getElementById('cipherModal').classList.remove('open');
 });
 injectHiddenCipherClues();
+
+// ============================================================================
+// 🔥 #4. РЕАКТОРНЫЙ ОВЕРДРАЙВ (УЛЬТА РАЗ В 200 КЛИКОВ)
+// ============================================================================
+let overdriveActiveUntil = 0;
+
+function updateOverdriveUI() {
+  const btn = document.getElementById('btnOverdriveUlt');
+  if (!btn) return;
+  const now = Date.now();
+  if (now < overdriveActiveUntil) {
+    const left = ((overdriveActiveUntil - now) / 1000).toFixed(1);
+    btn.disabled = true;
+    btn.style.background = 'linear-gradient(90deg, #dc2626, #f59e0b)';
+    btn.innerHTML = '🔥 ОВЕРДРАЙВ АКТИВЕН: <b>' + left + 'с</b> (100% КРИТ!)';
+    return;
+  }
+  const charge = Math.min(200, Number(state.ultCharge || 0));
+  if (charge >= 200) {
+    btn.disabled = false;
+    btn.style.background = 'linear-gradient(90deg, #f59e0b, #ec4899)';
+    btn.innerHTML = '⚡ АКТИВИРОВАТЬ ОВЕРДРАЙВ (ГОТОВО!)';
+  } else {
+    btn.disabled = true;
+    btn.style.background = '#334155';
+    btn.innerHTML = '🔥 Овердрайв: <b>' + charge + ' / 200</b> тапов';
+  }
+}
+
+function chargeOverdriveTap() {
+  if (Date.now() < overdriveActiveUntil) return;
+  state.ultCharge = Math.min(200, (state.ultCharge || 0) + 1);
+  updateOverdriveUI();
+}
+
+document.getElementById('btnOverdriveUlt')?.addEventListener('click', () => {
+  if ((state.ultCharge || 0) < 200 || Date.now() < overdriveActiveUntil) return;
+  state.ultCharge = 0;
+  overdriveActiveUntil = Date.now() + 7000;
+  wormholeNoRegenUntil = Math.max(wormholeNoRegenUntil, overdriveActiveUntil);
+  playSound(450, 1180, 0.35);
+  triggerHaptic('notification', 'success');
+  showFloatingText('🔥 ОВЕРДРАЙВ 7 СЕК: 100% КРИТЫ!', window.innerWidth / 2 - 120, window.innerHeight * 0.34, true);
+  updateOverdriveUI();
+});
+setInterval(updateOverdriveUI, 200);
+
+// ============================================================================
+// 💠 #8. КОСМИЧЕСКИЕ РЕЛИКВИИ БОССОВ (10, 20, 30, 40, 50 УР.)
+// ============================================================================
+const BOSS_RELICS = [
+  { id: 'relic_vamp',   bossLvl: 10, icon: '🩸', name: 'Хроно-Вампир',       desc: 'Каждый крит по Боссу добавляет +0.35с к таймеру боя' },
+  { id: 'relic_magnet', bossLvl: 20, icon: '🧲', name: 'Авто-Конденсатор',   desc: 'Автоматически собирает появляющиеся мешки и молнии через 1.2с' },
+  { id: 'relic_chest',  bossLvl: 30, icon: '👑', name: 'Королевский Ключ',   desc: '+30% монет из подарков за прохождение уровней' },
+  { id: 'relic_xp',     bossLvl: 40, icon: '🎖️', name: 'Орден Штаба',        desc: '+50% очков опыта в Космо-Пасс за все действия' },
+  { id: 'relic_nova',   bossLvl: 50, icon: '🌟', name: 'Сердце Сверхновой',  desc: '+25% к базовой силе удара навсегда' }
+];
+
+function tryDropBossRelic(defeatedLevel) {
+  const relic = BOSS_RELICS.find(r => r.bossLvl === defeatedLevel);
+  if (!relic) return;
+  if (!Array.isArray(state.ownedRelics)) state.ownedRelics = new Array();
+  if (!state.ownedRelics.includes(relic.id)) {
+    state.ownedRelics.push(relic.id);
+    showFloatingText('💠 ПОЛУЧЕНА РЕЛИКВИЯ: ' + relic.name + '!', window.innerWidth / 2 - 125, window.innerHeight * 0.28, true);
+  }
+}
+
+function renderRelicsModal() {
+  const owned = state.ownedRelics || new Array();
+  const list = document.getElementById('relicsList');
+  list.innerHTML = '';
+  BOSS_RELICS.forEach(r => {
+    const has = owned.includes(r.id);
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (has ? 'owned' : 'locked');
+    div.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<div style="font-size:32px;">' + r.icon + '</div>' +
+        '<div>' +
+          '<div style="font-weight:800;font-size:13px;">' + r.name + ' (Босс ' + r.bossLvl + ' ур.)</div>' +
+          '<div style="font-size:11px;color:#cbd5e1;">' + r.desc + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<b style="color:' + (has ? '#4ade80' : '#94a3b8') + ';">' + (has ? 'Активно ✓' : '🔒') + '</b>';
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenRelics')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderRelicsModal();
+  document.getElementById('relicsModal').classList.add('open');
+});
+document.getElementById('btnCloseRelics')?.addEventListener('click', () => {
+  document.getElementById('relicsModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🕶️ #2. ЧЁРНЫЙ РЫНОК КОНТРАБАНДИСТОВ (ОБНОВЛЕНИЕ РАЗ В 4 ЧАСА)
+// ============================================================================
+function ensureBlackMarket() {
+  const slot = Math.floor(Date.now() / (4 * 3600 * 1000));
+  if (!state.bm || state.bm.slot !== slot) {
+    state.bm = { slot: slot, bought: new Array() };
+  }
+}
+
+function renderBlackMarket() {
+  ensureBlackMarket();
+  document.getElementById('bmCrHud').innerText = (state.spaceCrystals || 0).toLocaleString();
+  const nextReset = (state.bm.slot + 1) * 4 * 3600 * 1000;
+  const leftSec = Math.max(0, Math.floor((nextReset - Date.now()) / 1000));
+  const h = String(Math.floor(leftSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((leftSec % 3600) / 60)).padStart(2, '0');
+  const s = String(leftSec % 60).padStart(2, '0');
+  document.getElementById('bmTimerHud').innerText = h + ':' + m + ':' + s;
+
+  const coinPack = Math.round(600 * Math.pow(1.22, state.level - 1) * getGoldMultiplier());
+  const offers = [
+    { id: 'bm1', icon: '⚡', title: 'Контрабандный Турбо x3 (45с)', costCr: 12, run: () => {
+      turboMultiplier = 3;
+      document.body.classList.add('turbo-mode');
+      clearTimeout(turboTimeout);
+      turboTimeout = setTimeout(() => { turboMultiplier = 1; document.body.classList.remove('turbo-mode'); updateUI(); }, 45000);
+    }},
+    { id: 'bm2', icon: '💰', title: 'Сейф с монетами: +' + coinPack.toLocaleString() + ' 🪙', costCr: 18, run: () => {
+      state.coins += coinPack;
+    }},
+    { id: 'bm3', icon: '🎖️', title: 'Секретный жетон Космо-Пасса (+100 XP)', costCr: 30, run: () => {
+      addPassXp(100);
+    }}
+  ];
+
+  const list = document.getElementById('blackMarketList');
+  list.innerHTML = '';
+  offers.forEach(of => {
+    const done = state.bm.bought.includes(of.id);
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (done ? 'owned' : '');
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+    if (done) {
+      btn.disabled = true;
+      btn.style.background = '#16a34a';
+      btn.innerText = 'Куплено ✓';
+    } else {
+      btn.disabled = (state.spaceCrystals || 0) < of.costCr;
+      btn.innerText = of.costCr + ' 💎';
+      btn.addEventListener('click', () => {
+        if ((state.spaceCrystals || 0) >= of.costCr) {
+          state.spaceCrystals -= of.costCr;
+          state.bm.bought.push(of.id);
+          of.run();
+          playSound(480, 1020, 0.25);
+          updateUI();
+          renderBlackMarket();
+        }
+      });
+    }
+    div.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<div style="font-size:30px;">' + of.icon + '</div>' +
+        '<div style="font-weight:800;font-size:13px;">' + of.title + '</div>' +
+      '</div>';
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenBlackMarket')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderBlackMarket();
+  document.getElementById('blackMarketModal').classList.add('open');
+});
+document.getElementById('btnCloseBlackMarket')?.addEventListener('click', () => {
+  document.getElementById('blackMarketModal').classList.remove('open');
+});
+
+// ============================================================================
+// 📅 #6. ЕЖЕДНЕВНЫЙ СТРИК ВХОДОВ (7 ДНЕЙ ПОДРЯД)
+// ============================================================================
+const STREAK_REWARDS = [
+  { day: 1, coinsMult: 15,  crystals: 5,  label: 'Стартовый паёк' },
+  { day: 2, coinsMult: 25,  crystals: 10, label: 'Топливо реактора' },
+  { day: 3, coinsMult: 40,  crystals: 15, label: 'Редкие кристаллы' },
+  { day: 4, coinsMult: 60,  crystals: 20, label: 'Премия штаба' },
+  { day: 5, coinsMult: 85,  crystals: 30, label: 'Золотой запас' },
+  { day: 6, coinsMult: 110, crystals: 40, label: 'Капитанский бонус' },
+  { day: 7, coinsMult: 180, crystals: 75, label: '👑 СУПЕР-СУНДУК 7 ДНЯ' }
+];
+
+function getTodayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+
+function renderStreakModal() {
+  if (!state.streak) state.streak = { count: 1, lastClaimDay: '' };
+  const today = getTodayStr();
+  const claimedToday = state.streak.lastClaimDay === today;
+  const curDay = Math.min(7, Math.max(1, state.streak.count || 1));
+
+  document.getElementById('streakDayHud').innerText = curDay;
+  const list = document.getElementById('streakList');
+  list.innerHTML = '';
+
+  STREAK_REWARDS.forEach(item => {
+    const isCurrent = item.day === curDay;
+    const isPast = item.day < curDay || (isCurrent && claimedToday);
+    const coins = Math.round(45 * Math.pow(1.22, state.level - 1) * item.coinsMult * getGoldMultiplier());
+
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (isPast ? 'owned' : (isCurrent ? '' : 'locked'));
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+
+    if (isPast) {
+      btn.disabled = true;
+      btn.style.background = '#16a34a';
+      btn.innerText = 'Забрано ✓';
+    } else if (isCurrent && !claimedToday) {
+      btn.style.background = '#f59e0b';
+      btn.innerText = 'Забрать!';
+      btn.addEventListener('click', () => {
+        state.streak.lastClaimDay = today;
+        state.streak.count = curDay >= 7 ? 1 : curDay + 1;
+        state.coins += coins;
+        state.spaceCrystals = (state.spaceCrystals || 0) + item.crystals;
+        addPassXp(30);
+        playSound(480, 1050, 0.3);
+        triggerHaptic('notification', 'success');
+        updateUI();
+        renderStreakModal();
+      });
+    } else {
+      btn.disabled = true;
+      btn.innerText = 'День ' + item.day;
+    }
+
+    div.innerHTML =
+      '<div>' +
+        '<div style="font-weight:800;font-size:13px;">День ' + item.day + ': ' + item.label + '</div>' +
+        '<div style="font-size:11px;color:#fbbf24;">+' + coins.toLocaleString() + ' 🪙 и +' + item.crystals + ' 💎</div>' +
+      '</div>';
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenStreak')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderStreakModal();
+  document.getElementById('streakModal').classList.add('open');
+});
+document.getElementById('btnCloseStreak')?.addEventListener('click', () => {
+  document.getElementById('streakModal').classList.remove('open');
+});
 
 // ============================================================================
 // 🔄 АВАРИЙНЫЙ ПОЛНЫЙ СБРОС ПО УДЕРЖАНИЮ КНОПКИ УРОВНЯ (15 СЕКУНД)
