@@ -224,7 +224,7 @@ FILE: index.html
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=71">
+  <link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
 
@@ -258,7 +258,7 @@ FILE: index.html
     <div class="score"><span id="coins">0</span> 🪙 <span id="taxBadge" style="display:none;font-size:13px;color:#f87171;font-weight:700;vertical-align:middle;"></span></div>
 
 
-    <div class="reactor-box">
+       <div class="reactor-box">
       <div class="reactor-info">
         <span>Энергия ядра: <b id="stomachText">18 / 18</b></span>
         <span id="regenText">Реген: +2/с</span>
@@ -266,6 +266,9 @@ FILE: index.html
       <div class="reactor-bar">
         <div class="reactor-fill" id="stomachFill"></div>
       </div>
+      <button class="shop-buy-btn" id="btnOverdriveUlt" disabled style="width:100%;margin-top:4px;padding:5px 8px;font-size:12px;background:#334155;">
+        🔥 Овердрайв: <span id="ultChargeText">0 / 200</span> тапов
+      </button>
     </div>
   </div>
 
@@ -373,7 +376,7 @@ FILE: index.html
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.71 (SUPER BIG UPDATE)</b>
+        Версия сборки: <b>v0.0.72 (SUPER BIG UPDATE)</b>
       </div>
     </div>
   </div>
@@ -451,12 +454,20 @@ FILE: index.html
         <span id="flMagCost">12 💎</span>
       </button>
 
-           <button class="upgrade-btn" id="btnFlightValue">
+              <button class="upgrade-btn" id="btnFlightValue">
         <div>
           <span>🪙 Ценность добычи <b id="flValLvl">Ур. 1</b></span>
           <span class="btn-sub">+25% монет за каждую сферу в полёте</span>
         </div>
         <span id="flValCost">15 💎</span>
+      </button>
+
+      <button class="upgrade-btn" id="btnFlightHullHp">
+        <div>
+          <span>🛡️ Обшивка корпуса <b id="flHullHpText">3 / 5 HP</b></span>
+          <span class="btn-sub">Увеличивает запас прочности корабля в полёте</span>
+        </div>
+        <span id="flHullHpCost">400 💎</span>
       </button>
     </div>
   </div>
@@ -661,6 +672,39 @@ FILE: index.html
         </div>
       </div>
       <button class="shop-buy-btn" id="btnOpenCipher" style="background:#0284c7;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🕶️</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Чёрный Рынок</div>
+          <div style="font-size:11px;color:#94a3b8;">Редкие лоты контрабандистов со скидкой (раз в 4 ч)</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenBlackMarket" style="background:#4f46e5;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">📅</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Стрик Входов <span id="streakSubBadge" style="color:#4ade80;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Заходи 7 дней подряд и забирай супер-награды</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenStreak" style="background:#059669;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">💠</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Реликвии Боссов</div>
+          <div style="font-size:11px;color:#94a3b8;">Пассивные модули за победу над Боссами 10–50 ур.</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenRelics" style="background:#be185d;">Открыть</button>
     </div>
   </div>
 
@@ -873,15 +917,51 @@ FILE: index.html
         <input type="text" id="cipherInput" maxlength="4" inputmode="numeric" placeholder="0000" style="width:140px;text-align:center;font-size:24px;font-weight:900;letter-spacing:6px;background:#0f172a;border:2px solid #38bdf8;border-radius:10px;padding:8px;color:#fff;user-select:text;">
         <button class="shop-buy-btn" id="btnCheckCipher" style="background:#16a34a;padding:0 16px;font-size:15px;">Ввод</button>
       </div>
-      <div id="cipherHistory" style="font-size:12px;color:#e2e8f0;display:flex;flex-direction:column;gap:4px;"></div>
+           <div id="cipherHistory" style="font-size:12px;color:#e2e8f0;display:flex;flex-direction:column;gap:4px;"></div>
     </div>
   </div>
+
+  <!-- #2. Окно Чёрного Рынка Контрабандистов -->
+  <div class="modal-overlay" id="blackMarketModal">
+    <div class="modal-header">
+      <div class="modal-title">🕶️ Чёрный Рынок (<span id="bmCrHud">0</span> 💎)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseBlackMarket">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Обновление ассортимента через: <b id="bmTimerHud" style="color:#fbbf24;">04:00:00</b>
+    </div>
+    <div id="blackMarketList"></div>
+  </div>
+
+  <!-- #6. Окно Ежедневного Стрика Входов (7 дней) -->
+  <div class="modal-overlay" id="streakModal">
+    <div class="modal-header">
+      <div class="modal-title">📅 Стрик Входов (День <span id="streakDayHud">1</span>/7)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseStreak">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Заходи в игру каждый день подряд, чтобы не прервать серию наград!
+    </div>
+    <div id="streakList"></div>
+  </div>
+
+  <!-- #8. Окно Космических Реликвий Боссов -->
+  <div class="modal-overlay" id="relicsModal">
+    <div class="modal-header">
+      <div class="modal-title">💠 Реликвии Боссов</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseRelics">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Выпадают автоматически за победу над Боссами 10, 20, 30, 40 и 50 уровней:
+    </div>
+    <div id="relicsList"></div>
+  </div>
   
-  <script src="balance.js?v=71"></script>
-  <script src="game.js?v=71"></script>
-  <script src="minigames/flight/flight.js?v=71"></script>
-  <script src="minigames/crash/crash.js?v=71"></script>
-  <script src="minigames/jump/jump.js?v=71"></script>
+  <script src="balance.js?v=72"></script>
+  <script src="game.js?v=72"></script>
+  <script src="minigames/flight/flight.js?v=72"></script>
+  <script src="minigames/crash/crash.js?v=72"></script>
+  <script src="minigames/jump/jump.js?v=72"></script>
 </body>
 </html>
 
