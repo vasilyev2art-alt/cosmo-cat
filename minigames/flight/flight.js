@@ -887,8 +887,8 @@ function loopFlightGame(ts) {
         state.spaceCrystals = (state.spaceCrystals || 0) + (flightState.energyTimer > 0 ? 4 : 2);
         updateFlightUpgradesUI();
         playSound(640, 1120, 0.11);
-      } else if (d.type === 'shield') {
-        if (flightState.shipHp < FLIGHT_CONFIG.maxShipHp) flightState.shipHp += 1;
+           } else if (d.type === 'shield') {
+        if (flightState.shipHp < getFlightMaxHp()) flightState.shipHp += 1;
         else flightState.hasShield = true;
         updateFlightHpHud();
         playSound(450, 980, 0.18);
