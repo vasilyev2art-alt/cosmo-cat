@@ -96,6 +96,8 @@
 ./minigames/jump
 ./minigames/jump/img
 ./minigames/jump/jump.js
+./minigames/tir
+./minigames/tir/tir.js
 ./raw_img
 ./raw_img/Cat
 ./raw_img/Cat/cat1.jpg
