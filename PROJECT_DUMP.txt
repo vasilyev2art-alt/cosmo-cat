@@ -134,6 +134,8 @@
 ./raw_img/cat_hit
 ./raw_img/cat_hit/1.jpg
 ./raw_img/cat_hit/2.jpg
+./raw_img/cat_hit/4.jpg
+./raw_img/cat_hit/7.jpg
 ./raw_img/crash
 ./raw_img/crash/keep.txt
 ./raw_img/crash/rocket.jpg
