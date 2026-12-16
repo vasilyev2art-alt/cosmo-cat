@@ -2299,11 +2299,16 @@ updateMoreHubIndicators();
 (function initHoldLevelHardReset() {
   const badge = document.getElementById('levelBadgeBtn');
   const bar = document.getElementById('hardResetBar');
+  const banner = document.getElementById('holdResetBanner');
+  const secText = document.getElementById('holdResetSecText');
+  const confirmModal = document.getElementById('confirmHardResetModal');
   if (!badge) return;
 
   const HOLD_MS = 15000;
+  const WARN_START_MS = 5000;
   let holdStart = 0;
   let holdRaf = null;
+  let lastSecShown = null;
 
   function performFullAccountWipe() {
     const savedMusic = state.musicEnabled !== false;
@@ -2376,8 +2381,10 @@ updateMoreHubIndicators();
 
   function cancelHold() {
     holdStart = 0;
+    lastSecShown = null;
     cancelAnimationFrame(holdRaf);
     if (bar) bar.style.width = '0%';
+    if (banner) banner.style.display = 'none';
   }
 
   function tickHold(ts) {
@@ -2386,9 +2393,20 @@ updateMoreHubIndicators();
     const pct = Math.min(100, (elapsed / HOLD_MS) * 100);
     if (bar) bar.style.width = pct + '%';
 
+    if (elapsed >= WARN_START_MS && elapsed < HOLD_MS) {
+      const secLeft = Math.ceil((HOLD_MS - elapsed) / 1000);
+      if (banner) banner.style.display = 'block';
+      if (secText) secText.innerText = secLeft;
+      if (lastSecShown !== secLeft) {
+        lastSecShown = secLeft;
+        triggerHaptic('impact', 'light');
+      }
+    }
+
     if (elapsed >= HOLD_MS) {
       cancelHold();
-      performFullAccountWipe();
+      triggerHaptic('notification', 'warning');
+      if (confirmModal) confirmModal.classList.add('open');
     } else {
       holdRaf = requestAnimationFrame(tickHold);
     }
@@ -2402,6 +2420,14 @@ updateMoreHubIndicators();
   badge.addEventListener('pointerup', cancelHold);
   badge.addEventListener('pointerleave', cancelHold);
   badge.addEventListener('pointercancel', cancelHold);
+
+  document.getElementById('btnConfirmWipeYes')?.addEventListener('click', () => {
+    if (confirmModal) confirmModal.classList.remove('open');
+    performFullAccountWipe();
+  });
+  document.getElementById('btnConfirmWipeNo')?.addEventListener('click', () => {
+    if (confirmModal) confirmModal.classList.remove('open');
+  });
 })();
 
 updateUI();
