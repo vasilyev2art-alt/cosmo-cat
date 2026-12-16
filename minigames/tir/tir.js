@@ -45,11 +45,10 @@ function finishTirGame() {
   cancelAnimationFrame(tirState.rafId);
 
   state.coins += tirState.coins;
-  state.spaceCrystals = (state.spaceCrystals || 0) + tirState.crystals;
   updateUI();
 
   document.getElementById('tirEndStats').innerHTML =
-    'Добыча: <b style="color:#fbbf24;">+' + tirState.coins.toLocaleString() + ' 🪙</b> и <b style="color:#38bdf8;">+' + tirState.crystals + ' 💎</b>';
+    'Добыча: <b style="color:#fbbf24;">+' + tirState.coins.toLocaleString() + ' 🪙</b>';
   document.getElementById('tirResultScreen').classList.add('open');
 }
 
@@ -96,9 +95,8 @@ function loopTirGame(ts) {
     ctx.fillText(t.kind === 'bomb' ? '💣' : (t.kind === 'gold' ? '👑' : '🛸'), t.x, t.y);
   }
 
-  document.getElementById('tirTimeHud').innerText = tirState.timeLeft.toFixed(1) + 'с';
+   document.getElementById('tirTimeHud').innerText = tirState.timeLeft.toFixed(1) + 'с';
   document.getElementById('tirCoinsHud').innerText = tirState.coins.toLocaleString();
-  document.getElementById('tirCrHud').innerText = tirState.crystals;
   tirState.rafId = requestAnimationFrame(loopTirGame);
 }
 
@@ -107,6 +105,8 @@ document.getElementById('tirCanvas')?.addEventListener('pointerdown', (e) => {
   const rect = e.target.getBoundingClientRect();
   const px = e.clientX - rect.left;
   const py = e.clientY - rect.top;
+
+  const hitPrize = Math.max(40, Math.round(110 * Math.pow(1.22, state.level - 1) * getGoldMultiplier()));
 
   for (let i = tirState.targets.length - 1; i >= 0; i--) {
     const t = tirState.targets[i];
@@ -117,11 +117,11 @@ document.getElementById('tirCanvas')?.addEventListener('pointerdown', (e) => {
         playSound(160, 70, 0.25);
         triggerHaptic('notification', 'error');
       } else if (t.kind === 'gold') {
-        tirState.crystals += 4 + Math.floor(Math.random() * 5);
+        tirState.coins += hitPrize * 5;
         playSound(520, 1120, 0.15);
         triggerHaptic('impact', 'medium');
       } else {
-        tirState.coins += Math.round(90 * Math.pow(1.22, state.level - 1) * getGoldMultiplier());
+        tirState.coins += hitPrize;
         playSound(420, 840, 0.1);
         triggerHaptic('impact', 'light');
       }
