@@ -3255,8 +3255,8 @@ function applyCheatCode() {
     document.getElementById('settingsModal').classList.remove('open');
     if (typeof spawnSpaceAnomaly === 'function') spawnSpaceAnomaly(true);
     playSound(520, 1180, 0.35);
-  } else if (upper === 'ARTA+AURA') {
-    state.ownedSkins = ['aura-neon', 'aura-plasma', 'aura-solar', 'aura-void'];
+   } else if (upper === 'ARTA+AURA') {
+    state.ownedSkins = HERO_SKINS.map(s => s.id);
     state.equippedSkin = 'aura-void';
     if (typeof applyEquippedAura === 'function') applyEquippedAura();
     playSound(480, 1020, 0.25);
