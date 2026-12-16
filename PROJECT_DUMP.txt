@@ -2484,15 +2484,29 @@ function getTotalCrit() {
   return Math.min(85, state.critChance + bonus);
 }
 
+function getPetStarMult(petId) {
+  const stars = (state.petStars && state.petStars[petId]) || 1;
+  return 1 + (stars - 1) * 0.35;
+}
+
+function getSkinGoldBonus() {
+  const owned = state.ownedSkins || [];
+  return 1 + owned.length * 0.05;
+}
+
 function getGoldMultiplier() {
   let mult = 1;
-  getActivePets().forEach(p => { if (p.goldMult) mult += p.goldMult; });
-  return mult * getRebirthGoldMultiplier();
+  getActivePets().forEach(p => {
+    if (p.goldMult) mult += p.goldMult * getPetStarMult(p.id);
+  });
+  return mult * getRebirthGoldMultiplier() * getSkinGoldBonus();
 }
 
 function getPetDps() {
   let totalDps = 0;
-  getActivePets().forEach(p => { if (p.dps) totalDps += p.dps; });
+  getActivePets().forEach(p => {
+    if (p.dps) totalDps += p.dps * getPetStarMult(p.id);
+  });
   return totalDps * getRebirthMultiplier();
 }
 
@@ -3211,12 +3225,48 @@ function applyCheatCode() {
     updateWheelUI();
     playSound(450, 950, 0.25);
     alert('🎡 Счётчик рулетки сброшен: следующий запуск снова 0 💎!');
-  } else if (upper === 'ARTA+AFK') {
+   } else if (upper === 'ARTA+AFK') {
     isPaused = false;
     document.getElementById('settingsModal').classList.remove('open');
     state.lastOnlineTs = Date.now() - 6 * 3600 * 1000;
     checkOfflineEarnings();
     playSound(450, 950, 0.25);
+  } else if (upper === 'ARTA+PASS') {
+    if (!state.pass) state.pass = { xp: 0, vip: false, claimedFree: new Array(), claimedVip: new Array() };
+    state.pass.xp = 3000;
+    state.pass.vip = true;
+    playSound(500, 1150, 0.3);
+    alert('🎖️ Космо-Пасс: активирован VIP и открыты все 30 уровней!');
+  } else if (upper === 'ARTA+STARS') {
+    if (!state.petStars) state.petStars = {};
+    PETS.forEach(p => { state.petStars[p.id] = 5; });
+    playSound(480, 1020, 0.25);
+    alert('🔬 Все питомцы прокачаны до ★5 MAX!');
+  } else if (upper === 'ARTA+BANK') {
+    if (state.bankDeposits) {
+      Object.values(state.bankDeposits).forEach(dep => {
+        if (dep) dep.endTs = Date.now() - 1000;
+      });
+    }
+    playSound(450, 960, 0.25);
+    alert('🏦 Срок всех вкладов в Орбитальном Банке завершён! Забирай выплату.');
+  } else if (upper === 'ARTA+WORM') {
+    isPaused = false;
+    document.getElementById('settingsModal').classList.remove('open');
+    if (typeof spawnSpaceAnomaly === 'function') spawnSpaceAnomaly(true);
+    playSound(520, 1180, 0.35);
+  } else if (upper === 'ARTA+AURA') {
+    state.ownedSkins = ['aura-neon', 'aura-plasma', 'aura-solar', 'aura-void'];
+    state.equippedSkin = 'aura-void';
+    if (typeof applyEquippedAura === 'function') applyEquippedAura();
+    playSound(480, 1020, 0.25);
+    alert('🎨 Открыты все 4 космические ауры (+20% к монетам)!');
+  } else if (upper === 'ARTA+CODE') {
+    const todayKey = new Date().toDateString();
+    state.cipher = { day: todayKey, tries: 0, solved: false, log: new Array() };
+    const code = typeof getDailySecretCode === 'function' ? getDailySecretCode() : '0000';
+    playSound(450, 950, 0.2);
+    alert('🔐 Секретный шифр на сегодня: ' + code);
   } else if (upper === 'ARTA+GOD') {
 
 
@@ -3412,7 +3462,7 @@ setInterval(() => {
     checkLevelUp();
   }
 
-  if (state.stomach < state.maxStomach && !chestState.active) {
+   if (state.stomach < state.maxStomach && !chestState.active && Date.now() > wormholeNoRegenUntil) {
     fillEl.classList.add('recovering');
     const regenAmount = getRegenPerSec() / 10;
     state.stomach = Math.min(state.maxStomach, state.stomach + regenAmount);
@@ -3436,7 +3486,68 @@ function scheduleNextBoost() {
   }, delay);
 }
 
+let wormholeNoRegenUntil = 0;
+
+function spawnSpaceAnomaly(isWormhole) {
+  const orb = document.createElement('div');
+  orb.className = `anomaly-orb ${isWormhole ? 'anomaly-wormhole' : 'anomaly-meteor'}`;
+  let hp = isWormhole ? 1 : 8;
+  orb.innerHTML = isWormhole
+    ? `🌀<span class="anomaly-hp-tag">1 К 10 000!</span>`
+    : `☄️<span class="anomaly-hp-tag">${hp}</span>`;
+
+  orb.style.left = Math.max(20, Math.random() * (window.innerWidth - 95)) + 'px';
+  orb.style.top = Math.max(110, Math.random() * (window.innerHeight - 190)) + 'px';
+
+  orb.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    hp -= 1;
+    playSound(380, 760, 0.08);
+    triggerHaptic('impact', 'medium');
+
+    if (hp > 0) {
+      const tag = orb.querySelector('.anomaly-hp-tag');
+      if (tag) tag.innerText = hp;
+      orb.style.transform = 'scale(0.88)';
+      setTimeout(() => { orb.style.transform = ''; }, 70);
+      return;
+    }
+
+    orb.remove();
+       if (isWormhole) {
+      wormholeNoRegenUntil = Date.now() + 15000;
+      state.spaceCrystals = (state.spaceCrystals || 0) + 100;
+      playSound(520, 1180, 0.4);
+      triggerHaptic('notification', 'success');
+      showFloatingText('🌀 ЧЕРВОТОЧИНА 1:10000! +100 💎 и 0 регена на 15с!', window.innerWidth / 2 - 135, window.innerHeight * 0.34, true);
+    } else {
+      const crGain = 3 + Math.floor(Math.random() * 4);
+      state.spaceCrystals = (state.spaceCrystals || 0) + crGain;
+      playSound(480, 980, 0.25);
+      triggerHaptic('notification', 'success');
+      showFloatingText(`☄️ МЕТЕОРИТ РАЗБИТ! +${crGain} 💎`, e.clientX, e.clientY, true);
+    }
+    addPassXp(15);
+    updateUI();
+  });
+
+  document.body.appendChild(orb);
+  setTimeout(() => { if (orb.parentNode) orb.remove(); }, 9000);
+}
+
 function spawnRandomBoost() {
+  const anomRoll = Math.random();
+  if (anomRoll < (1 / 10000)) {
+    spawnSpaceAnomaly(true);  // Шанс ровно 1 к 10 000 — Червоточина!
+    return;
+  }
+
+  if (anomRoll < 0.12) {
+    spawnSpaceAnomaly(false); // 12% шанс — Золотой метеорит с кристаллами
+    return;
+  }
+
   const boostBtn = document.createElement('div');
   boostBtn.className = 'random-boost';
   const isCoinBag = Math.random() < 0.4;
@@ -4343,8 +4454,452 @@ setInterval(updateMoreHubIndicators, 1000);
 updateMoreHubIndicators();
 
 // ============================================================================
+// 🔬 #1. ЗВЁЗДНАЯ ЛАБОРАТОРИЯ (СИНТЕЗ ПЕТОВ ★1 -> ★5)
+// ============================================================================
+function renderPetLab() {
+  if (!state.petStars) state.petStars = {};
+  document.getElementById('labCrHud').innerText = (state.spaceCrystals || 0).toLocaleString();
+  const list = document.getElementById('labPetsList');
+  list.innerHTML = '';
+
+  const owned = PETS.filter(p => state.ownedPets.includes(p.id));
+  if (!owned.length) {
+    list.innerHTML = '<div style="color:#94a3b8;padding:16px;">Сначала купи хотя бы одного питомца в 🛒 Магазине!</div>';
+    return;
+  }
+
+  owned.forEach(p => {
+    const stars = state.petStars[p.id] || 1;
+    const isMax = stars >= 5;
+    const crCost = stars * 15;
+    const coinCost = Math.round(p.cost * 0.45 * stars);
+    const canAfford = (state.spaceCrystals || 0) >= crCost && state.coins >= coinCost;
+
+    const div = document.createElement('div');
+    div.className = `shop-item ${isMax ? 'owned' : ''}`;
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+
+    if (isMax) {
+      btn.disabled = true;
+      btn.style.background = '#16a34a';
+      btn.innerText = '★5 MAX';
+    } else {
+      btn.disabled = !canAfford;
+      btn.innerText = `${crCost}💎 + ${coinCost.toLocaleString()}🪙`;
+      btn.addEventListener('click', () => {
+        if ((state.spaceCrystals || 0) >= crCost && state.coins >= coinCost) {
+          state.spaceCrystals -= crCost;
+          state.coins -= coinCost;
+          state.petStars[p.id] = stars + 1;
+          addPassXp(25);
+          playSound(480, 1020, 0.25);
+          triggerHaptic('notification', 'success');
+          updateUI();
+          renderPetLab();
+        }
+      });
+    }
+
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div>${renderVisual(p, 46)}</div>
+        <div>
+          <div style="font-weight:800;font-size:13px;">${p.name} <span style="color:#fbbf24;">${'★'.repeat(stars)}</span></div>
+          <div style="font-size:11px;color:#94a3b8;">Бонус ранга: <b>x${getPetStarMult(p.id).toFixed(2)}</b> к характеристикам</div>
+        </div>
+      </div>
+    `;
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenLab')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderPetLab();
+  document.getElementById('labModal').classList.add('open');
+});
+document.getElementById('btnCloseLab')?.addEventListener('click', () => {
+  document.getElementById('labModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🏦 #5. ОРБИТАЛЬНЫЙ БАНК (УМЕРЕННЫЕ ПРОЦЕНТЫ: +4% / +10% / +22%)
+// ============================================================================
+const BANK_PLANS = [
+  { id: 'c6',  title: 'Вклад «Старт» (6 ч)',      currency: 'coins',    durationSec: 6 * 3600,  rate: 0.04, share: 0.5 },
+  { id: 'c12', title: 'Вклад «Орбита» (12 ч)',    currency: 'coins',    durationSec: 12 * 3600, rate: 0.10, share: 0.5 },
+  { id: 'c24', title: 'Вклад «Галактика» (24 ч)', currency: 'coins',    durationSec: 24 * 3600, rate: 0.22, share: 0.5 },
+  { id: 'd12', title: 'Кристалл-Сейф (12 ч)',     currency: 'crystals', durationSec: 12 * 3600, rate: 0.08, share: 0.5 }
+];
+
+function renderBank() {
+  if (!state.bankDeposits) state.bankDeposits = {};
+  const list = document.getElementById('bankDepositsList');
+  list.innerHTML = '';
+  const now = Date.now();
+
+  BANK_PLANS.forEach(plan => {
+    const dep = state.bankDeposits[plan.id];
+    const isCr = plan.currency === 'crystals';
+    const icon = isCr ? '💎' : '🪙';
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+
+    if (dep) {
+      const leftSec = Math.max(0, Math.ceil((dep.endTs - now) / 1000));
+      if (leftSec === 0) {
+        btn.style.background = '#16a34a';
+        btn.innerText = 'Забрать!';
+        btn.addEventListener('click', () => {
+          if (isCr) state.spaceCrystals = (state.spaceCrystals || 0) + dep.payout;
+          else state.coins += dep.payout;
+          delete state.bankDeposits[plan.id];
+          addPassXp(20);
+          playSound(450, 960, 0.25);
+          triggerHaptic('notification', 'success');
+          updateUI();
+          renderBank();
+        });
+      } else {
+        const h = Math.floor(leftSec / 3600);
+        const m = Math.floor((leftSec % 3600) / 60);
+        btn.disabled = true;
+        btn.innerText = `⏳ ${h}ч ${m}м`;
+      }
+      div.innerHTML = `
+        <div>
+          <div style="font-weight:800;font-size:13px;">${plan.title} (+${Math.round(plan.rate * 100)}%)</div>
+          <div style="font-size:11px;color:#4ade80;">К выплате: <b>${dep.payout.toLocaleString()} ${icon}</b></div>
+        </div>
+      `;
+    } else {
+      const bal = isCr ? (state.spaceCrystals || 0) : Math.floor(state.coins);
+      const stake = Math.floor(bal * plan.share);
+      const minStake = isCr ? 20 : 500;
+      const payout = Math.ceil(stake * (1 + plan.rate));
+
+      btn.disabled = stake < minStake;
+      btn.style.background = '#0d9488';
+      btn.innerText = stake >= minStake ? `Вложить ${stake.toLocaleString()} ${icon}` : `Мин. ${minStake} ${icon}`;
+      btn.addEventListener('click', () => {
+        if (stake < minStake) return;
+        if (isCr) state.spaceCrystals -= stake;
+        else state.coins -= stake;
+        state.bankDeposits[plan.id] = { payout, endTs: Date.now() + plan.durationSec * 1000 };
+        playSound(380, 740, 0.18);
+        updateUI();
+        renderBank();
+      });
+      div.innerHTML = `
+        <div>
+          <div style="font-weight:800;font-size:13px;">${plan.title} <span style="color:#38bdf8;">+${Math.round(plan.rate * 100)}%</span></div>
+          <div style="font-size:11px;color:#94a3b8;">Вклад 50% баланса → получите ~${payout.toLocaleString()} ${icon}</div>
+        </div>
+      `;
+    }
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenBank')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderBank();
+  document.getElementById('bankModal').classList.add('open');
+});
+document.getElementById('btnCloseBank')?.addEventListener('click', () => {
+  document.getElementById('bankModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🎖️ #6. КОСМО-БАТЛ ПАСС (30 УРОВНЕЙ, СКИП ЗА 50 💎, VIP ЗА 1000 💎)
+// ============================================================================
+function addPassXp(amount) {
+  if (!state.pass) state.pass = { xp: 0, vip: false, claimedFree: new Array(), claimedVip: new Array() };
+  state.pass.xp = Math.min(3000, (state.pass.xp || 0) + amount);
+}
+
+function getPassLevel() {
+  const xp = (state.pass && state.pass.xp) || 0;
+  return Math.min(30, Math.floor(xp / 100) + 1);
+}
+
+function getPassReward(lvl, isVip) {
+  const scale = Math.pow(1.2, state.level - 1) * getGoldMultiplier();
+  if (isVip) {
+    if (lvl === 30) return { label: '👑 500 💎 + Мега-Куш', coins: Math.round(15000 * scale), crystals: 500 };
+    return lvl % 3 === 0
+      ? { label: '💎 +' + (25 + lvl * 2) + ' кристаллов', coins: 0, crystals: 25 + lvl * 2 }
+      : { label: '🪙 +' + Math.round(800 * lvl * 0.4 * scale).toLocaleString() + ' монет', coins: Math.round(800 * lvl * 0.4 * scale), crystals: 0 };
+  }
+  return lvl % 5 === 0
+    ? { label: '💎 +' + (10 + lvl) + ' кристаллов', coins: 0, crystals: 10 + lvl }
+    : { label: '🪙 +' + Math.round(300 * lvl * 0.35 * scale).toLocaleString() + ' монет', coins: Math.round(300 * lvl * 0.35 * scale), crystals: 0 };
+}
+
+function renderBattlePass() {
+  if (!state.pass) state.pass = { xp: 0, vip: false, claimedFree: new Array(), claimedVip: new Array() };
+  const curLvl = getPassLevel();
+  const xpInLvl = (state.pass.xp || 0) % 100;
+
+  document.getElementById('passLvlHud').innerText = curLvl;
+  document.getElementById('passXpHud').innerText = curLvl >= 30 ? 'MAX' : (xpInLvl + ' / 100');
+  document.getElementById('passXpFill').style.width = (curLvl >= 30 ? 100 : xpInLvl) + '%';
+  document.getElementById('passCrHud').innerText = (state.spaceCrystals || 0).toLocaleString();
+
+  const skipBtn = document.getElementById('btnPassSkipLvl');
+  skipBtn.disabled = curLvl >= 30 || (state.spaceCrystals || 0) < 50;
+
+  const vipBtn = document.getElementById('btnPassBuyVip');
+  if (state.pass.vip) {
+    vipBtn.disabled = true;
+    vipBtn.innerText = '👑 VIP АКТИВЕН ✓';
+  } else {
+    vipBtn.disabled = (state.spaceCrystals || 0) < 1000;
+    vipBtn.innerText = '👑 VIP Пасс (1000 💎)';
+  }
+
+  const list = document.getElementById('passList');
+  list.innerHTML = '';
+
+  for (let lvl = 1; lvl <= 30; lvl++) {
+    const unlocked = curLvl >= lvl;
+    const freeDone = state.pass.claimedFree.includes(lvl);
+    const vipDone = state.pass.claimedVip.includes(lvl);
+    const freeRew = getPassReward(lvl, false);
+    const vipRew = getPassReward(lvl, true);
+
+    const row = document.createElement('div');
+    row.className = 'shop-item ' + (unlocked ? 'owned' : 'locked');
+    row.style.flexDirection = 'column';
+    row.style.alignItems = 'stretch';
+    row.style.gap = '6px';
+
+    row.innerHTML =
+      '<div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px;">' +
+        '<span>Уровень ' + lvl + (lvl === 30 ? ' 👑' : '') + '</span>' +
+        '<span style="color:#94a3b8;">' + (unlocked ? 'Открыт' : '🔒 Закрыт') + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;">' +
+        '<button class="shop-buy-btn" id="passFree_' + lvl + '" style="flex:1;font-size:11px;background:' + (freeDone ? '#16a34a' : '#2563eb') + ';" ' + ((!unlocked || freeDone) ? 'disabled' : '') + '>' +
+          (freeDone ? '✓ Забрано' : 'Бесплатно: ' + freeRew.label) +
+        '</button>' +
+        '<button class="shop-buy-btn" id="passVip_' + lvl + '" style="flex:1;font-size:11px;background:' + (vipDone ? '#16a34a' : '#b45309') + ';" ' + ((!unlocked || !state.pass.vip || vipDone) ? 'disabled' : '') + '>' +
+          (vipDone ? '✓ VIP Забрано' : '👑 VIP: ' + vipRew.label) +
+        '</button>' +
+      '</div>';
+    list.appendChild(row);
+
+    document.getElementById('passFree_' + lvl)?.addEventListener('click', () => {
+      state.pass.claimedFree.push(lvl);
+      state.coins += freeRew.coins;
+      state.spaceCrystals = (state.spaceCrystals || 0) + freeRew.crystals;
+      playSound(460, 980, 0.2);
+      updateUI();
+      renderBattlePass();
+    });
+    document.getElementById('passVip_' + lvl)?.addEventListener('click', () => {
+      state.pass.claimedVip.push(lvl);
+      state.coins += vipRew.coins;
+      state.spaceCrystals = (state.spaceCrystals || 0) + vipRew.crystals;
+      playSound(520, 1120, 0.25);
+      updateUI();
+      renderBattlePass();
+    });
+  }
+}
+
+document.getElementById('btnPassSkipLvl')?.addEventListener('click', () => {
+  if (getPassLevel() < 30 && (state.spaceCrystals || 0) >= 50) {
+    state.spaceCrystals -= 50;
+    addPassXp(100);
+    playSound(450, 950, 0.2);
+    updateUI();
+    renderBattlePass();
+  }
+});
+document.getElementById('btnPassBuyVip')?.addEventListener('click', () => {
+  if ((!state.pass || !state.pass.vip) && (state.spaceCrystals || 0) >= 1000) {
+    state.spaceCrystals -= 1000;
+    state.pass.vip = true;
+    playSound(500, 1150, 0.35);
+    triggerHaptic('notification', 'success');
+    updateUI();
+    renderBattlePass();
+  }
+});
+document.getElementById('btnOpenPass')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderBattlePass();
+  document.getElementById('passModal').classList.add('open');
+});
+document.getElementById('btnClosePass')?.addEventListener('click', () => {
+  document.getElementById('passModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🎨 #8. МАСТЕРСКАЯ АУР И КАСТОМИЗАЦИЯ
+// ============================================================================
+const HERO_SKINS = [
+  { id: 'aura-neon',   name: 'Неоновый Импульс',   cost: 120, icon: '💠' },
+  { id: 'aura-plasma', name: 'Плазменный Шторм',  cost: 220, icon: '🔮' },
+  { id: 'aura-solar',  name: 'Солнечная Корона',   cost: 350, icon: '☀️' },
+  { id: 'aura-void',   name: 'Изумрудная Бездна',  cost: 500, icon: '🧪' }
+];
+
+function applyEquippedAura() {
+  document.body.classList.remove('aura-neon', 'aura-plasma', 'aura-solar', 'aura-void');
+  if (state.equippedSkin) document.body.classList.add(state.equippedSkin);
+}
+
+function renderSkinsWorkshop() {
+  if (!state.ownedSkins) state.ownedSkins = new Array();
+  document.getElementById('skinsCrHud').innerText = (state.spaceCrystals || 0).toLocaleString();
+  const list = document.getElementById('skinsList');
+  list.innerHTML = '';
+
+  HERO_SKINS.forEach(sk => {
+    const owned = state.ownedSkins.includes(sk.id);
+    const active = state.equippedSkin === sk.id;
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (active ? 'owned' : '');
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+
+    if (active) {
+      btn.style.background = '#16a34a';
+      btn.innerText = 'Надето ✓';
+      btn.addEventListener('click', () => { state.equippedSkin = ''; applyEquippedAura(); renderSkinsWorkshop(); });
+    } else if (owned) {
+      btn.style.background = '#0284c7';
+      btn.innerText = 'Надеть';
+      btn.addEventListener('click', () => { state.equippedSkin = sk.id; applyEquippedAura(); renderSkinsWorkshop(); });
+    } else {
+      btn.disabled = (state.spaceCrystals || 0) < sk.cost;
+      btn.innerText = sk.cost + ' 💎';
+      btn.addEventListener('click', () => {
+        if ((state.spaceCrystals || 0) >= sk.cost) {
+          state.spaceCrystals -= sk.cost;
+          state.ownedSkins.push(sk.id);
+          state.equippedSkin = sk.id;
+          applyEquippedAura();
+          playSound(480, 1020, 0.25);
+          updateUI();
+          renderSkinsWorkshop();
+        }
+      });
+    }
+
+    div.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<div style="font-size:32px;">' + sk.icon + '</div>' +
+        '<div>' +
+          '<div style="font-weight:800;font-size:13px;">' + sk.name + '</div>' +
+          '<div style="font-size:11px;color:#4ade80;">Пассивно: +5% ко всем монетам 🪙</div>' +
+        '</div>' +
+      '</div>';
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenSkins')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderSkinsWorkshop();
+  document.getElementById('skinsModal').classList.add('open');
+});
+document.getElementById('btnCloseSkins')?.addEventListener('click', () => {
+  document.getElementById('skinsModal').classList.remove('open');
+});
+applyEquippedAura();
+
+// ============================================================================
+// 🔐 #10. ЕЖЕДНЕВНЫЙ 4-ЗНАЧНЫЙ СЕКРЕТНЫЙ ШИФР (ЦИФРЫ СПРЯТАНЫ В ИГРЕ И МИНИ-ИГРАХ)
+// ============================================================================
+function getDailySecretCode() {
+  const d = new Date();
+  const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const codeNum = ((seed * 9301 + 49297) % 9000) + 1000;
+  return String(codeNum);
+}
+
+function injectHiddenCipherClues() {
+  const code = getDailySecretCode();
+  const targets = [
+    { el: document.getElementById('heroTitle'), num: 1, ch: code.charAt(0) },
+    { el: document.querySelector('#shopModal .modal-title'), num: 2, ch: code.charAt(1) },
+    { el: document.querySelector('#flightModal .modal-title'), num: 3, ch: code.charAt(2) },
+    { el: document.querySelector('#jumpModal .modal-title'), num: 4, ch: code.charAt(3) }
+  ];
+  targets.forEach(item => {
+    if (item.el && !item.el.querySelector('.cipher-clue-badge')) {
+      const span = document.createElement('span');
+      span.className = 'cipher-clue-badge';
+      span.textContent = '[№' + item.num + ':' + item.ch + ']';
+      item.el.appendChild(span);
+    }
+  });
+}
+
+function renderCipherModal() {
+  injectHiddenCipherClues();
+  const todayKey = new Date().toDateString();
+  if (!state.cipher || state.cipher.day !== todayKey) {
+    state.cipher = { day: todayKey, tries: 0, solved: false, log: new Array() };
+  }
+  document.getElementById('cipherTriesHud').innerText = state.cipher.tries;
+  document.getElementById('btnCheckCipher').disabled = state.cipher.solved;
+  document.getElementById('cipherHistory').innerHTML = state.cipher.log.map(line => '<div>' + line + '</div>').join('');
+}
+
+document.getElementById('btnCheckCipher')?.addEventListener('click', () => {
+  const input = document.getElementById('cipherInput');
+  const guess = (input.value || '').trim();
+  if (!/^\d{4}$/.test(guess)) return;
+
+  renderCipherModal();
+  if (state.cipher.solved) return;
+
+  const secret = getDailySecretCode();
+  state.cipher.tries += 1;
+
+  if (guess === secret) {
+    state.cipher.solved = true;
+    const bonusCr = Math.max(15, 70 - (state.cipher.tries - 1) * 10);
+    state.spaceCrystals = (state.spaceCrystals || 0) + bonusCr;
+    state.cipher.log.unshift('✅ <b>' + guess + '</b> — ВЕРНО! Награда: <b style="color:#4ade80;">+' + bonusCr + ' 💎</b> (попыток: ' + state.cipher.tries + ')');
+    addPassXp(40);
+    playSound(500, 1180, 0.35);
+    triggerHaptic('notification', 'success');
+  } else {
+    let exact = 0;
+    for (let i = 0; i < 4; i++) if (guess.charAt(i) === secret.charAt(i)) exact++;
+    state.cipher.log.unshift('❌ <b>' + guess + '</b> — угадано на своих местах: <b>' + exact + ' из 4</b>');
+    playSound(240, 140, 0.18);
+  }
+  input.value = '';
+  updateUI();
+  renderCipherModal();
+});
+
+document.getElementById('btnOpenCipher')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderCipherModal();
+  document.getElementById('cipherModal').classList.add('open');
+});
+document.getElementById('btnCloseCipher')?.addEventListener('click', () => {
+  document.getElementById('cipherModal').classList.remove('open');
+});
+injectHiddenCipherClues();
+
+// ============================================================================
 // 🔄 АВАРИЙНЫЙ ПОЛНЫЙ СБРОС ПО УДЕРЖАНИЮ КНОПКИ УРОВНЯ (15 СЕКУНД)
 // ============================================================================
+
 (function initHoldLevelHardReset() {
   const badge = document.getElementById('levelBadgeBtn');
   const bar = document.getElementById('hardResetBar');
