@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=75">
+  <link rel="stylesheet" href="style.css?v=76">
 </head>
 <body>
 
@@ -154,7 +154,7 @@
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.75 (SUPER BIG UPDATE)</b>
+        Версия сборки: <b>v0.0.76 (SUPER BIG UPDATE)</b>
       </div>
     </div>
   </div>
@@ -328,13 +328,37 @@
 
     <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
+           <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:38px;line-height:1;">🛸</div>
         <div>
           <div style="font-weight:800;font-size:14px;">Космо-Прыжок</div>
           <div style="font-size:11px;color:#94a3b8;">Прыгай по платформам всё выше, лови ранцы 🚀 и собирай монеты 🪙</div>
         </div>
       </div>
-            <button class="shop-buy-btn" id="btnHubLaunchJump" style="background:#0284c7;">Играть</button>
+      <button class="shop-buy-btn" id="btnHubLaunchJump" style="background:#0284c7;">Играть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:38px;line-height:1;">🎯</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Тир (30 💎)</div>
+          <div style="font-size:11px;color:#94a3b8;">20 сек охоты на НЛО: сбивай золотые тарелки и копи 💎!</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnHubLaunchTir" style="background:#db2777;">30 💎</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:38px;line-height:1;">🥌</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Кёрлинг</div>
+          <div style="font-size:11px;color:#94a3b8;">Толкни плазменный диск в зону x5 и не улети в бездну!</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnHubLaunchCurling" style="background:#0d9488;">Играть</button>
     </div>
   </div>
 
@@ -480,7 +504,7 @@
       <button class="shop-buy-btn" id="btnOpenStreak" style="background:#059669;">Открыть</button>
     </div>
 
-    <div class="shop-item">
+       <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:34px;line-height:1;">💠</div>
         <div>
@@ -489,6 +513,61 @@
         </div>
       </div>
       <button class="shop-buy-btn" id="btnOpenRelics" style="background:#be185d;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">⏳</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Капсулы Времени</div>
+          <div style="font-size:11px;color:#94a3b8;">Запечатай 🪙 или 💎 на 24ч (x1.5) или 72ч (x2.0)</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenCapsule" style="background:#0284c7;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🧬</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Наука Штаба</div>
+          <div style="font-size:11px;color:#94a3b8;">Исследования за очки науки с Боссов</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenTech" style="background:#7c3aed;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🎟️</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Орбитальная Лотерея</div>
+          <div style="font-size:11px;color:#94a3b8;">Билеты с 3 цифрами и розыгрыш каждый час</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenLottery" style="background:#d97706;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">📜</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Контракты Корпораций</div>
+          <div style="font-size:11px;color:#94a3b8;">Срочные заказы на 2 часа за крупные пачки 💎</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenContracts" style="background:#dc2626;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🔮</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Гороскоп</div>
+          <div style="font-size:11px;color:#94a3b8;">Ежедневный знак зодиака с модификатором дня</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenHoroscope" style="background:#9333ea;">Открыть</button>
     </div>
   </div>
 
@@ -738,14 +817,126 @@
     <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
       Выпадают автоматически за победу над Боссами 10, 20, 30, 40 и 50 уровней:
     </div>
-    <div id="relicsList"></div>
+        <div id="relicsList"></div>
+  </div>
+
+  <!-- #3. Окно Капсул Времени -->
+  <div class="modal-overlay" id="capsuleModal">
+    <div class="modal-header">
+      <div class="modal-title">⏳ Капсулы Времени</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseCapsule">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Запечатай половину баланса: через <b>24ч</b> получишь <b>x1.5</b>, через <b>72ч</b> — <b>x2.0</b>! Досрочное вскрытие возвращает ставку без бонуса.
+    </div>
+    <div id="capsuleList"></div>
+  </div>
+
+  <!-- #4. Окно Науки Штаба -->
+  <div class="modal-overlay" id="techModal">
+    <div class="modal-header">
+      <div class="modal-title">🧬 Наука (<span id="sciencePtsHud">0</span> 🧪)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseTech">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Очки науки 🧪 выпадают за каждую победу над Боссом (+1 🧪 за Босса):
+    </div>
+    <div id="techList"></div>
+  </div>
+
+  <!-- #5. Окно Орбитальной Лотереи -->
+  <div class="modal-overlay" id="lotteryModal">
+    <div class="modal-header">
+      <div class="modal-title">🎟️ Орбитальная Лотерея</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseLottery">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Купи 3-значный билет! Розыгрыш каждый час (следующий через <b id="lottoTimerHud" style="color:#fbbf24;">59:59</b>).
+    </div>
+    <div id="lotteryBox"></div>
+  </div>
+
+  <!-- #6. Окно Контрактов Корпораций -->
+  <div class="modal-overlay" id="contractsModal">
+    <div class="modal-header">
+      <div class="modal-title">📜 Контракты Корпораций</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseContracts">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Выполни срочный контракт за 2 часа и получи крупную награду в 💎:
+    </div>
+    <div id="contractsList"></div>
+  </div>
+
+  <!-- #9. Окно Космо-Гороскопа -->
+  <div class="modal-overlay" id="horoscopeModal">
+    <div class="modal-header">
+      <div class="modal-title">🔮 Космо-Гороскоп Дня</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseHoroscope">✕ Закрыть</button>
+    </div>
+    <div id="horoscopeBox"></div>
+  </div>
+
+  <!-- Мини-игра: Космо-Тир (30 💎 за попытку) -->
+  <div class="modal-overlay flight-overlay" id="tirModal">
+    <div class="modal-header" style="margin-bottom:6px;">
+      <div class="modal-title">🎯 Космо-Тир</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseTir">✕ Выйти</button>
+    </div>
+    <div class="flight-hud">
+      <span>⏱️ <b id="tirTimeHud" style="color:#38bdf8;">20.0с</b></span>
+      <span>Добыча: <b id="tirCoinsHud" style="color:#fbbf24;">0</b> 🪙 + <b id="tirCrHud" style="color:#38bdf8;">0</b> 💎</span>
+    </div>
+    <div class="flight-arena-wrap">
+      <canvas id="tirCanvas"></canvas>
+      <div class="flight-result open" id="tirIntroScreen">
+        <div style="font-size:38px;margin-bottom:4px;">🎯🛸</div>
+        <div style="font-size:18px;font-weight:800;color:#ec4899;margin-bottom:8px;">КОСМО-ТИР (30 💎)</div>
+        <ul class="how-to-list">
+          <li>💎 Стоимость одной попытки — <b>30 кристаллов</b>.</li>
+          <li>🛸 Сбивай тарелки тапами за 20 сек: обычные дают 🪙, золотые — <b>+4..8 💎</b>!</li>
+          <li>💣 Не нажимай на красные мины — они отнимают <b>3 секунды</b>!</li>
+        </ul>
+        <button class="rebirth-btn" id="btnStartTir" style="margin-top:10px;">🎯 НАЧАТЬ ЗА 30 💎</button>
+      </div>
+      <div class="flight-result" id="tirResultScreen">
+        <div style="font-size:44px;margin-bottom:6px;">🏆🎯</div>
+        <div style="font-size:18px;font-weight:800;color:#4ade80;">Время вышло!</div>
+        <div style="font-size:13px;color:#cbd5e1;margin:8px 0;" id="tirEndStats"></div>
+        <button class="rebirth-btn" id="btnRestartTir" style="margin-top:6px;">🔄 Ещё раз (30 💎)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Мини-игра: Космо-Кёрлинг -->
+  <div class="modal-overlay flight-overlay" id="curlingModal">
+    <div class="modal-header" style="margin-bottom:6px;">
+      <div class="modal-title">🥌 Космо-Кёрлинг</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseCurling">✕ Выйти</button>
+    </div>
+    <div class="flight-hud">
+      <span>Баланс: <b id="curlingBalHud" style="color:#fbbf24;">0</b> 🪙</span>
+      <span>Цель: <b style="color:#4ade80;">Золотая зона x5</b></span>
+    </div>
+    <div class="flight-arena-wrap">
+      <canvas id="curlingCanvas"></canvas>
+    </div>
+    <div class="crash-controls" style="padding:8px 12px;">
+      <div class="crash-bet-row">
+        <input type="number" id="curlingBetInput" min="10" value="100" placeholder="Ставка в 🪙...">
+        <button class="rebirth-btn" id="btnLaunchCurling" style="margin-top:0;flex:1;">🥌 ТОЛКНУТЬ ДИСК</button>
+      </div>
+    </div>
   </div>
   
-  <script src="balance.js?v=75"></script>
-  <script src="game.js?v=75"></script>
-  <script src="minigames/flight/flight.js?v=75"></script>
-  <script src="minigames/crash/crash.js?v=75"></script>
-  <script src="minigames/jump/jump.js?v=75"></script>
+  <script src="balance.js?v=76"></script>
+  <script src="game.js?v=76"></script>
+  <script src="minigames/flight/flight.js?v=76"></script>
+  <script src="minigames/crash/crash.js?v=76"></script>
+  <script src="minigames/jump/jump.js?v=76"></script>
+  <script src="minigames/tir/tir.js?v=76"></script>
+  <script src="minigames/curling/curling.js?v=76"></script>
 </body>
 </html>
+
 
