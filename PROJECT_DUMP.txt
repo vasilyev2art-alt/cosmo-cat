@@ -4134,10 +4134,120 @@ document.getElementById('btnCloseMoreHub').addEventListener('click', () => {
 setInterval(updateMoreHubIndicators, 1000);
 updateMoreHubIndicators();
 
+// ============================================================================
+// 🔄 АВАРИЙНЫЙ ПОЛНЫЙ СБРОС ПО УДЕРЖАНИЮ КНОПКИ УРОВНЯ (15 СЕКУНД)
+// ============================================================================
+(function initHoldLevelHardReset() {
+  const badge = document.getElementById('levelBadgeBtn');
+  const bar = document.getElementById('hardResetBar');
+  if (!badge) return;
 
+  const HOLD_MS = 15000;
+  let holdStart = 0;
+  let holdRaf = null;
+
+  function performFullAccountWipe() {
+    const savedMusic = state.musicEnabled !== false;
+    const savedSound = state.soundEnabled !== false;
+    const savedVibro = state.vibroEnabled !== false;
+    const startHp = calcMaxStomach(1, 0);
+
+    localStorage.removeItem('cosmoCatV8Save');
+    state = {
+      coins: 0,
+      level: 1,
+      rebirths: 0,
+      stomach: startHp,
+      maxStomach: startHp,
+      basePower: BALANCE.startPower || 1.5,
+      powerLevel: 1,
+      critLevel: 1,
+      ownedGears: [],
+      equippedGear: '',
+      ownedPets: [],
+      equippedPets: [],
+      unlockedSlots: 1,
+      critChance: BALANCE.startCritChance || 6.0,
+      powerCost: BALANCE.clawStartCost || 12,
+      critCost: BALANCE.critStartCost || 20,
+      musicEnabled: savedMusic,
+      soundEnabled: savedSound,
+      vibroEnabled: savedVibro,
+      quests: null,
+      taxPerSec: 0,
+      spaceCrystals: 0,
+      flFireLvl: 1,
+      flMagLvl: 1,
+      flValLvl: 1,
+      totalTaps: 0,
+      claimedAchievements: [],
+      claimedAdventDays: [],
+      usedPromos: [],
+      lastOnlineTs: Date.now(),
+      lastFreeSpinTs: 0,
+      wheelResetTs: Date.now(),
+      wheelSpinsToday: 0,
+      expeditions: {},
+      bestFlightTime: 0
+    };
+
+    levelTimerLeft = getLevelTimeLimit(1);
+    advanceQuest('none', 0);
+
+    document.getElementById('catVisual').dataset.heroKey = '';
+    document.getElementById('catGear').innerHTML = '';
+    document.getElementById('gearShowcase').innerHTML = '';
+    document.getElementById('gearShowcase').dataset.gears = 'reset';
+    for (let i = 0; i < 4; i++) {
+      const slotEl = document.getElementById(`petSlot${i}`);
+      slotEl.innerHTML = '';
+      slotEl.dataset.petId = 'reset';
+    }
+
+    playSound(180, 70, 0.45);
+    triggerHaptic('notification', 'error');
+    updateUI();
+    updateWheelUI();
+    updateExpeditionsDot();
+    updateAchievementsDot();
+    updateAdventDot();
+    updateMoreHubIndicators();
+    alert('🔄 Аккаунт полностью сброшен в самое начало!');
+  }
+
+  function cancelHold() {
+    holdStart = 0;
+    cancelAnimationFrame(holdRaf);
+    if (bar) bar.style.width = '0%';
+  }
+
+  function tickHold(ts) {
+    if (!holdStart) return;
+    const elapsed = ts - holdStart;
+    const pct = Math.min(100, (elapsed / HOLD_MS) * 100);
+    if (bar) bar.style.width = pct + '%';
+
+    if (elapsed >= HOLD_MS) {
+      cancelHold();
+      performFullAccountWipe();
+    } else {
+      holdRaf = requestAnimationFrame(tickHold);
+    }
+  }
+
+  badge.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    holdStart = performance.now();
+    holdRaf = requestAnimationFrame(tickHold);
+  });
+  badge.addEventListener('pointerup', cancelHold);
+  badge.addEventListener('pointerleave', cancelHold);
+  badge.addEventListener('pointercancel', cancelHold);
+})();
 
 updateUI();
 preloadRelevantAssets();
+
 
 const firstHeroImg = document.querySelector('#catVisual .hero-base-img');
 if (firstHeroImg && !firstHeroImg.complete) {
