@@ -46,19 +46,35 @@ const crashState = {
   debris: []
 };
 
-function generateCrashPoint() {
+function generateCrashPoint(bet, balanceBeforeBet) {
+  const ratio = balanceBeforeBet > 0 ? (bet / balanceBeforeBet) : 1;
   const r = Math.random();
-  if (r < 0.250) return +(0.15 + Math.random() * 0.84).toFixed(2);
-  if (r < 0.480) return +(1.00 + Math.random() * 0.99).toFixed(2);
-  if (r < 0.640) return +(2.00 + Math.random() * 0.99).toFixed(2);
-  if (r < 0.755) return +(3.00 + Math.random() * 0.99).toFixed(2);
-  if (r < 0.805) return +(4.00 + Math.random() * 0.99).toFixed(2);
-  if (r < 0.850) return +(5.00 + Math.random() * 0.99).toFixed(2);
-  if (r < 0.890) return +(6.00 + Math.random() * 0.99).toFixed(2);
-  if (r < 0.925) return +(7.00 + Math.random() * 0.99).toFixed(2);
-  if (r < 0.955) return +(8.00 + Math.random() * 0.99).toFixed(2);
-  if (r < 0.980) return +(9.00 + Math.random() * 0.99).toFixed(2);
-  return CRASH_CONFIG.maxJackpotMult;
+
+  // 1. КРУПНАЯ СТАВКА (> 35% от баланса или ALL-IN):
+  // Шанс на большой X = 0.0000000001% (1e-12), иначе всегда маленький X
+  if (ratio > 0.35) {
+    if (r < 1e-12) {
+      return +(5.00 + Math.random() * (CRASH_CONFIG.maxJackpotMult - 5.00)).toFixed(2);
+    }
+    if (r < 0.72) return +(0.15 + Math.random() * 0.75).toFixed(2); // 72% — взрыв до окупаемости (x0.15..x0.90)
+    return +(0.91 + Math.random() * 0.34).toFixed(2);               // 28% — микро-плюс (x0.91..x1.25)
+  }
+
+  // 2. МАЛЕНЬКАЯ СТАВКА (<= 10% от баланса): щедрый режим с большими X
+  if (ratio <= 0.10) {
+    if (r < 0.08) return +(0.35 + Math.random() * 0.64).toFixed(2);
+    if (r < 0.25) return +(1.20 + Math.random() * 1.30).toFixed(2);
+    if (r < 0.55) return +(2.50 + Math.random() * 2.50).toFixed(2);
+    if (r < 0.85) return +(5.00 + Math.random() * 3.50).toFixed(2);
+    if (r < 0.96) return +(8.50 + Math.random() * 1.49).toFixed(2);
+    return CRASH_CONFIG.maxJackpotMult;
+  }
+
+  // 3. СРЕДНЯЯ СТАВКА (10% - 35% от баланса): умеренный баланс
+  if (r < 0.35) return +(0.25 + Math.random() * 0.74).toFixed(2);
+  if (r < 0.78) return +(1.00 + Math.random() * 1.15).toFixed(2);
+  if (r < 0.95) return +(2.15 + Math.random() * 1.50).toFixed(2);
+  return +(3.65 + Math.random() * 2.35).toFixed(2);
 }
 
 function updateCrashBalanceUI() {
@@ -231,7 +247,7 @@ function startCrashRound() {
   crashState.lastTs = crashState.startTs;
   crashState.bet = bet;
   crashState.currentMult = 0.0;
-  crashState.crashPoint = generateCrashPoint();
+  crashState.crashPoint = generateCrashPoint(bet, available);
   crashState.meteors = [];
   crashState.sparks = [];
   crashState.debris = [];
