@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=69">
+  <link rel="stylesheet" href="style.css?v=70">
 </head>
 <body>
 
@@ -156,7 +156,7 @@
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.69 (Hard mode)</b>
+        Версия сборки: <b>v0.0.70 (BIG UPDATE)</b>
       </div>
     </div>
   </div>
@@ -380,7 +380,7 @@
       <button class="shop-buy-btn" id="btnOpenAchievements" style="background:#2563eb;">Открыть</button>
     </div>
 
-    <div class="shop-item">
+        <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:34px;line-height:1;">🎄</div>
         <div>
@@ -389,6 +389,61 @@
         </div>
       </div>
       <button class="shop-buy-btn" id="btnOpenAdvent" style="background:#16a34a;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🎖️</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Космо-Пасс <span id="passSubBadge" style="color:#fbbf24;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">30 уровней наград, скип за 50 💎 и VIP-дорожка</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenPass" style="background:linear-gradient(90deg,#f59e0b,#db2777);">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🔬</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Синтез Петов (★1–★5)</div>
+          <div style="font-size:11px;color:#94a3b8;">Прокачивай звёздность питомцев за 💎 и 🪙</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenLab" style="background:#8b5cf6;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🏦</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Орбитальный Банк <span id="bankSubBadge" style="color:#4ade80;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Срочные вклады 🪙 и 💎 под надёжный процент</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenBank" style="background:#0d9488;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🎨</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Мастерская Аур</div>
+          <div style="font-size:11px;color:#94a3b8;">Космические ауры героя и раскраска корабля (+5% 🪙)</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenSkins" style="background:#ec4899;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🔐</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Секретный Шифр <span id="cipherSubBadge" style="color:#38bdf8;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Найди 4 цифры дня на экранах игры и забери джекпот!</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenCipher" style="background:#0284c7;">Открыть</button>
     </div>
   </div>
 
@@ -527,12 +582,89 @@
     </div>
     <div id="expeditionsList"></div>
   </div>
+
+  <!-- #6. Окно Космо-Батл Пасса (30 уровней) -->
+  <div class="modal-overlay" id="passModal">
+    <div class="modal-header">
+      <div class="modal-title">🎖️ Космо-Пасс (Ур. <span id="passLvlHud">1</span>/30)</div>
+      <button class="shop-buy-btn close-btn" id="btnClosePass">✕ Закрыть</button>
+    </div>
+    <div class="rebirth-card" style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+        <span>Очки сезона: <b id="passXpHud" style="color:#38bdf8;">0 / 100</b></span>
+        <span>Баланс: <b id="passCrHud" style="color:#fbbf24;">0</b> 💎</span>
+      </div>
+      <div class="quest-progress-bar" style="margin-bottom:8px;">
+        <div class="quest-progress-fill" id="passXpFill" style="width:0%;"></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="shop-buy-btn" id="btnPassSkipLvl" style="flex:1;background:#0284c7;">⏭️ +1 Уровень (50 💎)</button>
+        <button class="shop-buy-btn" id="btnPassBuyVip" style="flex:1;background:linear-gradient(90deg,#f59e0b,#ec4899);">👑 VIP Пасс (1000 💎)</button>
+      </div>
+    </div>
+    <div id="passList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+
+  <!-- #1. Окно Синтеза Петов (Звёздная Лаборатория) -->
+  <div class="modal-overlay" id="labModal">
+    <div class="modal-header">
+      <div class="modal-title">🔬 Синтез Петов (<span id="labCrHud">0</span> 💎)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseLab">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Повышай ранг купленных питомцев от <b>★1 до ★5</b> (+35% к силе пета за каждую звезду)!
+    </div>
+    <div id="labPetsList"></div>
+  </div>
+
+  <!-- #5. Окно Орбитального Банка -->
+  <div class="modal-overlay" id="bankModal">
+    <div class="modal-header">
+      <div class="modal-title">🏦 Орбитальный Банк</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseBank">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Размести свободные монеты 🪙 или кристаллы 💎 на срочный вклад:
+    </div>
+    <div id="bankDepositsList"></div>
+  </div>
+
+  <!-- #8. Окно Мастерской Скинов и Аур -->
+  <div class="modal-overlay" id="skinsModal">
+    <div class="modal-header">
+      <div class="modal-title">🎨 Мастерская Аур (<span id="skinsCrHud">0</span> 💎)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseSkins">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Каждая купленная аура даёт пассивный бонус <b>+5% к добыче монет</b> и меняет свечение героя и корабля!
+    </div>
+    <div id="skinsList"></div>
+  </div>
+
+  <!-- #10. Окно Ежедневного Секретного Шифра (4 цифры) -->
+  <div class="modal-overlay" id="cipherModal">
+    <div class="modal-header">
+      <div class="modal-title">🔐 Секретный Шифр Штаба</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseCipher">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;text-align:left;margin-bottom:10px;">
+      Сегодня по игре спрятаны <b>4 цифры</b> (в главном меню, магазине, «Метеоритном Потоке» и «Космо-Прыжке» — ищи пометки <b style="color:#38bdf8;">[№1: X]</b>). Введи код за меньшее число попыток!
+    </div>
+    <div class="rebirth-card" style="text-align:center;">
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">Попыток сегодня: <b id="cipherTriesHud" style="color:#fbbf24;">0</b></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;">
+        <input type="text" id="cipherInput" maxlength="4" inputmode="numeric" placeholder="0000" style="width:140px;text-align:center;font-size:24px;font-weight:900;letter-spacing:6px;background:#0f172a;border:2px solid #38bdf8;border-radius:10px;padding:8px;color:#fff;user-select:text;">
+        <button class="shop-buy-btn" id="btnCheckCipher" style="background:#16a34a;padding:0 16px;font-size:15px;">Ввод</button>
+      </div>
+      <div id="cipherHistory" style="font-size:12px;color:#e2e8f0;display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+  </div>
   
-  <script src="balance.js?v=69"></script>
-  <script src="game.js?v=69"></script>
-  <script src="minigames/flight/flight.js?v=69"></script>
-  <script src="minigames/crash/crash.js?v=69"></script>
-  <script src="minigames/jump/jump.js?v=69"></script>
+  <script src="balance.js?v=70"></script>
+  <script src="game.js?v=70"></script>
+  <script src="minigames/flight/flight.js?v=70"></script>
+  <script src="minigames/crash/crash.js?v=70"></script>
+  <script src="minigames/jump/jump.js?v=70"></script>
 </body>
 </html>
 
