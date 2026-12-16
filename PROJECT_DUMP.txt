@@ -132,9 +132,15 @@
 ./raw_img/boosts/lightning.jpg
 ./raw_img/cat_crit
 ./raw_img/cat_crit/1.jpg
+./raw_img/cat_crit/10.jpg
 ./raw_img/cat_crit/2.jpg
+./raw_img/cat_crit/3.jpg
 ./raw_img/cat_crit/4.jpg
+./raw_img/cat_crit/5.jpg
+./raw_img/cat_crit/6.jpg
 ./raw_img/cat_crit/7.jpg
+./raw_img/cat_crit/8.jpg
+./raw_img/cat_crit/9.jpg
 ./raw_img/cat_hit
 ./raw_img/cat_hit/1.jpg
 ./raw_img/cat_hit/10.jpg
