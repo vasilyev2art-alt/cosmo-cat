@@ -545,15 +545,15 @@ FILE: index.html
       <button class="shop-buy-btn" id="btnHubLaunchTir" style="background:#db2777;">30 💎</button>
     </div>
 
-    <div class="shop-item">
+        <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:38px;line-height:1;">🥌</div>
         <div>
-          <div style="font-weight:800;font-size:14px;">Космо-Кёрлинг</div>
-          <div style="font-size:11px;color:#94a3b8;">Толкни плазменный диск в зону x5 и не улети в бездну!</div>
+          <div style="font-weight:800;font-size:14px;">Космо-Кёрлинг (10 💎)</div>
+          <div style="font-size:11px;color:#94a3b8;">Бросок 10 💎 — целься в зону x5 и не улети в бездну!</div>
         </div>
       </div>
-      <button class="shop-buy-btn" id="btnHubLaunchCurling" style="background:#0d9488;">Играть</button>
+      <button class="shop-buy-btn" id="btnHubLaunchCurling" style="background:#0d9488;">10 💎</button>
     </div>
   </div>
 
@@ -1130,15 +1130,15 @@ FILE: index.html
       <div class="modal-title">🥌 Космо-Кёрлинг</div>
       <button class="shop-buy-btn close-btn" id="btnCloseCurling">✕ Выйти</button>
     </div>
-    <div class="flight-hud">
+        <div class="flight-hud">
       <span>Баланс: <b id="curlingBalHud" style="color:#38bdf8;">0</b> 💎</span>
-      <span>Попытка: <b id="curlingBetCostHud" style="color:#fbbf24;">20 💎</b> • Цель: <b style="color:#4ade80;">зона x5</b></span>
+      <span>Попытка: <b id="curlingBetCostHud" style="color:#fbbf24;">10 💎</b> • Цель: <b style="color:#4ade80;">зона x5 (50 💎)</b></span>
     </div>
     <div class="flight-arena-wrap">
       <canvas id="curlingCanvas"></canvas>
     </div>
     <div class="crash-controls" style="padding:8px 12px;">
-      <button class="rebirth-btn" id="btnLaunchCurling" style="margin-top:0;">🥌 ТОЛКНУТЬ ДИСК (20 💎)</button>
+      <button class="rebirth-btn" id="btnLaunchCurling" style="margin-top:0;">🥌 ТОЛКНУТЬ ДИСК (10 💎)</button>
     </div>
   </div>
   
