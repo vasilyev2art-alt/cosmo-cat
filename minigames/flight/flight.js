@@ -131,9 +131,11 @@ const flightState = {
   lastTs: 0,
   elapsed: 0,
   earned: 0,
-  shipX: 160,
+   shipX: 160,
   targetX: 160,
   shipY: 380,
+  targetY: 380,
+  isFullscreen: true,
   shipR: 18,
   shipTilt: 0,
   shipHp: 3,
@@ -191,8 +193,12 @@ function spendFlightCoins(amount) {
 }
 
 function setFlightCombatFullscreen(active) {
+  flightState.isFullscreen = active;
   const modal = document.getElementById('flightModal');
   if (modal) modal.classList.toggle('combat-fullscreen', active);
+  const fsBtn = document.getElementById('btnToggleFlightFullscreen');
+  if (fsBtn) fsBtn.innerText = active ? '🗗' : '⛶';
+
   requestAnimationFrame(() => {
     const canvas = document.getElementById('flightCanvas');
     if (!canvas || !canvas.parentElement) return;
@@ -200,9 +206,10 @@ function setFlightCombatFullscreen(active) {
     if (rect.width > 50 && rect.height > 50) {
       canvas.width = Math.floor(rect.width);
       canvas.height = Math.floor(rect.height);
-      flightState.shipY = canvas.height - 56;
       flightState.shipX = Math.max(26, Math.min(canvas.width - 26, flightState.shipX));
       flightState.targetX = Math.max(26, Math.min(canvas.width - 26, flightState.targetX));
+      flightState.shipY = Math.max(54, Math.min(canvas.height - 34, flightState.shipY));
+      flightState.targetY = Math.max(54, Math.min(canvas.height - 34, flightState.targetY));
     }
   });
 }
@@ -620,7 +627,8 @@ function startFlightGame() {
   flightState.pulseCooling = false;
   flightState.shipX = canvas.width / 2;
   flightState.targetX = canvas.width / 2;
-  flightState.shipY = canvas.height - 56;
+  flightState.shipY = canvas.height - 70;
+  flightState.targetY = canvas.height - 70;
   flightState.shipTilt = 0;
   flightState.obstacles = [];
   flightState.drops = [];
@@ -776,8 +784,11 @@ function loopFlightGame(ts) {
   const speedMult = Math.min(FLIGHT_CONFIG.maxSpeedMult, FLIGHT_CONFIG.baseSpeedMult + flightState.elapsed * FLIGHT_CONFIG.accelPerSec) * timeModifier;
 
   const prevX = flightState.shipX;
-  flightState.shipX += (flightState.targetX - flightState.shipX) * Math.min(1, dt * FLIGHT_CONFIG.shipFollowSmooth);
+  const smooth = Math.min(1, dt * FLIGHT_CONFIG.shipFollowSmooth);
+  flightState.shipX += (flightState.targetX - flightState.shipX) * smooth;
   flightState.shipX = Math.max(26, Math.min(w - 26, flightState.shipX));
+  flightState.shipY += (flightState.targetY - flightState.shipY) * smooth;
+  flightState.shipY = Math.max(54, Math.min(h - 34, flightState.shipY));
   const targetTilt = Math.max(-0.35, Math.min(0.35, (flightState.shipX - prevX) * 0.04));
   flightState.shipTilt += (targetTilt - flightState.shipTilt) * Math.min(1, dt * 12);
 
@@ -1054,26 +1065,42 @@ function loopFlightGame(ts) {
   flightState.rafId = requestAnimationFrame(loopFlightGame);
 }
 
-// Управление: ведение пальцем + бонусный выстрел при каждом тапе
+// Управление как на трекпаде MacBook (движение во все стороны по X и Y без перекрытия корабля)
 const flightCanvasEl = document.getElementById('flightCanvas');
-function updateShipTargetFromEvent(e) {
-  const rect = flightCanvasEl.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  flightState.targetX = clientX - rect.left;
-}
+let lastTouchX = null;
+let lastTouchY = null;
 
 flightCanvasEl.addEventListener('pointerdown', (e) => {
   flightState.isPointerDown = true;
-  updateShipTargetFromEvent(e);
+  lastTouchX = e.clientX;
+  lastTouchY = e.clientY;
   if (flightState.running && !flightState.paused && flightState.tapCooldown <= 0) {
     fireShipWeapons();
     flightState.tapCooldown = FLIGHT_CONFIG.tapShotCooldown;
   }
 });
+
 flightCanvasEl.addEventListener('pointermove', (e) => {
-  if (e.buttons > 0 || e.pointerType === 'touch') updateShipTargetFromEvent(e);
+  if (!flightState.isPointerDown) return;
+  if (lastTouchX !== null && lastTouchY !== null) {
+    const dx = (e.clientX - lastTouchX) * 1.25;
+    const dy = (e.clientY - lastTouchY) * 1.25;
+    flightState.targetX = Math.max(26, Math.min(flightCanvasEl.width - 26, flightState.targetX + dx));
+    flightState.targetY = Math.max(54, Math.min(flightCanvasEl.height - 34, flightState.targetY + dy));
+  }
+  lastTouchX = e.clientX;
+  lastTouchY = e.clientY;
 });
-window.addEventListener('pointerup', () => { flightState.isPointerDown = false; });
+
+window.addEventListener('pointerup', () => {
+  flightState.isPointerDown = false;
+  lastTouchX = null;
+  lastTouchY = null;
+});
+
+document.getElementById('btnToggleFlightFullscreen')?.addEventListener('click', () => {
+  setFlightCombatFullscreen(!flightState.isFullscreen);
+});
 
 document.getElementById('btnPauseFlight').addEventListener('click', () => toggleFlightPause());
 document.getElementById('btnPauseFlightMini')?.addEventListener('click', () => toggleFlightPause());
