@@ -124,6 +124,7 @@
 ./raw_img/boosts/lightning.jpg
 ./raw_img/cat_crit
 ./raw_img/cat_crit/1.jpg
+./raw_img/cat_crit/2.jpg
 ./raw_img/cat_hit
 ./raw_img/cat_hit/1.jpg
 ./raw_img/crash
