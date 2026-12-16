@@ -6,7 +6,7 @@ const FLIGHT_CONFIG = {
   baseSpeedMult: 0.85,
   accelPerSec: 0.014,
   maxSpeedMult: 2.3,
-  shipFollowSmooth: 16,а
+  shipFollowSmooth: 16,
 
   // 2. Стрельба (в 3 раза быстрее при удержании + бонусный выстрел за тап)
   baseLaserCd: 1.15,          // Было 3.5с -> стало 1.15с
@@ -205,17 +205,6 @@ function setFlightCombatFullscreen(active) {
       flightState.targetX = Math.max(26, Math.min(canvas.width - 26, flightState.targetX));
     }
   });
-}
-
-function getFlightMaxHp() {
-  return Math.min(5, Math.max(3, Number(state.flMaxHp || 3)));
-}
-
-function getFlightHullUpgradeCost() {
-  const cur = getFlightMaxHp();
-  if (cur === 3) return 400;
-  if (cur === 4) return 500;
-  return 0;
 }
 
 function getFlightMaxHp() {
