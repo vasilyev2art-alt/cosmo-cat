@@ -90,6 +90,8 @@
 ./minigames/crash
 ./minigames/crash/crash.js
 ./minigames/crash/img
+./minigames/curling
+./minigames/curling/curling.js
 ./minigames/flight
 ./minigames/flight/flight.js
 ./minigames/flight/img
