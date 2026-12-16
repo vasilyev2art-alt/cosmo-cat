@@ -153,10 +153,11 @@ const flightState = {
   shards: [],
   waves: [],
   stars: [],
-  spawnTimer: 0,
+   spawnTimer: 0,
   laserTimer: 0.4,
   slowTimer: 0,
-  energyTimer: 0
+  energyTimer: 0,
+  recordBeatenThisRun: false
 };
 
 function getFlightLaserCd() {
@@ -580,11 +581,14 @@ function startFlightGame() {
   canvas.width = Math.max(260, Math.floor(rect.width));
   canvas.height = Math.max(260, Math.floor(rect.height));
 
-  flightState.running = true;
+    flightState.running = true;
   flightState.paused = false;
   flightState.lastTs = performance.now();
   flightState.elapsed = 0;
   flightState.earned = 0;
+  flightState.recordBeatenThisRun = false;
+  const bestHudEl = document.getElementById('flightBestHud');
+  if (bestHudEl) bestHudEl.innerText = `${Number(state.bestFlightTime || 0).toFixed(1)}с`;
   flightState.shipHp = FLIGHT_CONFIG.maxShipHp;
   flightState.hasShield = false;
   flightState.invulnTimer = 0;
@@ -644,9 +648,22 @@ function finishFlightGame(crashed = true) {
     triggerHaptic('notification', 'success');
   }
 
-  document.getElementById('flightEndTitle').innerText = crashed ? '💥 Корабль уничтожен!' : '🏁 Полёт завершён!';
+    const prevBest = Number(state.bestFlightTime || 0);
+  const currentSec = +flightState.elapsed.toFixed(1);
+  const isNewRecord = currentSec > prevBest && currentSec > 0;
+  if (isNewRecord) {
+    state.bestFlightTime = currentSec;
+    updateUI();
+  }
+  const bestNow = Number(state.bestFlightTime || 0);
+  const bestHudEl = document.getElementById('flightBestHud');
+  if (bestHudEl) bestHudEl.innerText = `${bestNow.toFixed(1)}с`;
+
+  document.getElementById('flightEndTitle').innerText = isNewRecord
+    ? '🏆 НОВЫЙ РЕКОРД!'
+    : (crashed ? '💥 Корабль уничтожен!' : '🏁 Полёт завершён!');
   document.getElementById('flightEndStats').innerHTML = `
-    Продержался: <b>${flightState.elapsed.toFixed(1)} сек</b><br>
+    Продержался: <b>${currentSec.toFixed(1)} сек</b> • ЛУЧШИЙ: <b style="color:#38bdf8;">${bestNow.toFixed(1)} сек</b><br>
     Собрано на счёт: <b style="color:#fbbf24;">+${totalPrize.toLocaleString()} 🪙</b>
   `;
   document.getElementById('flightResult').classList.add('open');
@@ -689,6 +706,19 @@ function loopFlightGame(ts) {
   const dt = Math.min(0.05, (ts - flightState.lastTs) / 1000);
   flightState.lastTs = ts;
   flightState.elapsed += dt;
+
+  const savedBest = Number(state.bestFlightTime || 0);
+  if (!flightState.recordBeatenThisRun && savedBest > 0 && flightState.elapsed > savedBest) {
+    flightState.recordBeatenThisRun = true;
+    spawnExplosionFx(flightState.shipX, flightState.shipY - 35, '#fbbf24', 1.5);
+    playSound(520, 1180, 0.3);
+    triggerHaptic('notification', 'success');
+    showFloatingText('🏆 НОВЫЙ РЕКОРД!', window.innerWidth / 2 - 75, window.innerHeight * 0.25, true);
+  }
+  if (flightState.recordBeatenThisRun) {
+    const bestHudEl = document.getElementById('flightBestHud');
+    if (bestHudEl) bestHudEl.innerText = `${flightState.elapsed.toFixed(1)}с 🔥`;
+  }
 
   // Освобождаем пленённого питомца из экспедиции, если продержался 60 секунд
   if (flightState.elapsed >= 60.0 && state.expeditions) {
@@ -1068,7 +1098,9 @@ document.getElementById('btnHubLaunchFlight').addEventListener('click', () => {
   setFlightCombatFullscreen(false);
   document.getElementById('flightResult').classList.remove('open');
   document.getElementById('flightPauseScreen').classList.remove('open');
-  document.getElementById('flightIntroScreen').classList.add('open');
+   document.getElementById('flightIntroScreen').classList.add('open');
+  const bestHudEl = document.getElementById('flightBestHud');
+  if (bestHudEl) bestHudEl.innerText = `${Number(state.bestFlightTime || 0).toFixed(1)}с`;
   updateFlightUpgradesUI();
   document.getElementById('flightModal').classList.add('open');
 });
