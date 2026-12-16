@@ -805,31 +805,36 @@ body.quake-mode {
   border: 1px solid rgba(168, 85, 247, 0.5);
 }
 .flight-overlay {
-  padding: 12px 14px;
+  padding: 0;
+}
+.flight-overlay .modal-header {
+  padding: 10px 12px;
+  margin-bottom: 4px;
 }
 .flight-hud {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid #334155;
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 13px;
-  margin-bottom: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: none;
+  border-radius: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  margin-bottom: 0;
 }
 .flight-arena-wrap {
   position: relative;
   flex: 1;
   width: 100%;
   min-height: 0;
-  border: 2px solid #38bdf8;
-  border-radius: 14px;
+  border: none;
+  border-radius: 0;
   overflow: hidden;
   background: radial-gradient(ellipse at bottom, #1e1b4b 0%, #05070d 100%);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+  box-shadow: none;
   touch-action: none;
 }
+
 #flightCanvas {
   width: 100%;
   height: 100%;
@@ -863,16 +868,35 @@ body.quake-mode {
   flex: 1;
   width: 100%;
   min-height: 210px;
-  border: 2px solid #f43f5e;
-  border-radius: 16px;
+  border: none;
+  border-radius: 0;
   overflow: hidden;
   background: radial-gradient(ellipse at bottom, #2e1065 0%, #05070d 100%);
-  box-shadow: 0 0 24px rgba(244, 63, 94, 0.25);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
+
+/* Полноэкранный режим без 4 нижних кнопок в Метеоритном Потоке */
+.flight-overlay.combat-fullscreen .flight-top-header,
+.flight-overlay.combat-fullscreen #flightUpgradesPanel {
+  display: none !important;
+}
+.flight-overlay.combat-fullscreen .flight-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  background: rgba(9, 10, 15, 0.58);
+  backdrop-filter: blur(4px);
+}
+.flight-overlay.combat-fullscreen .flight-mini-pause {
+  display: inline-block !important;
+}
+
 #crashCanvas {
   position: absolute;
   inset: 0;
