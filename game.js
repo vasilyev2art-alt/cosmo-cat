@@ -1230,8 +1230,8 @@ function applyCheatCode() {
     if (typeof updateOverdriveUI === 'function') updateOverdriveUI();
     playSound(480, 1080, 0.25);
     alert('🔥 Овердрайв заряжен на 200 / 200 тапов!');
-  } else if (upper === 'ARTA+RELIC') {
-    state.ownedRelics = ['relic_vamp', 'relic_magnet', 'relic_chest', 'relic_xp', 'relic_nova'];
+   } else if (upper === 'ARTA+RELIC') {
+    state.ownedRelics = BOSS_RELICS.map(r => r.id);
     playSound(480, 1080, 0.25);
     alert('💠 Все 5 Реликвий Боссов активированы!');
   } else if (upper === 'ARTA+STREAK') {
