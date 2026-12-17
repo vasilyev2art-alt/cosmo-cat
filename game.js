@@ -3485,6 +3485,175 @@ document.getElementById('btnCloseHoroscope')?.addEventListener('click', () => {
 });
 
 // ============================================================================
+// 🔨 ОРБИТАЛЬНЫЙ АУКЦИОН (ТЁМНЫЕ ЛОТЫ ПРОТИВ БОТОВ-КАПИТАНОВ)
+// ============================================================================
+const AUCTION_LOTS = [
+  { icon: '📦', name: 'Тёмный Контейнер #404', hint: 'Внутри: от 20 до 65 💎 или крупный куш монет', minBid: 10, maxBot: 35, kind: 'mystery' },
+  { icon: '🎖️', name: 'Запечатанный Вексель Штаба', hint: 'Внутри: +200 XP в Космо-Пасс и +15 💎', minBid: 15, maxBot: 45, kind: 'pass' },
+  { icon: '🧪', name: 'Капсула Древней Науки', hint: 'Внутри: +2 очка науки 🧪 и бонус монет', minBid: 20, maxBot: 55, kind: 'science' }
+];
+const AUCTION_BOTS = ['Капитан Вектор', 'Леди Небула', 'Адмирал Рекс', 'Корсар-77', 'Барон Орион'];
+
+let aucState = {
+  active: false,
+  lot: null,
+  currentBid: 0,
+  leader: 'Никто',
+  isPlayerLeader: false,
+  endTs: 0,
+  nextBotBidTs: 0,
+  timerId: null
+};
+
+function startNewAuctionLot() {
+  const tpl = AUCTION_LOTS[Math.floor(Math.random() * AUCTION_LOTS.length)];
+  aucState = {
+    active: true,
+    lot: tpl,
+    currentBid: tpl.minBid,
+    leader: AUCTION_BOTS[Math.floor(Math.random() * AUCTION_BOTS.length)],
+    isPlayerLeader: false,
+    endTs: Date.now() + 45000,
+    nextBotBidTs: Date.now() + 4000 + Math.random() * 5000,
+    timerId: aucState.timerId
+  };
+}
+
+function finishAuctionLot() {
+  aucState.active = false;
+  const box = document.getElementById('auctionBox');
+  if (!box) return;
+
+  if (aucState.isPlayerLeader) {
+    let prizeText = '';
+    const coinScale = Math.round(1200 * Math.pow(1.22, state.level - 1) * getGoldMultiplier());
+    if (aucState.lot.kind === 'mystery') {
+      if (Math.random() < 0.65) {
+        const crWin = 20 + Math.floor(Math.random() * 46);
+        state.spaceCrystals = (state.spaceCrystals || 0) + crWin;
+        prizeText = '+' + crWin + ' 💎 из контейнера!';
+      } else {
+        state.coins += coinScale * 3;
+        prizeText = '+' + (coinScale * 3).toLocaleString() + ' 🪙!';
+      }
+    } else if (aucState.lot.kind === 'pass') {
+      addPassXp(200);
+      state.spaceCrystals = (state.spaceCrystals || 0) + 15;
+      prizeText = '+200 XP Космо-Пасса и +15 💎!';
+    } else {
+      state.sciencePts = (state.sciencePts || 0) + 2;
+      state.coins += coinScale * 2;
+      prizeText = '+2 🧪 Науки и +' + (coinScale * 2).toLocaleString() + ' 🪙!';
+    }
+    playSound(500, 1180, 0.35);
+    triggerHaptic('notification', 'success');
+    updateUI();
+    box.innerHTML =
+      '<div class="rebirth-card" style="text-align:center;">' +
+        '<div style="font-size:44px;">🏆📦</div>' +
+        '<div style="font-weight:900;font-size:16px;color:#4ade80;">ЛОТ ВЫИГРАН ЗА ' + aucState.currentBid + ' 💎!</div>' +
+        '<div style="font-size:13px;color:#fbbf24;margin:8px 0;">Награда: <b>' + prizeText + '</b></div>' +
+        '<button class="rebirth-btn" id="btnNextAucLot">➡️ Следующий лот</button>' +
+      '</div>';
+  } else {
+    box.innerHTML =
+      '<div class="rebirth-card" style="text-align:center;">' +
+        '<div style="font-size:40px;">🔨💨</div>' +
+        '<div style="font-weight:800;font-size:15px;color:#f87171;">Лот ушёл капитану: ' + aucState.leader + '</div>' +
+        '<div style="font-size:12px;color:#94a3b8;margin:6px 0;">Итоговая цена: ' + aucState.currentBid + ' 💎</div>' +
+        '<button class="rebirth-btn" id="btnNextAucLot">➡️ Новый лот</button>' +
+      '</div>';
+  }
+  document.getElementById('btnNextAucLot')?.addEventListener('click', () => {
+    startNewAuctionLot();
+    renderAuctionModal();
+  });
+}
+
+function renderAuctionModal() {
+  const hud = document.getElementById('aucCrHud');
+  if (hud) hud.innerText = Math.floor(state.spaceCrystals || 0).toLocaleString();
+  const box = document.getElementById('auctionBox');
+  if (!box) return;
+
+  if (!aucState.lot) startNewAuctionLot();
+  if (!aucState.active) return;
+
+  const now = Date.now();
+  // Ход бота-капитана
+  if (now >= aucState.nextBotBidTs && aucState.currentBid < aucState.lot.maxBot) {
+    if (Math.random() < 0.72) {
+      if (aucState.isPlayerLeader) {
+        // Возвращаем игроку его перебитую ставку!
+        state.spaceCrystals = (state.spaceCrystals || 0) + aucState.currentBid;
+        updateUI();
+        if (hud) hud.innerText = Math.floor(state.spaceCrystals || 0).toLocaleString();
+      }
+      aucState.currentBid += 5;
+      aucState.leader = AUCTION_BOTS[Math.floor(Math.random() * AUCTION_BOTS.length)];
+      aucState.isPlayerLeader = false;
+      if (aucState.endTs - now < 5000) aucState.endTs = now + 5000;
+      playSound(260, 190, 0.12);
+    }
+    aucState.nextBotBidTs = now + 4500 + Math.random() * 5500;
+  }
+
+  const leftSec = Math.max(0, Math.ceil((aucState.endTs - now) / 1000));
+  if (leftSec === 0) {
+    finishAuctionLot();
+    return;
+  }
+
+  const nextBid = aucState.currentBid + 5;
+  const canBid = !aucState.isPlayerLeader && (state.spaceCrystals || 0) >= nextBid;
+
+  box.innerHTML =
+    '<div class="rebirth-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<span style="font-size:34px;">' + aucState.lot.icon + '</span>' +
+        '<span style="font-weight:900;font-size:16px;color:#f87171;">⏱️ ' + leftSec + ' сек</span>' +
+      '</div>' +
+      '<div style="font-weight:800;font-size:15px;color:#fbbf24;margin-top:4px;">' + aucState.lot.name + '</div>' +
+      '<div style="font-size:11px;color:#cbd5e1;margin:4px 0 8px;">' + aucState.lot.hint + '</div>' +
+      '<div style="background:rgba(15,23,42,0.8);padding:8px;border-radius:10px;font-size:12px;">' +
+        'Текущая ставка: <b style="color:#38bdf8;font-size:15px;">' + aucState.currentBid + ' 💎</b><br>' +
+        'Лидер торгов: <b style="color:' + (aucState.isPlayerLeader ? '#4ade80' : '#f87171') + ';">' + (aucState.isPlayerLeader ? 'ТЫ (Ставка принята ✓)' : aucState.leader) + '</b>' +
+      '</div>' +
+      '<button class="rebirth-btn" id="btnPlaceAucBid" ' + (canBid ? '' : 'disabled') + '>' +
+        (aucState.isPlayerLeader ? '⏳ Ждём окончания торгов...' : ('🔨 ПЕРЕБИТЬ СТАВКУ ЗА ' + nextBid + ' 💎')) +
+      '</button>' +
+    '</div>';
+
+  document.getElementById('btnPlaceAucBid')?.addEventListener('click', () => {
+    if (aucState.isPlayerLeader || (state.spaceCrystals || 0) < nextBid) return;
+    state.spaceCrystals -= nextBid;
+    aucState.currentBid = nextBid;
+    aucState.isPlayerLeader = true;
+    if (aucState.endTs - Date.now() < 5000) aucState.endTs = Date.now() + 5000;
+    playSound(450, 880, 0.18);
+    triggerHaptic('impact', 'medium');
+    updateUI();
+    renderAuctionModal();
+  });
+}
+
+document.getElementById('btnOpenAuction')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  if (!aucState.active) startNewAuctionLot();
+  renderAuctionModal();
+  document.getElementById('auctionModal').classList.add('open');
+  clearInterval(aucState.timerId);
+  aucState.timerId = setInterval(() => {
+    if (document.getElementById('auctionModal')?.classList.contains('open')) renderAuctionModal();
+  }, 500);
+});
+
+document.getElementById('btnCloseAuction')?.addEventListener('click', () => {
+  clearInterval(aucState.timerId);
+  document.getElementById('auctionModal').classList.remove('open');
+});
+
+// ============================================================================
 // 🔄 АВАРИЙНЫЙ ПОЛНЫЙ СБРОС ПО УДЕРЖАНИЮ КНОПКИ УРОВНЯ (15 СЕКУНД)
 // ============================================================================
 
