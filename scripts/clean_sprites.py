@@ -107,12 +107,17 @@ def main():
             process_minigame_dir(cat_path, mg_out, valid_exts)
             continue
 
-        # 2.1. Папка boosts -> сохраняем в img/ с исходными именами (bag.webp, gift.webp, lightning.webp)
+       # 2.1. Папка boosts -> сохраняем в img/ с исходными именами (bag.webp, gift.webp, lightning.webp)
         if category.lower() in DIRECT_ROOT_FOLDERS:
             process_minigame_dir(cat_path, OUT_DIR, valid_exts)
             continue
 
+        # 2.2. Папка sheets обрабатывается отдельно в process_sprite_sheets()
+        if category.lower() == "sheets":
+            continue
+
         # 3. Обычные категории основного кликера (Cat, Dog, gear, pet и т.д.)
+
         files = sorted(
             [f for f in os.listdir(cat_path) if f.lower().endswith(valid_exts)],
             key=natural_key
@@ -138,7 +143,7 @@ def main():
 
 
     process_sprite_sheets()
-    print(f"Готово! Очищено от хромакея и обновлено картинок: {total_processed}")
+    print("Готово! Все спрайты и листы успешно обработаны.")
 
 
 def process_sprite_sheets():
@@ -191,7 +196,7 @@ def process_sprite_sheets():
             w, h = sheet_img.size
             cw, ch = w // cols, h // rows
             idx = 0
-             for r in range(rows):
+            for r in range(rows):
                 for c in range(cols):
                     if idx >= len(targets):
                         break
@@ -207,7 +212,7 @@ def process_sprite_sheets():
                     if bbox:
                         cleaned = cleaned.crop(bbox)
                     cleaned.thumbnail((256, 256), Image.Resampling.LANCZOS)
-                     out_full = targets[idx]
+                    out_full = targets[idx]
                     os.makedirs(os.path.dirname(out_full), exist_ok=True)
                     cleaned.save(out_full, "WEBP", quality=92, method=6)
                     print(f"[SHEET OK] {fname} -> {targets[idx]}")
