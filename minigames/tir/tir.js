@@ -1,6 +1,11 @@
 // ============================================================================
 // 🎯 МИНИ-ИГРА: КОСМО-ТИР (ВХОД 30 💎 ЗА ПОПЫТКУ)
 // ============================================================================
+const tirSprites = { ufo: new Image(), gold: new Image(), bomb: new Image() };
+tirSprites.ufo.src = 'minigames/tir/img/ufo.webp';
+tirSprites.gold.src = 'minigames/tir/img/crown.webp';
+tirSprites.bomb.src = 'minigames/tir/img/bomb.webp';
+
 const tirState = {
   running: false,
   rafId: null,
@@ -89,10 +94,15 @@ function loopTirGame(ts) {
     t.x += t.vx * dt;
     if (t.x < -50 || t.x > w + 50) { tirState.targets.splice(i, 1); continue; }
 
-    ctx.font = (t.r * 1.6) + 'px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(t.kind === 'bomb' ? '💣' : (t.kind === 'gold' ? '👑' : '🛸'), t.x, t.y);
+       const spr = tirSprites[t.kind];
+    if (spr && spr.complete && spr.naturalWidth > 0) {
+      ctx.drawImage(spr, t.x - t.r, t.y - t.r, t.r * 2, t.r * 2);
+    } else {
+      ctx.font = (t.r * 1.6) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(t.kind === 'bomb' ? '💣' : (t.kind === 'gold' ? '👑' : '🛸'), t.x, t.y);
+    }
   }
 
    document.getElementById('tirTimeHud').innerText = tirState.timeLeft.toFixed(1) + 'с';
