@@ -103,7 +103,17 @@ const WEAPON_META = {
   pulseLaser:  { name: 'Импульс-Лазер',   icon: '🔆', color: '#38bdf8' }
 };
 
-const flightImages = { ship: null, meteors: {}, moneyBag: null, crystal: null, clock: null, energy: null };
+const FLIGHT_SHIPS = [
+  { id: 's0', bossUnlock: 0, name: 'Кадет-Стандарт',  weapon: 'normal',      weaponDesc: 'Классическая плазма 🔫',                baseImg: 'minigames/flight/img/ship.webp',  evoImg: 'minigames/flight/img/ship.webp' },
+  { id: 's1', bossUnlock: 1, name: 'Полумесяц-X',     weapon: 'chainBounce', weaponDesc: 'Цепной рикошет ⚡ (прыгает по целям)', baseImg: 'minigames/flight/img/ship1.webp', evoImg: 'minigames/flight/img/ship1_evo.webp' },
+  { id: 's2', bossUnlock: 2, name: 'Перехватчик-V',   weapon: 'wave',        weaponDesc: 'Плазма-Волна 🌊 (широкий разряд)',    baseImg: 'minigames/flight/img/ship2.webp', evoImg: 'minigames/flight/img/ship2_evo.webp' },
+  { id: 's3', bossUnlock: 4, name: 'Сфера-Омега',     weapon: 'multiaxis',   weaponDesc: 'Круговой залп ✳️ (лучи во все стороны)',baseImg: 'minigames/flight/img/ship3.webp', evoImg: 'minigames/flight/img/ship3_evo.webp' },
+  { id: 's4', bossUnlock: 5, name: 'Сборщик-Альфа',   weapon: 'homing',      weaponDesc: 'Самонаводка 🎯 (ракеты сами наводятся)',baseImg: 'minigames/flight/img/ship4.webp', evoImg: 'minigames/flight/img/ship4_evo.webp' },
+  { id: 's5', bossUnlock: 7, name: 'Штурмовик-Титан', weapon: 'shotgun',     weaponDesc: 'Дробовик 💥 (мощный ближний залп)',    baseImg: 'minigames/flight/img/ship5.webp', evoImg: 'minigames/flight/img/ship5_evo.webp' },
+  { id: 's6', bossUnlock: 8, name: 'Флагман Небулы',  weapon: 'spread',      weaponDesc: 'Веер x4 🔱 (широкий 4-ствольный залп)', baseImg: 'minigames/flight/img/ship6.webp', evoImg: 'minigames/flight/img/ship6_evo.webp' }
+];
+
+const flightImages = { ship: null, meteors: {}, moneyBag: null, crystal: null, clock: null, energy: null, ships: {}, bosses: [], slime: null };
 
 function loadFlightSprite(src, onReady) {
   if (!src) return;
