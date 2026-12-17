@@ -773,7 +773,7 @@ FILE: index.html
       <button class="shop-buy-btn" id="btnOpenContracts" style="background:#dc2626;">Открыть</button>
     </div>
 
-    <div class="shop-item">
+       <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:34px;line-height:1;">🔮</div>
         <div>
@@ -782,6 +782,17 @@ FILE: index.html
         </div>
       </div>
       <button class="shop-buy-btn" id="btnOpenHoroscope" style="background:#9333ea;">Открыть</button>
+    </div>
+
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🔨</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Орбитальный Аукцион</div>
+          <div style="font-size:11px;color:#94a3b8;">Торги против капитанов за тёмные лоты и 💎!</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenAuction" style="background:#e11d48;">Открыть</button>
     </div>
   </div>
 
@@ -1082,13 +1093,25 @@ FILE: index.html
     <div id="contractsList"></div>
   </div>
 
-  <!-- #9. Окно Космо-Гороскопа -->
+   <!-- #9. Окно Космо-Гороскопа -->
   <div class="modal-overlay" id="horoscopeModal">
     <div class="modal-header">
       <div class="modal-title">🔮 Космо-Гороскоп Дня</div>
       <button class="shop-buy-btn close-btn" id="btnCloseHoroscope">✕ Закрыть</button>
     </div>
     <div id="horoscopeBox"></div>
+  </div>
+
+  <!-- Орбитальный Аукцион (Тёмные лоты) -->
+  <div class="modal-overlay" id="auctionModal">
+    <div class="modal-header">
+      <div class="modal-title">🔨 Аукцион (<span id="aucCrHud">0</span> 💎)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseAuction">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Перебей ставку капитанов до конца таймера! Если ставку перебьют — твои 💎 сразу вернутся на счёт.
+    </div>
+    <div id="auctionBox"></div>
   </div>
 
   <!-- Мини-игра: Космо-Тир (30 💎 за попытку) -->
