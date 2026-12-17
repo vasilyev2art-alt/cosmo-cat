@@ -168,9 +168,9 @@ def process_sprite_sheets():
             "minigames/flight/img/clock.webp", "minigames/flight/img/energy.webp",
             "img/gift.webp", "img/wormhole.webp"
         ]),
-        "items_props": (2, 3, [
+               "items_props": (2, 3, [
             "minigames/tir/img/crown.webp", "minigames/tir/img/bomb.webp",
-            "minigames/flight/img/mine.webp", "minigames/tir/img/ufo.webp",
+            "minigames/curling/img/disk.webp", "minigames/tir/img/ufo.webp",
             "img/flask.webp", "img/lab.webp"
         ]),
         "fx_planets": (2, 3, [
