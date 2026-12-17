@@ -137,5 +137,75 @@ def main():
 
 
 
+    process_sprite_sheets()
+    print(f"Готово! Очищено от хромакея и обновлено картинок: {total_processed}")
+
+
+def process_sprite_sheets():
+    sheets_dir = os.path.join(RAW_DIR, "sheets")
+    if not os.path.exists(sheets_dir):
+        return
+
+    sheet_map = {
+        "ships_base": (2, 3, [
+            "minigames/flight/img/ship1.webp", "minigames/flight/img/ship2.webp",
+            "minigames/flight/img/ship3.webp", "minigames/flight/img/ship4.webp",
+            "minigames/flight/img/ship5.webp", "minigames/flight/img/ship6.webp"
+        ]),
+        "ships_evo": (2, 3, [
+            "minigames/flight/img/ship1_evo.webp", "minigames/flight/img/ship2_evo.webp",
+            "minigames/flight/img/ship3_evo.webp", "minigames/flight/img/ship4_evo.webp",
+            "minigames/flight/img/ship5_evo.webp", "minigames/flight/img/ship6_evo.webp"
+        ]),
+        "boss_ships": (2, 4, [
+            "minigames/flight/img/boss1.webp", "minigames/flight/img/boss2.webp",
+            "minigames/flight/img/boss3.webp", "minigames/flight/img/boss4.webp",
+            "minigames/flight/img/boss5.webp", "minigames/flight/img/boss6.webp",
+            "minigames/flight/img/boss7.webp", "minigames/flight/img/boss8.webp"
+        ]),
+        "items_main": (2, 3, [
+            "minigames/jump/img/coin.webp", "minigames/flight/img/crystal.webp",
+            "minigames/flight/img/clock.webp", "minigames/flight/img/energy.webp",
+            "img/gift.webp", "img/wormhole.webp"
+        ]),
+        "items_props": (2, 3, [
+            "minigames/tir/img/crown.webp", "minigames/tir/img/bomb.webp",
+            "minigames/flight/img/mine.webp", "minigames/tir/img/ufo.webp",
+            "img/flask.webp", "img/lab.webp"
+        ]),
+        "fx_planets": (2, 3, [
+            "minigames/crash/img/boom.webp", "minigames/flight/img/boom2.webp",
+            "img/planet1.webp", "img/planet2.webp",
+            "minigames/flight/img/slime1.webp", "minigames/flight/img/slime2.webp"
+        ])
+    }
+
+    for fname in os.listdir(sheets_dir):
+        stem = os.path.splitext(fname)[0].lower()
+        if stem not in sheet_map:
+            continue
+        cols, rows, targets = sheet_map[stem]
+        src_path = os.path.join(sheets_dir, fname)
+        try:
+            sheet_img = Image.open(src_path).convert("RGBA")
+            w, h = sheet_img.size
+            cw, ch = w // cols, h // rows
+            idx = 0
+            for r in range(rows):
+                for c in range(cols):
+                    if idx >= len(targets):
+                        break
+                    crop = sheet_img.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch))
+                    cleaned = remove_bg_and_crop(crop)
+                    out_full = os.path.join(BASE_DIR, targets[idx])
+                    os.makedirs(os.path.dirname(out_full), exist_ok=True)
+                    cleaned.save(out_full, "WEBP", quality=92, method=6)
+                    print(f"[SHEET OK] {fname} -> {targets[idx]}")
+                    idx += 1
+        except Exception as e:
+            print(f"[SHEET ERR] {fname}: {e}")
+
+
 if __name__ == "__main__":
     main()
+
