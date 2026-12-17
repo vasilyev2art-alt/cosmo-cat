@@ -499,8 +499,6 @@ function damageMeteor(index, dmg = 1.0, silent = false) {
 }
 
 function fireShipWeapons() {
-  if (flightState.overheated) return;
-
   const sx = flightState.shipX;
   const sy = flightState.shipY - 22;
   const wp = flightState.weaponType;
@@ -510,15 +508,8 @@ function fireShipWeapons() {
 
   if (wp === 'pulseLaser') return;
 
-  // Нагрев стволов (у Evo-версии греется на 25% медленнее)
-  flightState.heat = Math.min(100, (flightState.heat || 0) + (isEvo ? 9.5 : 13));
-  if (flightState.heat >= 100) {
-    flightState.overheated = true;
-    playSound(160, 75, 0.25);
-    return;
-  }
-
   const beforeLen = flightState.lasers.length;
+  
 
   if (wp === 'spread') {
     [-110, -36, 36, 110].forEach(vx => {
@@ -851,12 +842,9 @@ function loopFlightGame(ts) {
     if (flightState.weaponTimer <= 0) flightState.weaponType = getEquippedFlightShip().weapon;
   }
 
-  // Плавное остывание стволов
-  if (flightState.heat > 0) {
-    const coolRate = flightState.overheated ? 38 : 26;
-    flightState.heat = Math.max(0, flightState.heat - coolRate * dt);
-    if (flightState.heat === 0) flightState.overheated = false;
-  }
+  flightState.heat = 0;
+  flightState.overheated = false;
+
 
   // Спавн Босса-корабля каждые 100 сек
   if (!flightState.boss && flightState.elapsed >= flightState.nextBossTime) {
@@ -1191,20 +1179,7 @@ function loopFlightGame(ts) {
     ctx.restore();
   }
 
-  // Полоска перегрева орудий прямо под кораблём
-  if (flightState.heat > 0) {
-    const bw = 48, bh = 5;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.fillRect(sx - bw / 2, sy + 35, bw, bh);
-    ctx.fillStyle = flightState.overheated ? '#ef4444' : (flightState.heat > 75 ? '#f59e0b' : '#38bdf8');
-    ctx.fillRect(sx - bw / 2, sy + 35, bw * (flightState.heat / 100), bh);
-    if (flightState.overheated) {
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillStyle = '#f87171';
-      ctx.textAlign = 'center';
-      ctx.fillText('❄️ ПЕРЕГРЕВ', sx, sy + 50);
-    }
-  }
+   // Орудия работают без перегрева
 
 
   if (flightState.hasShield) {
