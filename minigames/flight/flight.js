@@ -132,7 +132,20 @@ function loadFlightSprite(src, onReady) {
   Object.entries(FLIGHT_CONFIG.sprites.meteors).forEach(([num, src]) => {
     loadFlightSprite(src, img => { flightImages.meteors[num] = img; });
   });
+  FLIGHT_SHIPS.forEach(s => {
+    loadFlightSprite(s.baseImg, img => { flightImages.ships[s.baseImg] = img; });
+    loadFlightSprite(s.evoImg, img => { flightImages.ships[s.evoImg] = img; });
+  });
+  for (let b = 1; b <= 8; b++) {
+    loadFlightSprite('minigames/flight/img/boss' + b + '.webp', img => { flightImages.bosses[b] = img; });
+  }
+  loadFlightSprite('minigames/flight/img/slime1.webp', img => { flightImages.slime = img; });
 })();
+
+function getEquippedFlightShip() {
+  const id = state.selectedFlightShip || 's0';
+  return FLIGHT_SHIPS.find(s => s.id === id) || FLIGHT_SHIPS[0];
+}
 
 const flightState = {
   running: false,
@@ -169,7 +182,12 @@ const flightState = {
   laserTimer: 0.4,
   slowTimer: 0,
   energyTimer: 0,
-  recordBeatenThisRun: false
+  recordBeatenThisRun: false,
+  heat: 0,
+  overheated: false,
+  boss: null,
+  bossShots: [],
+  nextBossTime: 100
 };
 
 function getFlightLaserCd() {
@@ -481,11 +499,26 @@ function damageMeteor(index, dmg = 1.0, silent = false) {
 }
 
 function fireShipWeapons() {
+  if (flightState.overheated) return;
+
   const sx = flightState.shipX;
   const sy = flightState.shipY - 22;
   const wp = flightState.weaponType;
+  const ship = getEquippedFlightShip();
+  const isEvo = Boolean(state.evoFlightShips && state.evoFlightShips[ship.id]);
+  const evoDmgMult = isEvo ? 1.65 : 1.0;
 
-  if (wp === 'pulseLaser') return; // Импульсный лазер работает потоком в цикле
+  if (wp === 'pulseLaser') return;
+
+  // Нагрев стволов (у Evo-версии греется на 25% медленнее)
+  flightState.heat = Math.min(100, (flightState.heat || 0) + (isEvo ? 9.5 : 13));
+  if (flightState.heat >= 100) {
+    flightState.overheated = true;
+    playSound(160, 75, 0.25);
+    return;
+  }
+
+  const beforeLen = flightState.lasers.length;
 
   if (wp === 'spread') {
     [-110, -36, 36, 110].forEach(vx => {
@@ -521,8 +554,14 @@ function fireShipWeapons() {
       const vy = 520 + Math.random() * 140;
       flightState.lasers.push({ x: sx, y: sy, vx, vy, dmg: 0.5, kind: 'shotgun', life: 0.55, color: '#f97316' });
     }
-  } else {
+   } else {
     flightState.lasers.push({ x: sx, y: sy, vx: 0, vy: 620, dmg: 1.0, kind: 'normal', color: '#f43f5e' });
+  }
+
+  if (evoDmgMult > 1) {
+    for (let k = beforeLen; k < flightState.lasers.length; k++) {
+      flightState.lasers[k].dmg *= evoDmgMult;
+    }
   }
 
   playSound(wp === 'shotgun' ? 240 : 680, wp === 'shotgun' ? 95 : 260, 0.08);
@@ -570,8 +609,27 @@ function updateLasersAndCollisions(dt, w) {
       }
     }
 
-    if (lz.y < -35 || lz.y > 1200 || lz.x < -30 || lz.x > w + 30) {
+      if (lz.y < -35 || lz.y > 1200 || lz.x < -30 || lz.x > w + 30) {
       flightState.lasers.splice(i, 1);
+      continue;
+    }
+
+    // Попадание по Боссу-кораблю
+    if (flightState.boss && Math.hypot(lz.x - flightState.boss.x, lz.y - flightState.boss.y) < 48) {
+      flightState.boss.hp -= lz.dmg;
+      flightState.boss.hitFlash = 0.1;
+      spawnExplosionFx(lz.x, lz.y, '#fbbf24', 0.45);
+      flightState.lasers.splice(i, 1);
+      if (flightState.boss.hp <= 0) {
+        const defeatedNum = flightState.boss.num;
+        spawnExplosionFx(flightState.boss.x, flightState.boss.y, '#f43f5e', 2.2);
+        flightState.boss = null;
+        flightState.bossShots = [];
+        flightState.nextBossTime = flightState.elapsed + 100;
+        playSound(180, 65, 0.45);
+        triggerHaptic('notification', 'success');
+        handleFlightBossDefeated(defeatedNum);
+      }
       continue;
     }
 
@@ -628,11 +686,16 @@ function startFlightGame() {
   flightState.recordBeatenThisRun = false;
   const bestHudEl = document.getElementById('flightBestHud');
   if (bestHudEl) bestHudEl.innerText = `${Number(state.bestFlightTime || 0).toFixed(1)}с`;
-   flightState.shipHp = getFlightMaxHp();
+    flightState.shipHp = getFlightMaxHp();
   flightState.hasShield = false;
   flightState.invulnTimer = 0;
-  flightState.weaponType = 'normal';
+  flightState.weaponType = getEquippedFlightShip().weapon;
   flightState.weaponTimer = 0;
+  flightState.heat = 0;
+  flightState.overheated = false;
+  flightState.boss = null;
+  flightState.bossShots = [];
+  flightState.nextBossTime = 100;
   flightState.pulsePhaseTimer = FLIGHT_CONFIG.pulseLaserFireTime;
   flightState.pulseCooling = false;
   flightState.shipX = canvas.width / 2;
@@ -783,10 +846,26 @@ function loopFlightGame(ts) {
   if (flightState.invulnTimer > 0) flightState.invulnTimer = Math.max(0, flightState.invulnTimer - dt);
   if (flightState.slowTimer > 0) flightState.slowTimer = Math.max(0, flightState.slowTimer - dt);
   if (flightState.energyTimer > 0) flightState.energyTimer = Math.max(0, flightState.energyTimer - dt);
-  if (flightState.weaponTimer > 0) {
+   if (flightState.weaponTimer > 0) {
     flightState.weaponTimer = Math.max(0, flightState.weaponTimer - dt);
-    if (flightState.weaponTimer <= 0) flightState.weaponType = 'normal';
+    if (flightState.weaponTimer <= 0) flightState.weaponType = getEquippedFlightShip().weapon;
   }
+
+  // Плавное остывание стволов
+  if (flightState.heat > 0) {
+    const coolRate = flightState.overheated ? 38 : 26;
+    flightState.heat = Math.max(0, flightState.heat - coolRate * dt);
+    if (flightState.heat === 0) flightState.overheated = false;
+  }
+
+  // Спавн Босса-корабля каждые 100 сек
+  if (!flightState.boss && flightState.elapsed >= flightState.nextBossTime) {
+    const bNum = Math.max(1, Math.floor(flightState.elapsed / 100));
+    const sprIdx = ((bNum - 1) % 8) + 1;
+    const maxHp = 35 + bNum * 22;
+    flightState.boss = { num: bNum, sprIdx, x: w / 2, y: 92, vx: 95, hp: maxHp, maxHp, shootCd: 1.5, hitFlash: 0 };
+  }
+
 
   let timeModifier = 1.0;
   if (flightState.slowTimer > 0) timeModifier *= FLIGHT_CONFIG.slowClockFactor;
@@ -1030,17 +1109,76 @@ function loopFlightGame(ts) {
     ctx.globalAlpha = 1;
   }
 
-  // Корабль, защитный экран и статус HUD
+  // Движение и отрисовка Босса-корабля
+  if (flightState.boss) {
+    const b = flightState.boss;
+    b.x += b.vx * dt;
+    if (b.x < 52 || b.x > w - 52) b.vx *= -1;
+    if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
+
+    b.shootCd -= dt;
+    if (b.shootCd <= 0) {
+      b.shootCd = Math.max(0.85, 1.75 - b.num * 0.08);
+      const ang = Math.atan2(flightState.shipY - b.y, flightState.shipX - b.x);
+      flightState.bossShots.push({ x: b.x, y: b.y + 30, vx: Math.cos(ang) * 230, vy: Math.sin(ang) * 230 });
+    }
+
+    const bSpr = flightImages.bosses[b.sprIdx];
+    ctx.save();
+    if (b.hitFlash > 0) ctx.filter = 'brightness(1.8)';
+    if (bSpr) ctx.drawImage(bSpr, b.x - 44, b.y - 44, 88, 88);
+    else { ctx.font = '54px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👾', b.x, b.y); }
+    ctx.filter = 'none';
+    ctx.restore();
+
+    // Полоска HP Босса
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(b.x - 42, b.y - 54, 84, 7);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(b.x - 42, b.y - 54, 84 * Math.max(0, b.hp / b.maxHp), 7);
+  }
+
+  // Выстрелы Босса (зелёная слизь)
+  for (let i = flightState.bossShots.length - 1; i >= 0; i--) {
+    const bs = flightState.bossShots[i];
+    bs.x += bs.vx * dt;
+    bs.y += bs.vy * dt;
+    if (bs.y > h + 30 || bs.x < -30 || bs.x > w + 30) { flightState.bossShots.splice(i, 1); continue; }
+
+    if (Math.hypot(bs.x - flightState.shipX, bs.y - flightState.shipY) < 22) {
+      flightState.bossShots.splice(i, 1);
+      if (flightState.invulnTimer <= 0) {
+        if (flightState.hasShield) {
+          flightState.hasShield = false;
+          flightState.invulnTimer = FLIGHT_CONFIG.invulnDuration;
+        } else {
+          flightState.shipHp = Math.max(0, flightState.shipHp - 1);
+          flightState.invulnTimer = FLIGHT_CONFIG.invulnDuration;
+          if (flightState.shipHp <= 0) { finishFlightGame(true); return; }
+        }
+        updateFlightHpHud();
+      }
+      continue;
+    }
+
+    if (flightImages.slime) ctx.drawImage(flightImages.slime, bs.x - 12, bs.y - 12, 24, 24);
+    else { ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(bs.x, bs.y, 7, 0, Math.PI * 2); ctx.fill(); }
+  }
+
+  // Корабль из Ангара, защитный экран и шкала перегрева
   const sx = flightState.shipX;
   const sy = flightState.shipY;
   const blinkHide = flightState.invulnTimer > 0 && Math.floor(flightState.invulnTimer * 16) % 2 === 0;
+  const eqShip = getEquippedFlightShip();
+  const eqSrc = (state.evoFlightShips && state.evoFlightShips[eqShip.id]) ? eqShip.evoImg : eqShip.baseImg;
+  const curShipImg = flightImages.ships[eqSrc] || flightImages.ship;
 
   if (!blinkHide) {
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(flightState.shipTilt);
-    if (flightImages.ship) {
-      ctx.drawImage(flightImages.ship, -26, -34, 52, 68);
+    if (curShipImg) {
+      ctx.drawImage(curShipImg, -28, -34, 56, 68);
     } else {
       ctx.fillStyle = '#e2e8f0';
       ctx.beginPath();
@@ -1052,6 +1190,22 @@ function loopFlightGame(ts) {
     }
     ctx.restore();
   }
+
+  // Полоска перегрева орудий прямо под кораблём
+  if (flightState.heat > 0) {
+    const bw = 48, bh = 5;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(sx - bw / 2, sy + 35, bw, bh);
+    ctx.fillStyle = flightState.overheated ? '#ef4444' : (flightState.heat > 75 ? '#f59e0b' : '#38bdf8');
+    ctx.fillRect(sx - bw / 2, sy + 35, bw * (flightState.heat / 100), bh);
+    if (flightState.overheated) {
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillStyle = '#f87171';
+      ctx.textAlign = 'center';
+      ctx.fillText('❄️ ПЕРЕГРЕВ', sx, sy + 50);
+    }
+  }
+
 
   if (flightState.hasShield) {
     ctx.beginPath();
@@ -1193,3 +1347,96 @@ document.getElementById('btnCloseFlight').addEventListener('click', () => {
   isPaused = false;
   document.getElementById('flightModal').classList.remove('open');
 });
+
+// ============================================================================
+// 🛸 АНГАР 6 КОРАБЛЕЙ И НАГРАДЫ ЗА ПОБЕДУ НАД 8 БОССАМИ
+// ============================================================================
+function handleFlightBossDefeated(bossIdx) {
+  const bNum = ((bossIdx - 1) % 8) + 1;
+  if (!Array.isArray(state.unlockedFlightShips)) state.unlockedFlightShips = ['s0'];
+  if (!state.evoFlightShips) state.evoFlightShips = {};
+
+  if (bNum === 3) {
+    state.spaceCrystals = (state.spaceCrystals || 0) + 75;
+    showFloatingText('👑 БОСС 3 ПОВЕРЖЕН! +75 💎!', window.innerWidth / 2 - 110, window.innerHeight * 0.28, true);
+  } else if (bNum === 6) {
+    state.spaceCrystals = (state.spaceCrystals || 0) + 150;
+    showFloatingText('👑 БОСС 6 ПОВЕРЖЕН! +150 💎!', window.innerWidth / 2 - 115, window.innerHeight * 0.28, true);
+  } else {
+    const ship = FLIGHT_SHIPS.find(s => s.bossUnlock === bNum);
+    if (ship) {
+      if (!state.unlockedFlightShips.includes(ship.id)) {
+        state.unlockedFlightShips.push(ship.id);
+        state.selectedFlightShip = ship.id;
+        flightState.weaponType = ship.weapon;
+        showFloatingText('🚀 ОТКРЫТ КОРАБЛЬ: ' + ship.name + '!', window.innerWidth / 2 - 125, window.innerHeight * 0.28, true);
+      } else if (!state.evoFlightShips[ship.id]) {
+        state.evoFlightShips[ship.id] = true;
+        showFloatingText('⚡ БЕСПЛАТНЫЙ АПГРЕЙД EVO: ' + ship.name + '!', window.innerWidth / 2 - 135, window.innerHeight * 0.28, true);
+      } else {
+        state.spaceCrystals = (state.spaceCrystals || 0) + 60;
+        showFloatingText('💎 БОНУС ЗА БОССА: +60 💎!', window.innerWidth / 2 - 110, window.innerHeight * 0.28, true);
+      }
+    }
+  }
+  updateUI();
+}
+
+function renderFlightHangar() {
+  if (!Array.isArray(state.unlockedFlightShips)) state.unlockedFlightShips = ['s0'];
+  if (!state.evoFlightShips) state.evoFlightShips = {};
+  const list = document.getElementById('flightHangarList');
+  if (!list) return;
+  list.innerHTML = '';
+
+  const curId = state.selectedFlightShip || 's0';
+  FLIGHT_SHIPS.forEach(s => {
+    const unlocked = state.unlockedFlightShips.includes(s.id);
+    const isEvo = Boolean(state.evoFlightShips[s.id]);
+    const isSelected = curId === s.id;
+    const imgSrc = isEvo ? s.evoImg : s.baseImg;
+
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (unlocked ? (isSelected ? 'owned' : '') : 'locked');
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+
+    if (!unlocked) {
+      btn.disabled = true;
+      btn.innerText = '🔒 Босс #' + s.bossUnlock;
+    } else if (isSelected) {
+      btn.style.background = '#16a34a';
+      btn.innerText = 'Выбран ✓';
+    } else {
+      btn.style.background = '#0284c7';
+      btn.innerText = 'Выбрать';
+      btn.onclick = () => {
+        state.selectedFlightShip = s.id;
+        flightState.weaponType = s.weapon;
+        updateUI();
+        renderFlightHangar();
+      };
+    }
+
+    div.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<img src="' + imgSrc + '" style="width:52px;height:52px;object-fit:contain;">' +
+        '<div>' +
+          '<div style="font-weight:800;font-size:13px;">' + s.name + (isEvo ? ' <span style="color:#fbbf24;">[EVO ★]</span>' : '') + '</div>' +
+          '<div style="font-size:11px;color:#38bdf8;">' + s.weaponDesc + '</div>' +
+        '</div>' +
+      '</div>';
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenFlightHangar')?.addEventListener('click', () => {
+  if (flightState.running && !flightState.paused) toggleFlightPause();
+  renderFlightHangar();
+  document.getElementById('flightHangarModal').classList.add('open');
+});
+document.getElementById('btnCloseFlightHangar')?.addEventListener('click', () => {
+  document.getElementById('flightHangarModal').classList.remove('open');
+});
+
