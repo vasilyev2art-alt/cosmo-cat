@@ -3698,12 +3698,15 @@ function applyCheatCode() {
     if (!state.petStars) state.petStars = {};
     PETS.forEach(p => { state.petStars[p.id] = 5; });
 
-    // 2. Корабль в полёте (включая 5 HP)
+    // 2. Корабль в полёте (включая 5 HP, все 6 кораблей и Evo)
     state.flFireLvl = 11;
     state.flMagLvl = 10;
     state.flValLvl = 15;
     state.flMaxHp = 5;
+    state.unlockedFlightShips = ['s0', 's1', 's2', 's3', 's4', 's5', 's6'];
+    state.evoFlightShips = { s1: true, s2: true, s3: true, s4: true, s5: true, s6: true };
     if (typeof updateFlightUpgradesUI === 'function') updateFlightUpgradesUI();
+
 
     // 3. Космо-Пасс, Реликвии, Ауры и Секретный Бункер
     if (!state.pass) state.pass = { xp: 0, vip: false, claimedFree: new Array(), claimedVip: new Array() };
