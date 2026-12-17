@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preload" as="image" href="img/cat1.webp">
   <style>html,body{background:#090a0f;color:#fff;margin:0;}</style>
-  <link rel="stylesheet" href="style.css?v=84">
+  <link rel="stylesheet" href="style.css?v=86">
 </head>
 <body>
 
@@ -153,8 +153,8 @@
         <button id="btnApplyCheat">OK</button>
         <button id="resetBtn" class="reset-hard-btn" title="Вернуться в самое начало">🔄 Сброс</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;">
-        Версия сборки: <b>v0.0.84 (SUPER BIG UPDATE)</b>
+           <div id="secretVersionTap" style="text-align:center;font-size:11px;color:#64748b;margin-top:-12px;margin-bottom:8px;cursor:pointer;padding:6px;">
+        Версия сборки: <b id="versionLabelText">v0.0.86 (SUPER BIG UPDATE)</b>
       </div>
     </div>
   </div>
@@ -563,18 +563,28 @@
       <button class="shop-buy-btn" id="btnOpenHoroscope" style="background:#9333ea;">Открыть</button>
     </div>
 
-    <div class="shop-item">
+       <div class="shop-item">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="font-size:34px;line-height:1;">🔨</div>
         <div>
           <div style="font-weight:800;font-size:14px;">Орбитальный Аукцион</div>
-          <div style="font-size:11px;color:#94a3b8;">Торги против капитанов за тёмные лоты и 💎!</div>
+          <div style="font-size:11px;color:#94a3b8;">Торги против ботов-капитанов за тёмные лоты и 💎!</div>
         </div>
       </div>
       <button class="shop-buy-btn" id="btnOpenAuction" style="background:#e11d48;">Открыть</button>
     </div>
-  </div>
 
+    <div class="shop-item">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:34px;line-height:1;">🌙</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Ночной Базар <span id="nightSubBadge" style="color:#c084fc;font-size:11px;"></span></div>
+          <div style="font-size:11px;color:#94a3b8;">Работает строго с 00:00 до 03:00 ночи (скидки 50%)</div>
+        </div>
+      </div>
+      <button class="shop-buy-btn" id="btnOpenNightMarket" style="background:#4c1d95;">Открыть</button>
+    </div>
+  </div>
 
   <!-- Мини-игра: Космо-Прыжок (Doodle Jump в космосе) -->
   <div class="modal-overlay flight-overlay" id="jumpModal">
@@ -881,7 +891,7 @@
     <div id="horoscopeBox"></div>
   </div>
 
-  <!-- Орбитальный Аукцион (Тёмные лоты) -->
+   <!-- Орбитальный Аукцион (Тёмные лоты) -->
   <div class="modal-overlay" id="auctionModal">
     <div class="modal-header">
       <div class="modal-title">🔨 Аукцион (<span id="aucCrHud">0</span> 💎)</div>
@@ -892,6 +902,28 @@
     </div>
     <div id="auctionBox"></div>
   </div>
+
+  <!-- #46. Секретный Бункер Разработчика (100 тапов по версии) -->
+  <div class="modal-overlay" id="secretRoomModal">
+    <div class="modal-header">
+      <div class="modal-title" style="color:#4ade80;">🕵️ Секретный Бункер</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseSecretRoom">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;text-align:left;margin-bottom:10px;">
+      Поздравляем! Ты пробил 100 слоёв защиты и нашёл тайную комнату создателей «Космо-Кота».
+    </div>
+    <div id="secretRoomBox"></div>
+  </div>
+
+  <!-- #49. Ночной Базар (00:00 - 03:00) -->
+  <div class="modal-overlay" id="nightMarketModal">
+    <div class="modal-header">
+      <div class="modal-title" style="color:#c084fc;">🌙 Ночной Базар (<span id="nmCrHud">0</span> 💎)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseNightMarket">✕ Закрыть</button>
+    </div>
+    <div id="nightMarketBox"></div>
+  </div>
+
 
   <!-- Мини-игра: Космо-Тир (30 💎 за попытку) -->
   <div class="modal-overlay flight-overlay" id="tirModal">
@@ -943,13 +975,13 @@
     </div>
   </div>
   
-  <script src="balance.js?v=84"></script>
-  <script src="game.js?v=84"></script>
-  <script src="minigames/flight/flight.js?v=84"></script>
-  <script src="minigames/crash/crash.js?v=84"></script>
-  <script src="minigames/jump/jump.js?v=84"></script>
-  <script src="minigames/tir/tir.js?v=84"></script>
-  <script src="minigames/curling/curling.js?v=84"></script>
+  <script src="balance.js?v=86"></script>
+  <script src="game.js?v=86"></script>
+  <script src="minigames/flight/flight.js?v=86"></script>
+  <script src="minigames/crash/crash.js?v=86"></script>
+  <script src="minigames/jump/jump.js?v=86"></script>
+  <script src="minigames/tir/tir.js?v=86"></script>
+  <script src="minigames/curling/curling.js?v=86"></script>
 </body>
 </html>
 
