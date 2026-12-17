@@ -2387,6 +2387,14 @@ body.aura-void .cat-visual   { filter: drop-shadow(0 0 28px #4ade80) drop-shadow
   margin-left: 4px;
 }
 
+/* Эксклюзивная аура Секретного Бункера (+10% к силе удара) */
+body.aura-dev .cat-visual {
+  filter: drop-shadow(0 0 26px #22c55e) drop-shadow(0 0 12px #38bdf8);
+}
+
+
+
+
 
 
 =========================================
