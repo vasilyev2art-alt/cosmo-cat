@@ -57,6 +57,7 @@
 ./img/dog7.webp
 ./img/dog8.webp
 ./img/dog9.webp
+./img/flask.webp
 ./img/gear1.webp
 ./img/gear2.webp
 ./img/gear3.webp
@@ -66,6 +67,7 @@
 ./img/gear7.webp
 ./img/gear8.webp
 ./img/gift.webp
+./img/lab.webp
 ./img/lightning.webp
 ./img/pet1.webp
 ./img/pet2.webp
@@ -75,6 +77,8 @@
 ./img/pet6.webp
 ./img/pet7.webp
 ./img/pet8.webp
+./img/planet1.webp
+./img/planet2.webp
 ./img/worm1.webp
 ./img/worm10.webp
 ./img/worm2.webp
@@ -85,6 +89,7 @@
 ./img/worm7.webp
 ./img/worm8.webp
 ./img/worm9.webp
+./img/wormhole.webp
 ./index.html
 ./minigames
 ./minigames/crash
@@ -92,6 +97,7 @@
 ./minigames/crash/img
 ./minigames/curling
 ./minigames/curling/curling.js
+./minigames/curling/img
 ./minigames/flight
 ./minigames/flight/flight.js
 ./minigames/flight/img
@@ -99,6 +105,7 @@
 ./minigames/jump/img
 ./minigames/jump/jump.js
 ./minigames/tir
+./minigames/tir/img
 ./minigames/tir/tir.js
 ./raw_img
 ./raw_img/Cat
