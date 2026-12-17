@@ -432,8 +432,8 @@ function spawnLootFromMeteor(ob) {
     if (r < 0.35) dropType = 'shield';
     else if (r < 0.70) dropType = 'clock';
     else dropType = 'energy';
-  } else if (ob.meteorType === 5) {
-    dropType = 'weaponBox';
+   } else if (ob.meteorType === 5) {
+    dropType = 'crystal';
   } else {
     dropType = Math.random() < 0.75 ? 'moneyBag' : 'crystal';
   }
@@ -972,16 +972,9 @@ function loopFlightGame(ts) {
       } else if (d.type === 'clock') {
         flightState.slowTimer = FLIGHT_CONFIG.slowClockDuration;
         playSound(600, 280, 0.22);
-      } else if (d.type === 'energy') {
+           } else if (d.type === 'energy') {
         flightState.energyTimer = FLIGHT_CONFIG.energyBoostDuration;
         playSound(340, 1150, 0.22);
-      } else if (d.type === 'weaponBox') {
-        const pool = ['spread', 'homing', 'wave', 'multiaxis', 'wallBounce', 'chainBounce', 'piercing', 'shotgun', 'pulseLaser'];
-        flightState.weaponType = pool[Math.floor(Math.random() * pool.length)];
-        flightState.weaponTimer = FLIGHT_CONFIG.weaponDuration;
-        flightState.pulseCooling = false;
-        flightState.pulsePhaseTimer = FLIGHT_CONFIG.pulseLaserFireTime;
-        playSound(420, 1220, 0.25);
       }
       triggerHaptic('impact', 'light');
       flightState.drops.splice(i, 1);
@@ -995,9 +988,9 @@ function loopFlightGame(ts) {
       crystal:   { img: flightImages.crystal,  icon: '💎', stroke: '#7dd3fc', fill: '#0284c7' },
       clock:     { img: flightImages.clock,    icon: '⏳', stroke: '#38bdf8', fill: '#1e3a8a' },
       energy:    { img: flightImages.energy,   icon: '⚡', stroke: '#facc15', fill: '#854d0e' },
-      shield:    { img: null,                  icon: '🛡️', stroke: '#38bdf8', fill: '#0369a1' },
-      weaponBox: { img: null,                  icon: '🎁', stroke: '#e879f9', fill: '#701a75' }
+      shield:    { img: null,                  icon: '🛡️', stroke: '#38bdf8', fill: '#0369a1' }
     };
+
     const visual = spriteMap[d.type] || spriteMap.moneyBag;
     if (visual.img) {
       ctx.drawImage(visual.img, d.x - d.r, d.y - d.r, d.r * 2, d.r * 2);
