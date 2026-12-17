@@ -202,7 +202,13 @@
 ./raw_img/pet/7.jpg
 ./raw_img/pet/8.jpg
 ./raw_img/sheets
+./raw_img/sheets/boss_ships.jpg
+./raw_img/sheets/fx_planets.jpg
+./raw_img/sheets/items_main.jpg
+./raw_img/sheets/items_props.jpg
 ./raw_img/sheets/keep.txt
+./raw_img/sheets/ships_base.jpg
+./raw_img/sheets/ships_evo.jpg
 ./raw_img/worm
 ./raw_img/worm/1.jpg
 ./raw_img/worm/10.jpg
