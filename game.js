@@ -1539,8 +1539,8 @@ function spawnSpaceAnomaly(isWormhole) {
   const orb = document.createElement('div');
   orb.className = `anomaly-orb ${isWormhole ? 'anomaly-wormhole' : 'anomaly-meteor'}`;
   let hp = isWormhole ? 1 : 8;
-  orb.innerHTML = isWormhole
-    ? `🌀<span class="anomaly-hp-tag">1 К 10 000!</span>`
+   orb.innerHTML = isWormhole
+    ? `<img src="img/wormhole.webp" style="width:56px;height:56px;object-fit:contain;pointer-events:none;" onerror="this.outerHTML='🌀'"><span class="anomaly-hp-tag">1 К 10 000!</span>`
     : `☄️<span class="anomaly-hp-tag">${hp}</span>`;
 
   orb.style.left = Math.max(20, Math.random() * (window.innerWidth - 95)) + 'px';
