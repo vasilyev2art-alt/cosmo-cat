@@ -491,59 +491,16 @@ function showFloatingText(text, x, y, isCrit = false) {
   setTimeout(() => el.remove(), 700);
 }
 
-let activeLevelGift = null;
-
 function openLevelChest(completedLevel) {
   const boss = BOSS_LEVELS[completedLevel];
   const bossMult = boss ? boss.rewardMult : 1;
-  const reward = Math.round(BALANCE.chestBaseReward * Math.pow(BALANCE.chestGrowthPerLevel, completedLevel - 1) * getGoldMultiplier() * bossMult);
+  const relicMult = (state.ownedRelics || []).includes('relic_chest') ? 1.3 : 1;
+  const techMult = 1 + ((state.tech && state.tech.t_gift) || 0) * 0.10;
+  const reward = Math.round(BALANCE.chestBaseReward * Math.pow(BALANCE.chestGrowthPerLevel, completedLevel - 1) * getGoldMultiplier() * bossMult * relicMult * techMult);
 
-  if (activeLevelGift && activeLevelGift.el.parentNode) {
-    activeLevelGift.reward += reward;
-    if (boss) activeLevelGift.el.innerText = '🏆';
-    activeLevelGift.el.title = `Забрать награду: +${activeLevelGift.reward.toLocaleString()} 🪙`;
-    clearTimeout(activeLevelGift.timer);
-    activeLevelGift.timer = setTimeout(() => activeLevelGift.collect(), 6000);
-    return;
-  }
-
-  const giftBtn = document.createElement('div');
-  giftBtn.className = 'level-gift-boost';
-  giftBtn.innerHTML = boss
-    ? '🏆'
-    : `<img src="img/gift.webp" alt="🎁" onerror="this.outerHTML='🎁'">`;
-  giftBtn.title = `Забрать награду: +${reward.toLocaleString()} 🪙`;
-
-  const giftObj = { el: giftBtn, reward, timer: null, collected: false };
-
-  giftObj.collect = (clientX, clientY) => {
-    if (giftObj.collected) return;
-    giftObj.collected = true;
-    clearTimeout(giftObj.timer);
-    if (activeLevelGift === giftObj) activeLevelGift = null;
-    giftBtn.style.pointerEvents = 'none';
-    giftBtn.remove();
-
-    state.coins += giftObj.reward;
-    playSound(450, 950, 0.25);
-    triggerHaptic('notification', 'success');
-    const fxX = clientX || window.innerWidth / 2;
-    const fxY = clientY || window.innerHeight * 0.44;
-    showFloatingText(`+${giftObj.reward.toLocaleString()} 🪙!`, fxX, fxY, true);
-    updateUI();
-  };
-
-  giftBtn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    giftObj.collect(e.clientX, e.clientY);
-  }, { once: true });
-
-  document.body.appendChild(giftBtn);
-  giftObj.timer = setTimeout(() => giftObj.collect(), 6000);
-  activeLevelGift = giftObj;
+  state.coins += reward;
+  showFloatingText(`+${reward.toLocaleString()} 🪙!`, window.innerWidth / 2, window.innerHeight * 0.42, true);
 }
-
 
 function calcMaxStomach(level, rebirths = 0) {
   const boss = BOSS_LEVELS[level];
