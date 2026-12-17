@@ -191,17 +191,28 @@ def process_sprite_sheets():
             w, h = sheet_img.size
             cw, ch = w // cols, h // rows
             idx = 0
-            for r in range(rows):
+             for r in range(rows):
                 for c in range(cols):
                     if idx >= len(targets):
                         break
                     crop = sheet_img.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch))
-                    cleaned = remove_bg_and_crop(crop)
-                    out_full = os.path.join(BASE_DIR, targets[idx])
+                    arr = np.array(crop, dtype=np.float32)
+                    R, G, B, A = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2], arr[:, :, 3]
+                    green_mask = (G > 135) & (G > R * 1.25) & (G > B * 1.25)
+                    arr[green_mask, 3] = 0
+                    spill_mask = (~green_mask) & (G > np.maximum(R, B))
+                    arr[spill_mask, 1] = np.maximum(R[spill_mask], B[spill_mask])
+                    cleaned = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+                    bbox = cleaned.getbbox()
+                    if bbox:
+                        cleaned = cleaned.crop(bbox)
+                    cleaned.thumbnail((256, 256), Image.Resampling.LANCZOS)
+                     out_full = targets[idx]
                     os.makedirs(os.path.dirname(out_full), exist_ok=True)
                     cleaned.save(out_full, "WEBP", quality=92, method=6)
                     print(f"[SHEET OK] {fname} -> {targets[idx]}")
                     idx += 1
+
         except Exception as e:
             print(f"[SHEET ERR] {fname}: {e}")
 
