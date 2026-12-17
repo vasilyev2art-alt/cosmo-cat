@@ -173,13 +173,15 @@
 
   <!-- Мини-игра: Метеоритный полёт (вид сверху) -->
   <div class="modal-overlay flight-overlay" id="flightModal">
-           <div class="modal-header flight-top-header" style="margin-bottom:6px;">
-      <div class="modal-title">🚀 Метеоритный Поток</div>
-      <div style="display:flex;gap:6px;">
-        <button class="shop-buy-btn" id="btnPauseFlight" style="background:#f59e0b;">⏸️ Пауза</button>
-        <button class="shop-buy-btn close-btn" id="btnCloseFlight">✕ Выйти</button>
+              <div class="modal-header flight-top-header" style="margin-bottom:6px;">
+      <div class="modal-title">🚀 Поток</div>
+      <div style="display:flex;gap:5px;">
+        <button class="shop-buy-btn" id="btnOpenFlightHangar" style="background:#0284c7;">🛸 Ангар</button>
+        <button class="shop-buy-btn" id="btnPauseFlight" style="background:#f59e0b;">⏸️</button>
+        <button class="shop-buy-btn close-btn" id="btnCloseFlight">✕</button>
       </div>
     </div>
+
     <div class="flight-hud">
       <span id="flightHpHud">❤️❤️❤️</span>
       <span>⏱️ <b id="flightTime">0.0с</b> • 🏆<b id="flightBestHud" style="color:#38bdf8;">0.0с</b></span>
@@ -975,13 +977,27 @@
     </div>
   </div>
   
-  <script src="balance.js?v=86"></script>
-  <script src="game.js?v=86"></script>
-  <script src="minigames/flight/flight.js?v=86"></script>
-  <script src="minigames/crash/crash.js?v=86"></script>
-  <script src="minigames/jump/jump.js?v=86"></script>
-  <script src="minigames/tir/tir.js?v=86"></script>
-  <script src="minigames/curling/curling.js?v=86"></script>
+   <!-- Ангар выбора 6 кораблей и их Evo-эволюций -->
+  <div class="modal-overlay" id="flightHangarModal" style="z-index:65;">
+    <div class="modal-header">
+      <div class="modal-title">🛸 Космо-Ангар (Корабли)</div>
+      <button class="shop-buy-btn close-btn" id="btnCloseFlightHangar">✕ Закрыть</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;text-align:left;margin-bottom:10px;">
+      Побеждай Боссов в «Метеоритном Потоке» (1, 2, 4, 5, 7, 8), чтобы открывать новые корабли с уникальным оружием и их бесплатные <b>Evo-эволюции</b>!
+    </div>
+    <div id="flightHangarList"></div>
+  </div>
+
+  <script src="balance.js?v=87"></script>
+  <script src="game.js?v=87"></script>
+  <script src="minigames/flight/flight.js?v=87"></script>
+  <script src="minigames/crash/crash.js?v=87"></script>
+  <script src="minigames/jump/jump.js?v=87"></script>
+  <script src="minigames/tir/tir.js?v=87"></script>
+  <script src="minigames/curling/curling.js?v=87"></script>
 </body>
 </html>
+
+
 
