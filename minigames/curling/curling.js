@@ -1,6 +1,9 @@
 // ============================================================================
 // 🥌 МИНИ-ИГРА: КОСМО-КЁРЛИНГ (СТАРТ 20 💎 + 2 💎 ЗА КАЖДЫЙ БРОСОК)
 // ============================================================================
+const curlingDiskImg = new Image();
+curlingDiskImg.src = 'minigames/curling/img/disk.webp';
+
 const curlingState = {
   moving: false,
   rafId: null,
@@ -49,14 +52,19 @@ function drawCurlingArena() {
     ctx.fillText(z.label, w / 2, z.y + z.h / 2 + 4);
   });
 
-  ctx.beginPath();
-  ctx.arc(w / 2, curlingState.diskY, 18, 0, Math.PI * 2);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#fbbf24';
-  ctx.stroke();
+   if (curlingDiskImg.complete && curlingDiskImg.naturalWidth > 0) {
+    ctx.drawImage(curlingDiskImg, w / 2 - 22, curlingState.diskY - 22, 44, 44);
+  } else {
+    ctx.beginPath();
+    ctx.arc(w / 2, curlingState.diskY, 18, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.stroke();
+  }
 }
+
 
 function loopCurling(ts) {
   if (!curlingState.moving) return;
