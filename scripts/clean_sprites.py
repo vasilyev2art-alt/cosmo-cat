@@ -107,7 +107,7 @@ def main():
             process_minigame_dir(cat_path, mg_out, valid_exts)
             continue
 
-       # 2.1. Папка boosts -> сохраняем в img/ с исходными именами (bag.webp, gift.webp, lightning.webp)
+        # 2.1. Папка boosts -> сохраняем в img/ с исходными именами (bag.webp, gift.webp, lightning.webp)
         if category.lower() in DIRECT_ROOT_FOLDERS:
             process_minigame_dir(cat_path, OUT_DIR, valid_exts)
             continue
@@ -117,7 +117,6 @@ def main():
             continue
 
         # 3. Обычные категории основного кликера (Cat, Dog, gear, pet и т.д.)
-
         files = sorted(
             [f for f in os.listdir(cat_path) if f.lower().endswith(valid_exts)],
             key=natural_key
@@ -139,8 +138,6 @@ def main():
                 continue
 
             remove_green_screen(in_file, out_file)
-
-
 
     process_sprite_sheets()
     print("Готово! Все спрайты и листы успешно обработаны.")
@@ -173,7 +170,7 @@ def process_sprite_sheets():
             "minigames/flight/img/clock.webp", "minigames/flight/img/energy.webp",
             "img/gift.webp", "img/wormhole.webp"
         ]),
-               "items_props": (2, 3, [
+        "items_props": (2, 3, [
             "minigames/tir/img/crown.webp", "minigames/tir/img/bomb.webp",
             "minigames/curling/img/disk.webp", "minigames/tir/img/ufo.webp",
             "img/flask.webp", "img/lab.webp"
@@ -217,7 +214,6 @@ def process_sprite_sheets():
                     cleaned.save(out_full, "WEBP", quality=92, method=6)
                     print(f"[SHEET OK] {fname} -> {targets[idx]}")
                     idx += 1
-
         except Exception as e:
             print(f"[SHEET ERR] {fname}: {e}")
 
