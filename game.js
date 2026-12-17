@@ -432,7 +432,8 @@ function getTotalPower() {
     if (state.ownedGears.includes(g.id)) gearBonus += g.bonus;
   });
   const novaMult = (state.ownedRelics || []).includes('relic_nova') ? 1.25 : 1;
-  return (state.basePower + gearBonus) * turboMultiplier * getComboMultiplier() * getRebirthMultiplier() * novaMult * getHoroscopeMult('power');
+  const devAuraMult = state.devAuraActive ? 1.10 : 1;
+  return (state.basePower + gearBonus) * turboMultiplier * getComboMultiplier() * getRebirthMultiplier() * novaMult * devAuraMult * getHoroscopeMult('power');
 }
 
 
@@ -1246,11 +1247,73 @@ function applyCheatCode() {
     state.ownedRelics = BOSS_RELICS.map(r => r.id);
     playSound(480, 1080, 0.25);
     alert('💠 Все 5 Реликвий Боссов активированы!');
-  } else if (upper === 'ARTA+STREAK') {
+    } else if (upper === 'ARTA+STREAK') {
     if (!state.streak) state.streak = { count: 1, lastClaimDay: '' };
     state.streak.lastClaimDay = '';
     playSound(480, 1080, 0.25);
     alert('📅 Награда текущего дня Стрика снова доступна!');
+  } else if (upper === 'ARTA+ALL') {
+    // 1. Валюты, статы, снаряжение и петы ★5
+    state.level = 51;
+    state.maxStomach = calcMaxStomach(state.level, state.rebirths);
+    state.stomach = state.maxStomach;
+    state.coins = 999999999;
+    state.spaceCrystals = (state.spaceCrystals || 0) + 50000;
+    state.sciencePts = (state.sciencePts || 0) + 50;
+    state.basePower = 500;
+    state.powerLevel = 250;
+    state.critChance = 55.0;
+    state.critLevel = 99;
+    state.ownedGears = GEARS.map(g => g.id);
+    state.equippedGear = GEARS[GEARS.length - 1].id;
+    state.ownedPets = PETS.map(p => p.id);
+    state.unlockedSlots = 4;
+    state.equippedPets = PETS.slice(-4).map(p => p.id);
+    if (!state.petStars) state.petStars = {};
+    PETS.forEach(p => { state.petStars[p.id] = 5; });
+
+    // 2. Корабль в полёте (включая 5 HP)
+    state.flFireLvl = 11;
+    state.flMagLvl = 10;
+    state.flValLvl = 15;
+    state.flMaxHp = 5;
+    if (typeof updateFlightUpgradesUI === 'function') updateFlightUpgradesUI();
+
+    // 3. Космо-Пасс, Реликвии, Ауры и Секретный Бункер
+    if (!state.pass) state.pass = { xp: 0, vip: false, claimedFree: new Array(), claimedVip: new Array() };
+    state.pass.xp = 3000;
+    state.pass.vip = true;
+    state.ownedRelics = BOSS_RELICS.map(r => r.id);
+    state.ownedSkins = HERO_SKINS.map(s => s.id);
+    state.equippedSkin = 'aura-void';
+    state.devAuraActive = true;
+    state.secretWormTs = 0;
+    if (typeof applyEquippedAura === 'function') applyEquippedAura();
+    if (typeof applyDevAura === 'function') applyDevAura();
+
+    // 4. Ульта, Адвент, Стрик, Рулетка, Экспедиции, Банк, Капсулы и Ночной Базар
+    state.ultCharge = 200;
+    if (typeof updateOverdriveUI === 'function') updateOverdriveUI();
+    state.adventForceAll = true;
+    state.nightForceOpen = true;
+    state.wheelSpinsToday = 0;
+    state.wheelResetTs = Date.now();
+    if (!state.streak) state.streak = { count: 1, lastClaimDay: '' };
+    state.streak.lastClaimDay = '';
+
+    const pastTs = Date.now() - 1000;
+    if (state.expeditions) Object.values(state.expeditions).forEach(e => { if (e) { e.endTs = pastTs; e.captured = false; } });
+    if (state.bankDeposits) Object.values(state.bankDeposits).forEach(d => { if (d) d.endTs = pastTs; });
+    if (state.capsules) Object.values(state.capsules).forEach(c => { if (c) c.endTs = pastTs; });
+
+    updateWheelUI();
+    updateExpeditionsDot();
+    updateAchievementsDot();
+    updateAdventDot();
+    updateMoreHubIndicators();
+    playSound(520, 1200, 0.4);
+    triggerHaptic('notification', 'success');
+    alert('👑 ARTA+ALL АКТИВИРОВАН!\nОткрыты все функции, валюты, VIP-Пасс, петы ★5, реликвии, ауры и Ночной Базар!');
   } else if (upper === 'ARTA+GOD') {
 
 
@@ -3651,6 +3714,190 @@ document.getElementById('btnOpenAuction')?.addEventListener('click', () => {
 document.getElementById('btnCloseAuction')?.addEventListener('click', () => {
   clearInterval(aucState.timerId);
   document.getElementById('auctionModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🕵️ #46. СЕКРЕТНЫЙ БУНКЕР РАЗРАБОТЧИКА (100 ТАПОВ ПО ВЕРСИИ)
+// ============================================================================
+let versionTapCount = 0;
+let versionTapResetTimer = null;
+
+function applyDevAura() {
+  document.body.classList.toggle('aura-dev', Boolean(state.devAuraActive));
+}
+applyDevAura();
+
+function renderSecretRoom() {
+  const box = document.getElementById('secretRoomBox');
+  if (!box) return;
+  const claimed = Boolean(state.secretRoomClaimed);
+  const canWorm = Date.now() - (state.secretWormTs || 0) >= 24 * 3600 * 1000;
+
+  box.innerHTML =
+    '<div class="shop-item ' + (claimed ? 'owned' : '') + '">' +
+      '<div><b>🎁 Тайник Первооткрывателя</b><div style="font-size:11px;color:#fbbf24;">+150 💎 и +500 XP в Космо-Пасс</div></div>' +
+      '<button class="shop-buy-btn" id="btnClaimSecretCache" ' + (claimed ? 'disabled style="background:#16a34a;"' : '') + '>' + (claimed ? 'Забрано ✓' : 'Забрать!') + '</button>' +
+    '</div>' +
+    '<div class="shop-item ' + (state.devAuraActive ? 'owned' : '') + '">' +
+      '<div><b>📟 Аура Создателя (+10% к силе)</b><div style="font-size:11px;color:#4ade80;">Эксклюзивное изумрудное свечение героя</div></div>' +
+      '<button class="shop-buy-btn" id="btnToggleDevAura" style="background:#0284c7;">' + (state.devAuraActive ? 'Снять' : 'Надеть') + '</button>' +
+    '</div>' +
+    '<div class="shop-item">' +
+      '<div><b>🌀 Генератор Червоточины</b><div style="font-size:11px;color:#c084fc;">Принудительно вызывает Червоточину (раз в 24ч)</div></div>' +
+      '<button class="shop-buy-btn" id="btnSecretWormhole" style="background:#7c3aed;" ' + (canWorm ? '' : 'disabled') + '>' + (canWorm ? 'Вызвать!' : 'КД 24ч') + '</button>' +
+    '</div>';
+
+  document.getElementById('btnClaimSecretCache')?.addEventListener('click', () => {
+    if (state.secretRoomClaimed) return;
+    state.secretRoomClaimed = true;
+    state.spaceCrystals = (state.spaceCrystals || 0) + 150;
+    addPassXp(500);
+    playSound(500, 1180, 0.35);
+    triggerHaptic('notification', 'success');
+    updateUI();
+    renderSecretRoom();
+  });
+
+  document.getElementById('btnToggleDevAura')?.addEventListener('click', () => {
+    state.devAuraActive = !state.devAuraActive;
+    applyDevAura();
+    updateUI();
+    renderSecretRoom();
+  });
+
+  document.getElementById('btnSecretWormhole')?.addEventListener('click', () => {
+    if (Date.now() - (state.secretWormTs || 0) < 24 * 3600 * 1000) return;
+    state.secretWormTs = Date.now();
+    isPaused = false;
+    document.getElementById('secretRoomModal').classList.remove('open');
+    if (typeof spawnSpaceAnomaly === 'function') spawnSpaceAnomaly(true);
+    updateUI();
+  });
+}
+
+document.getElementById('secretVersionTap')?.addEventListener('click', () => {
+  versionTapCount += 1;
+  clearTimeout(versionTapResetTimer);
+  versionTapResetTimer = setTimeout(() => {
+    versionTapCount = 0;
+    const lbl = document.getElementById('versionLabelText');
+    if (lbl) lbl.innerText = 'v0.0.86 (SUPER BIG UPDATE)';
+  }, 2500);
+
+  const lbl = document.getElementById('versionLabelText');
+  if (versionTapCount >= 15 && versionTapCount < 100 && lbl) {
+    lbl.innerHTML = '<span style="color:#4ade80;">🔓 Взлом защиты: ' + versionTapCount + ' / 100...</span>';
+  }
+  if (versionTapCount >= 100) {
+    versionTapCount = 0;
+    if (lbl) lbl.innerText = 'v0.0.86 (SUPER BIG UPDATE)';
+    document.getElementById('settingsModal')?.classList.remove('open');
+    renderSecretRoom();
+    document.getElementById('secretRoomModal').classList.add('open');
+    playSound(520, 1200, 0.4);
+    triggerHaptic('notification', 'success');
+  }
+});
+
+document.getElementById('btnCloseSecretRoom')?.addEventListener('click', () => {
+  isPaused = false;
+  document.getElementById('secretRoomModal').classList.remove('open');
+});
+
+// ============================================================================
+// 🌙 #49. НОЧНОЙ БАЗАР (РАБОТАЕТ СТРОГО С 00:00 ДО 03:00 НОЧИ)
+// ============================================================================
+function isNightMarketOpen() {
+  if (state.nightForceOpen) return true;
+  const h = new Date().getHours();
+  return h >= 0 && h < 3;
+}
+
+function renderNightMarket() {
+  const hud = document.getElementById('nmCrHud');
+  if (hud) hud.innerText = Math.floor(state.spaceCrystals || 0).toLocaleString();
+  const box = document.getElementById('nightMarketBox');
+  if (!box) return;
+
+  if (!isNightMarketOpen()) {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+    const diffSec = Math.max(0, Math.floor((midnight - now) / 1000));
+    const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+    const ss = String(diffSec % 60).padStart(2, '0');
+
+    box.innerHTML =
+      '<div class="rebirth-card" style="text-align:center;border-color:#7c3aed;">' +
+        '<div style="font-size:44px;">🌙🔒</div>' +
+        '<div style="font-weight:900;font-size:16px;color:#c084fc;">НОЧНОЙ БАЗАР ЗАКРЫТ</div>' +
+        '<div style="font-size:12px;color:#cbd5e1;margin:8px 0;">Торговцы выходят из тени строго с <b>00:00 до 03:00</b> ночи!</div>' +
+        '<div style="font-size:15px;font-weight:800;color:#fbbf24;">Откроется через: ' + hh + ':' + mm + ':' + ss + '</div>' +
+      '</div>';
+    return;
+  }
+
+  const today = getTodayStr();
+  if (!state.nightBought || state.nightBought.day !== today) {
+    state.nightBought = { day: today, items: new Array() };
+  }
+
+  const lots = [
+    { id: 'nm_elixir', icon: '🧪', title: 'Лунный Эликсир (Турбо x3 + 0 регена 60с)', costText: '15 💎', canBuy: (state.spaceCrystals || 0) >= 15, buy: () => {
+      state.spaceCrystals -= 15;
+      turboMultiplier = 3;
+      wormholeNoRegenUntil = Date.now() + 60000;
+      document.body.classList.add('turbo-mode');
+      clearTimeout(turboTimeout);
+      turboTimeout = setTimeout(() => { turboMultiplier = 1; document.body.classList.remove('turbo-mode'); updateUI(); }, 60000);
+    }},
+    { id: 'nm_cr', icon: '💎', title: 'Ночной Обмен: +10 кристаллов за монеты', costText: '5 000 🪙', canBuy: state.coins >= 5000, buy: () => {
+      state.coins -= 5000;
+      state.spaceCrystals = (state.spaceCrystals || 0) + 10;
+    }},
+    { id: 'nm_pass', icon: '🎖️', title: 'Ночной Скип Космо-Пасса (+100 XP, скидка 50%)', costText: '25 💎', canBuy: (state.spaceCrystals || 0) >= 25 && getPassLevel() < 30, buy: () => {
+      state.spaceCrystals -= 25;
+      addPassXp(100);
+    }}
+  ];
+
+  box.innerHTML = '<div style="font-size:12px;color:#4ade80;margin-bottom:8px;">🌙 Базар открыт до 03:00! Успей забрать редкие товары:</div>';
+  lots.forEach(lot => {
+    const done = state.nightBought.items.includes(lot.id);
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (done ? 'owned' : '');
+    const btn = document.createElement('button');
+    btn.className = 'shop-buy-btn';
+    if (done) {
+      btn.disabled = true;
+      btn.style.background = '#16a34a';
+      btn.innerText = 'Куплено ✓';
+    } else {
+      btn.disabled = !lot.canBuy;
+      btn.style.background = '#7c3aed';
+      btn.innerText = lot.costText;
+      btn.onclick = () => {
+        if (!lot.canBuy) return;
+        lot.buy();
+        state.nightBought.items.push(lot.id);
+        playSound(480, 1050, 0.25);
+        updateUI();
+        renderNightMarket();
+      };
+    }
+    div.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><div style="font-size:30px;">' + lot.icon + '</div><div style="font-weight:800;font-size:13px;">' + lot.title + '</div></div>';
+    div.appendChild(btn);
+    box.appendChild(div);
+  });
+}
+
+document.getElementById('btnOpenNightMarket')?.addEventListener('click', () => {
+  document.getElementById('moreHubModal')?.classList.remove('open');
+  renderNightMarket();
+  document.getElementById('nightMarketModal').classList.add('open');
+});
+document.getElementById('btnCloseNightMarket')?.addEventListener('click', () => {
+  document.getElementById('nightMarketModal').classList.remove('open');
 });
 
 // ============================================================================
