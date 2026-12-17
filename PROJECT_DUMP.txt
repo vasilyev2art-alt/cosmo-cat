@@ -201,6 +201,8 @@
 ./raw_img/pet/6.jpg
 ./raw_img/pet/7.jpg
 ./raw_img/pet/8.jpg
+./raw_img/sheets
+./raw_img/sheets/keep.txt
 ./raw_img/worm
 ./raw_img/worm/1.jpg
 ./raw_img/worm/10.jpg
